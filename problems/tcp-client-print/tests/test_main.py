@@ -135,3 +135,24 @@ def test_flood(ctx):
     out = raw_stdout(cli)
     if out != blob:
         raise Fail(WA, f"stdout có {len(out)} byte, mong đợi {len(blob)}")
+
+
+@group("basic")
+def test_client_sends_nothing(ctx):
+    """Client chỉ nhận: không được gửi bất cứ gì cho server"""
+    cli, conn = start(ctx)
+    conn.send("tin cua server\n")
+    cli.expect_stdout("tin cua server\n", timeout=1.0)
+    conn.expect_silence(0.4)
+    conn.close()
+    check_exit0(cli, "khi server đóng")
+
+
+@group("robust")
+def test_reset_immediately(ctx):
+    """Server RST ngay khi vừa kết nối, chưa gửi gì: client thoát mã 0, stdout rỗng"""
+    cli, conn = start(ctx)
+    conn.reset()
+    check_exit0(cli, "khi server bị reset")
+    if raw_stdout(cli) != b"":
+        raise Fail(WA, f"stdout phải rỗng, nhận {raw_stdout(cli)!r}")

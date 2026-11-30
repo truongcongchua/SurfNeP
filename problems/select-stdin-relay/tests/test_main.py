@@ -1,4 +1,5 @@
 import socket
+import time
 
 from njlib import Fail, WA, cases, group, sample, timeout
 
@@ -132,3 +133,34 @@ def test_connection_refused(ctx):
     cli = ctx.run_client("127.0.0.1", port)
     if cli.wait(timeout=2) == 0:
         raise Fail(WA, "client phải thoát với mã khác 0 khi không kết nối được")
+
+
+@group("robust")
+def test_server_closes_while_typing(ctx):
+    """Server đóng trong lúc stdin vẫn đổ dữ liệu: client thoát mã 0, không chết vì SIGPIPE"""
+    cli, conn = start(ctx)
+    conn.close()
+    for i in range(50):
+        try:
+            cli.write(f"go tiep {i}\n" * 50)
+        except Fail:
+            break
+        time.sleep(0.005)
+    code = cli.wait(timeout=2)
+    if code != 0:
+        raise Fail(WA, f"client phải thoát mã 0 khi server đóng, nhận {code}" + (" (bị SIGPIPE?)" if code and code < 0 else ""))
+
+
+@group("stress")
+@timeout(10)
+def test_bulk_stdin(ctx):
+    """stdin đổ 150 KB một lúc: server nhận đủ, đúng thứ tự, không mất byte"""
+    cli, conn = start(ctx)
+    payload = "".join(f"{i:05d} " + "x" * (i % 40) + "\n" for i in range(3000))
+    cli.write(payload)
+    cli.close_stdin()
+    data = conn.recv_all_until_close(timeout=5)
+    if data != payload.encode():
+        raise Fail(WA, f"server nhận {len(data)} byte, mong đợi {len(payload)} byte (hoặc nội dung khác)")
+    if cli.wait(timeout=2) != 0:
+        raise Fail(WA, "client phải thoát mã 0")

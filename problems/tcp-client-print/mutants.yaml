@@ -19,3 +19,6 @@
 - id: read-stdin-first
   why: "Đọc stdin (fgets) trước khi recv: bị chặn vì stdin im lặng, không in được tin của server"
   replace: [["    while (1) {\n        int bytes_received", "    char tmp[16];\n    fgets(tmp, sizeof(tmp), stdin);\n    while (1) {\n        int bytes_received"]]
+- id: sends-to-server
+  why: "Client gửi thêm dữ liệu cho server dù đề chỉ yêu cầu nhận"
+  replace: [["    char buffer[4096];\n    while (1) {", "    send(client_socket, \"hi\\n\", 3, 0);\n    char buffer[4096];\n    while (1) {"]]
