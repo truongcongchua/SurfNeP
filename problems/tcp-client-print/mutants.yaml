@@ -1,0 +1,21 @@
+- id: no-fflush
+  why: "fwrite ra stdout có đệm mà không fflush: phần chưa có '\\n' không hiện ra ngay"
+  replace: [["        fflush(stdout);                              // in ngay cả khi chưa có '\\n'\n", ""]]
+- id: printf-string
+  why: 'In tin bằng printf("%s"): mất byte sau 0x00'
+  replace: [["        fwrite(buffer, 1, bytes_received, stdout);  // đúng từng byte (có thể có 0x00)", "        buffer[bytes_received < 4096 ? bytes_received : 4095] = 0;\n        printf(\"%s\", buffer);"]]
+- id: write-whole-buffer
+  why: "Ghi cả bộ đệm 4096 byte thay vì đúng số byte recv trả về"
+  replace: [["fwrite(buffer, 1, bytes_received, stdout);", "fwrite(buffer, 1, sizeof(buffer), stdout);"]]
+- id: exit-1-on-reset
+  why: "recv trả -1 (RST) thì thoát mã 1 thay vì 0"
+  replace: [["            break;  // 0: server đóng; -1: lỗi (ví dụ RST)", "            if (bytes_received < 0) exit(1);\n            break;"]]
+- id: exit-zero-on-refused
+  why: "Không kết nối được vẫn thoát mã 0"
+  replace: [["        perror(\"connect\");\n        close(client_socket);\n        exit(EXIT_FAILURE);", "        perror(\"connect\");\n        close(client_socket);\n        exit(0);"]]
+- id: exit-1-on-close
+  why: "Thoát mã 1 khi server đóng"
+  replace: [["    close(client_socket);\n    return 0;\n}", "    close(client_socket);\n    return 1;\n}"]]
+- id: read-stdin-first
+  why: "Đọc stdin (fgets) trước khi recv: bị chặn vì stdin im lặng, không in được tin của server"
+  replace: [["    while (1) {\n        int bytes_received", "    char tmp[16];\n    fgets(tmp, sizeof(tmp), stdin);\n    while (1) {\n        int bytes_received"]]

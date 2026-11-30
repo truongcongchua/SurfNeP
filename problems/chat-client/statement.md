@@ -18,6 +18,14 @@ Phía **client** của các bài chat: vừa đọc bàn phím để gửi, vừ
 Client này không cần biết giao thức chat: nó chỉ chuyển byte hai chiều. Bạn có thể thử nó với server của bài
 *chat-select* / *thread-chat* của chính mình.
 
+## Bài khởi động
+Nếu chưa quen, làm hai bài này trước. Mỗi bài luyện một phần của bài này và dễ hơn nó:
+
+| Bài | Luyện | Dùng lại ở bài này |
+|---|---|---|
+| `tcp-client-print` | Nửa "nhận và in": `recv` → `fwrite` + `fflush` (đúng từng byte, tin dở dòng), `recv <= 0` thì thoát mã 0, không đọc stdin | Nhánh socket của vòng lặp |
+| `select-stdin-relay` | `select` chờ **cả** stdin và socket: dựng `fd_set` mỗi vòng, `max_fd + 1`, EOF thì thoát; dữ liệu chỉ là văn bản | Khung vòng lặp. Phần còn lại ở bài này là byte tuỳ ý (`0x00`), dữ liệu MB, server reset hoặc đóng lúc đang gõ |
+
 ## Ràng buộc
 - Dữ liệu hai chiều là byte bất kỳ (có `0x00`, nửa dòng chưa có `\n`): chuyển ngay và nguyên vẹn.
 - Khi cả hai phía đều im lặng, chương trình phải **ngủ** trong `select` (bộ chấm đo CPU: lặp bận 100% là trượt).

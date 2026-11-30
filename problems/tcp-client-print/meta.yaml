@@ -1,0 +1,10 @@
+id: tcp-client-print
+title: Client in dữ liệu server gửi ra màn hình
+difficulty: easy
+chapter: 2
+topics: [TCP, Client]
+prerequisites: [tcp-client-send]
+ref: "Lecture notes §2.3; code mẫu 2-Chap2/tcp_client.c (connect, recv); khởi động cho chat-client"
+type: client
+test_timeout: 6
+concepts: [tcp-stream]

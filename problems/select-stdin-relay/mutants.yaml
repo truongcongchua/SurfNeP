@@ -1,0 +1,24 @@
+- id: eof-ignored
+  why: "stdin EOF (read trả 0) mà vẫn theo dõi stdin: lặp bận, không bao giờ đóng kết nối"
+  replace: [["            if (n <= 0) {\n                break;  // EOF (Ctrl+D)\n            }", "            if (n <= 0) {\n                continue;\n            }"]]
+- id: no-fflush
+  why: "fwrite ra stdout có đệm mà không fflush: tin không hiện ngay"
+  replace: [["            fwrite(buffer, 1, bytes_received, stdout);\n            fflush(stdout);", "            fwrite(buffer, 1, bytes_received, stdout);"]]
+- id: max-fd-wrong
+  why: "Gọi select(max_fd, ...) thay vì max_fd + 1: không bao giờ thấy fd lớn nhất"
+  replace: [["select(max_fd + 1, &read_fds, NULL, NULL, NULL)", "select(max_fd, &read_fds, NULL, NULL, NULL)"]]
+- id: stdin-not-watched
+  why: "Quên FD_SET(STDIN_FILENO): không bao giờ gửi được gì"
+  replace: [["        FD_SET(STDIN_FILENO, &read_fds);\n", ""]]
+- id: socket-not-watched
+  why: "Quên FD_SET(socket): không bao giờ nhận được gì"
+  replace: [["        FD_SET(client_socket, &read_fds);\n", ""]]
+- id: server-close-not-handled
+  why: "recv trả 0 (server đóng) mà không thoát: lặp bận"
+  replace: [["            if (bytes_received <= 0) {\n                break;  // server đóng\n            }", "            if (bytes_received < 0) {\n                break;\n            }"]]
+- id: send-whole-buffer
+  why: "Gửi cả bộ đệm 4096 byte thay vì đúng n byte vừa đọc"
+  replace: [["send(client_socket, buffer, n, 0);", "send(client_socket, buffer, sizeof(buffer), 0);"]]
+- id: exit-zero-on-refused
+  why: "Không kết nối được vẫn thoát mã 0"
+  replace: [["        perror(\"connect\");\n        close(client_socket);\n        exit(EXIT_FAILURE);", "        perror(\"connect\");\n        close(client_socket);\n        exit(0);"]]

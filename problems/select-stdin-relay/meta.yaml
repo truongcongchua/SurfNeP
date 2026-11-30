@@ -1,0 +1,13 @@
+id: select-stdin-relay
+title: Vừa gõ vừa nhận tin, dùng select cho bàn phím và socket
+difficulty: easy
+chapter: 3
+topics: [TCP, select, Client]
+prerequisites: [tcp-client-stdin, tcp-client-print]
+ref: "Lecture notes §3.5; code mẫu 3-Chap3/L5-IOMultiPlexing/select_client.c; khởi động cho chat-client"
+type: client
+test_timeout: 6
+constraints:
+  require_any: [select]
+  forbid: [fork, pthread_create]
+concepts: [select-poll]

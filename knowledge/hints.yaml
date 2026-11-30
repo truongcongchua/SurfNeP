@@ -282,6 +282,22 @@ echo-max-n:
   - |-
     `active--` chỉ nên đặt ở **một** chỗ: đường đóng client chung, dùng cho cả `QUIT`, `recv == 0` và lỗi. Mỗi client có bộ đệm dòng riêng vì dòng có thể đến cắt vụn hoặc dính nhau. Bỏ `\r` cuối dòng; dòng rỗng vẫn trả `ECHO ` (có dấu cách).
 
+tcp-client-print:
+  - |-
+    Đây là nửa "nhận và in" của `chat-client`. Bạn không đọc stdin: chỉ `connect`, rồi lặp `recv` và ghi ra stdout tới khi server đóng.
+  - |-
+    `socket` → `sockaddr_in` (`inet_addr`, `htons`) → `connect` → vòng `n = recv(s, buffer, sizeof(buffer), 0)`; `n <= 0` thì `break`. Mỗi lần: `fwrite(buffer, 1, n, stdout)` rồi `fflush(stdout)`.
+  - |-
+    Không dùng `printf("%s", buffer)` (dừng ở `0x00`, cần `\0`) và không ghi `sizeof(buffer)` byte (chỉ `n` byte đầu là dữ liệu thật). Không `fflush` thì tin chưa có `\n` nằm lại trong bộ đệm. `recv` trả `-1` (reset) cũng là lúc thoát mã `0`.
+
+select-stdin-relay:
+  - |-
+    Hai nguồn sự kiện cần chờ **cùng lúc**: bàn phím và socket. Chờ lần lượt (`fgets` rồi `recv`) thì phía im lặng làm phía kia đơ. `select` chờ được cả hai.
+  - |-
+    Như `select_client.c`: mỗi vòng `FD_ZERO`, `FD_SET(STDIN_FILENO, &fds)`, `FD_SET(sock, &fds)`, `select(max_fd + 1, &fds, NULL, NULL, NULL)`. `STDIN_FILENO` là fd `0`, dùng với `FD_SET`/`FD_ISSET` như socket.
+  - |-
+    Nhánh socket: `recv` → `fwrite` + `fflush`; `<= 0` thì thoát. Nhánh stdin: `read(STDIN_FILENO, ...)` → `send` đúng `n` byte; `<= 0` (EOF) thì thoát. EOF mà không thoát thì `select` báo stdin sẵn sàng mãi, lặp bận 100% CPU.
+
 chat-client:
   - |-
     Có hai nguồn sự kiện cần chờ **cùng lúc**: bàn phím và socket. Nếu chờ lần lượt (`fgets` rồi `recv`), phía nào im lặng sẽ làm phía kia đơ. Cái bạn cần là một hàm chờ được nhiều fd.
