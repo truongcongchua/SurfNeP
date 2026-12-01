@@ -1,8 +1,19 @@
 # So sánh giá vé và thời gian bay
 
 Chức năng "so sánh giá vé và thời gian bay của các hãng" trong bài tập lớn đặt vé máy bay. Chưa có mạng: đọc danh sách
-chuyến bay từ `flights.txt` (định dạng và cách lọc như bài *flight-filter*), rồi trả lời các truy vấn từ `stdin`. Phần mạng sau
-này chỉ là gắn thêm hai lệnh này vào server của bài *fly-search*.
+chuyến bay từ `flights.txt` (thư mục hiện hành), rồi trả lời các truy vấn từ `stdin`. Phần mạng sau
+này chỉ là gắn thêm hai lệnh này vào server tìm chuyến bay.
+
+## Tệp `flights.txt`
+
+Mỗi dòng là một chuyến bay, 11 trường cách nhau bởi đúng một dấu cách (tối đa 1000 dòng, mã chuyến duy nhất):
+
+```
+<mã> <hãng> <đi> <đến> <ngày> <giờ đi> <giờ đến> <giá ECO> <ghế ECO> <giá BUS> <ghế BUS>
+VN213 VN HAN SGN 2026-12-20 06:00 08:10 1250000 120 3500000 20
+```
+
+`giá` là số nguyên đồng cho **một** khách; `ghế` là số ghế còn trống của hạng đó.
 
 ## Thời gian bay
 
@@ -11,7 +22,7 @@ này chỉ là gắn thêm hai lệnh này vào server của bài *fly-search*.
 
 ## Chuyến "thỏa" một truy vấn
 
-Chuyến khớp sân bay đi, sân bay đến, ngày và hạng được chọn còn **ít nhất `số khách`** ghế (như *flight-filter*).
+Chuyến khớp sân bay đi, sân bay đến, ngày và hạng được chọn còn **ít nhất `số khách`** ghế.
 `tổng tiền` = giá hạng được chọn × số khách.
 
 ## Lệnh

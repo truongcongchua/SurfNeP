@@ -3,7 +3,10 @@
 Tính năng "tra cứu nhanh" của bài tập lớn đặt vé máy bay: khách **không cần đăng nhập** vẫn hỏi được một chuyến
 đang đúng giờ, trễ hay bị hủy, qua một dịch vụ UDP rất nhẹ. Viết server UDP chạy bằng `./server <cổng> <khóa>`.
 
-Khi khởi động, server nạp `flights.txt` (định dạng như bài *flight-filter*; chỉ cần cột **mã chuyến** và **ngày**).
+Khi khởi động, server nạp `flights.txt` (thư mục hiện hành). Mỗi dòng là một chuyến bay gồm 11 trường cách nhau đúng một
+dấu cách: `<mã> <hãng> <đi> <đến> <ngày> <giờ đi> <giờ đến> <giá ECO> <ghế ECO> <giá BUS> <ghế BUS>`, ví dụ
+`VN213 VN HAN SGN 2026-12-20 06:00 08:10 1250000 120 3500000 20`. Bài này chỉ cần cột **mã chuyến** (trường 1) và **ngày**
+(trường 5); các trường khác bỏ qua.
 Mỗi cặp `(mã chuyến, ngày)` có trong tệp bắt đầu ở trạng thái `ON_TIME`. Trạng thái được **dùng chung** cho mọi client
 và chỉ nằm trong bộ nhớ.
 

@@ -86,4 +86,4 @@ kể cả khi: đang chờ bạn gõ lựa chọn menu; đang chờ một dòng 
   (dữ liệu đã nằm trong bộ đệm của `FILE` mà `select` không thấy): hãy đọc `stdin` bằng `read(0, ...)` rồi tự tách dòng.
 
 ## Kiến thức nền
-`select_client.c` (§3.5): `fd_set` gồm `STDIN_FILENO` và socket. Phía mạng giữ bộ đệm dòng như `fly-print-client`. Gợi ý bảng điều phối lệnh bằng con trỏ hàm (lab05).
+`select_client.c` (§3.5): `fd_set` gồm `STDIN_FILENO` và socket. Phía mạng giữ một bộ đệm dòng: `recv` có thể trả nửa dòng hoặc nhiều dòng, nên chỉ xử lý khi đã có đủ `\n`. Gợi ý bảng điều phối lệnh bằng con trỏ hàm (lab05).

@@ -2,7 +2,10 @@
 
 Tính năng nâng cao của bài tập lớn: **trang web** cho khách tìm chuyến bay bằng trình duyệt, viết bằng chính socket như `4-Chap4/http_server.c`
 (mỗi kết nối một luồng, đọc yêu cầu đến `\r\n\r\n`, `sscanf` lấy method và path, gửi `Content-Length` đúng, đọc thân yêu cầu `POST` theo
-`Content-Length`). Server nạp `flights.txt` (như bài *fly-search*) khi khởi động.
+`Content-Length`). Server nạp `flights.txt` khi khởi động. Mỗi dòng của tệp là một chuyến bay, 11 trường cách nhau đúng một dấu cách:
+`<mã> <hãng> <đi> <đến> <ngày> <giờ đi> <giờ đến> <giá ECO> <ghế ECO> <giá BUS> <ghế BUS>`, ví dụ
+`VN213 VN HAN SGN 2026-12-20 06:00 08:10 1250000 120 3500000 20` (`giá` là số nguyên đồng cho **một** khách, `ghế` là số ghế còn trống;
+tối đa 1000 dòng, mã chuyến duy nhất).
 
 Viết `./server <cổng>`. Mỗi kết nối chỉ phục vụ **một** yêu cầu rồi đóng. Phải phục vụ nhiều kết nối cùng lúc (ít nhất 30): một trình duyệt
 mở kết nối mà chưa gửi gì, hay gửi yêu cầu rất chậm, không được làm các kết nối khác chờ.
@@ -31,7 +34,7 @@ mở kết nối mà chưa gửi gì, hay gửi yêu cầu rất chậm, không 
 sẵn trong lần `recv` đầu, hoặc đến sau). `Content-Type` được bỏ qua và tên header không phân biệt hoa thường. `POST /khac` → `404`.
 
 **Query** là các cặp `khóa=giá trị` nối bằng `&`; giải mã `%XX` (hai chữ số hex, hoa hoặc thường) và `+` thành dấu cách. Khóa lặp lại thì lấy **lần đầu**; khóa lạ bị bỏ qua; thứ tự
-tùy ý. Cần đủ 5 khóa `from`, `to`, `date`, `pax`, `class` và giá trị phải hợp lệ theo luật của bài *fly-parse* (mã sân bay 3 chữ in hoa khác nhau, ngày thật, `pax` 1–9, `class` là
+tùy ý. Cần đủ 5 khóa `from`, `to`, `date`, `pax`, `class` và giá trị phải hợp lệ (mã sân bay 3 chữ in hoa khác nhau, ngày thật, `pax` 1–9, `class` là
 `ECO` hoặc `BUS`) sau khi giải mã; thiếu, rỗng, sai, hoặc `%` hỏng (`%G1`, `%1` ở cuối) → `400 Bad Request`.
 
 ## Định dạng phản hồi
@@ -50,7 +53,7 @@ Thân là HTML phải chứa đủ: `<form action="/search" method="get">`, năm
 
 ### Kết quả tìm kiếm
 Thân phải chứa:
-- `<h1>Co K chuyen</h1>` với `K` là số chuyến thỏa (luật lọc như *fly-search*: đúng đi, đến, ngày; hạng được chọn còn **ít nhất** `pax` ghế; tổng tiền = giá × `pax`);
+- `<h1>Co K chuyen</h1>` với `K` là số chuyến thỏa (luật lọc: đúng sân bay đi, sân bay đến, ngày; hạng được chọn còn **ít nhất** `pax` ghế; tổng tiền = giá × `pax`);
 - một bảng có đúng **một** dòng tiêu đề `<tr><th>Ma</th><th>Hang</th><th>Gio di</th><th>Gio den</th><th>Tong tien</th></tr>` và mỗi chuyến một dòng, theo thứ tự trong tệp:
   `<tr><td>VN213</td><td>VN</td><td>06:00</td><td>08:10</td><td>2500000</td></tr>`
   Không có chuyến nào thì **không** có dòng chuyến nào (vẫn có dòng tiêu đề).

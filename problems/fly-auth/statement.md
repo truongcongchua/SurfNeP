@@ -20,7 +20,7 @@ tài khoản; có tối đa 1000 tài khoản. Tài khoản mới đăng ký ph�
 ## Lệnh
 
 Mỗi lệnh là một dòng `\n` (bỏ **một** `\r` cuối dòng nếu có, tối đa 1000 byte). Các thành phần cách nhau bởi **đúng một
-dấu cách**. Luật `user`/`pass` giống bài *fly-parse*: `user` gồm 1–32 ký tự `a-z0-9`; `pass` gồm 4–32 ký tự có mã
+dấu cách**. Luật `user`/`pass`: `user` gồm 1–32 ký tự `a-z0-9`; `pass` gồm 4–32 ký tự có mã
 `0x21`–`0x7E`.
 
 | Lệnh | Phản hồi |

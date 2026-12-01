@@ -7,7 +7,9 @@ Phần nặng nhất của bài tập lớn đặt vé máy bay: nhiều khách 
 - `N` (1 ≤ N ≤ 50): số client **kết nối đồng thời** tối đa.
 - `T` (1 ≤ T ≤ 3600): số giây được giữ chỗ trước khi phải thanh toán.
 
-Server nạp ba tệp trong thư mục hiện hành khi khởi động: `flights.txt` (định dạng bài *flight-filter*; số ghế còn lại
+Server nạp ba tệp trong thư mục hiện hành khi khởi động: `flights.txt` (mỗi dòng một chuyến, 11 trường cách nhau đúng một dấu cách:
+`<mã> <hãng> <đi> <đến> <ngày> <giờ đi> <giờ đến> <giá ECO> <ghế ECO> <giá BUS> <ghế BUS>`, ví dụ
+`VN213 VN HAN SGN 2026-12-20 06:00 08:10 1250000 120 3500000 20`; `giá` là số nguyên đồng cho **một** khách; số ghế còn lại
 thay đổi theo các lần đặt), `accounts.txt` (`<user> <pass>` mỗi dòng) và `wallets.txt` (`<user> <số dư>` mỗi dòng;
 tài khoản không có dòng nào thì số dư 0). Tất cả chỉ cần giữ trong bộ nhớ. Trạng thái dùng chung cho mọi client nên
 không dùng `fork`; chọn `select()` hoặc đa luồng (nhớ mutex).
@@ -20,11 +22,11 @@ không dùng `fork`; chọn `select()` hoặc đa luồng (nhớ mutex).
 ## Lệnh
 
 Một dòng `\n` (bỏ **một** `\r` cuối dòng nếu có, tối đa 1000 byte), các thành phần cách nhau **đúng một dấu cách**.
-`<ngày>` là ngày hợp lệ `YYYY-MM-DD` (như bài *fly-parse*). Tên lệnh phân biệt hoa thường.
+`<ngày>` là ngày **có thật** dạng `YYYY-MM-DD` (năm 1900–2100, tháng có đúng số ngày, kể cả năm nhuận). Tên lệnh phân biệt hoa thường.
 
 | Lệnh | Phản hồi |
 |---|---|
-| `LOGIN <user> <pass>` | như bài *fly-auth* nhưng một tài khoản được đăng nhập ở **nhiều phiên**: sai cú pháp `201 INVALID`, phiên đã đăng nhập `207 ALREADY LOGGED IN`, sai tên/mật khẩu `203 DENIED`, đúng `100 OK <user>` |
+| `LOGIN <user> <pass>` | `user` gồm 1–32 ký tự `a-z0-9`, `pass` gồm 4–32 ký tự có mã `0x21`–`0x7E`; một tài khoản được đăng nhập ở **nhiều phiên**: sai cú pháp `201 INVALID`, phiên đã đăng nhập `207 ALREADY LOGGED IN`, sai tên/mật khẩu `203 DENIED`, đúng `100 OK <user>` |
 | `SEATS <chuyến> <ngày>` | (không cần đăng nhập) `100 OK <ghế ECO> <ghế BUS>` còn trống ngay lúc này; không có chuyến đó `202 NOT FOUND` |
 | `BALANCE` | `100 OK <số dư>` |
 | `BOOK <chuyến> <ngày> <hạng> <số khách>` | giữ ghế: `100 OK HOLD <PNR> <số tiền> <hạn>` |

@@ -1,7 +1,7 @@
 # Quản lý vé đã đặt (xem, hủy, đổi, in)
 
 Chức năng "quản lý vé đã đặt" (3 điểm) của bài tập lớn đặt vé máy bay: xem chi tiết, **hủy vé có hoàn tiền theo thời gian còn lại**, **đổi
-sang chuyến khác có chênh lệch giá và phí**, và **in vé** (gửi nội dung có độ dài như bài *fly-print-client*, nhìn từ phía server).
+sang chuyến khác có chênh lệch giá và phí**, và **in vé** (server gửi dòng `120 FILE <n>` rồi đúng `n` byte nội dung vé).
 
 Viết server TCP `./server <cổng> <ngày hiện tại> <giờ hiện tại>`, ví dụ `./server 9000 2026-12-01 08:00`. Hai tham số cuối là **giờ của
 hệ thống** do bộ chấm đặt để mọi lần chấm cho cùng kết quả (khi làm bài tập lớn thật bạn thay bằng `time(NULL)`). Phục vụ nhiều
@@ -9,7 +9,10 @@ client cùng lúc (`select` hoặc đa luồng).
 
 ## Tệp (nạp khi khởi động, thay đổi chỉ cần giữ trong bộ nhớ)
 
-- `flights.txt`: như các bài trước (mã chuyến là duy nhất). Số ghế thay đổi khi hủy/đổi vé.
+- `flights.txt`: mỗi dòng một chuyến, 11 trường cách nhau đúng một dấu cách (mã chuyến là duy nhất):
+  `<mã> <hãng> <đi> <đến> <ngày> <giờ đi> <giờ đến> <giá ECO> <ghế ECO> <giá BUS> <ghế BUS>`, ví dụ
+  `VN213 VN HAN SGN 2026-12-20 06:00 08:10 1250000 120 3500000 20` (`giá` là số nguyên đồng cho **một** khách).
+  Số ghế thay đổi khi hủy/đổi vé.
 - `accounts.txt`: `<user> <pass>`; `wallets.txt`: `<user> <số dư>` (không có dòng thì số dư 0).
 - `tickets.txt`: `<số vé> <user> <chuyến> <ngày> <hạng> <hành khách> <giá đã trả> <trạng thái>` với trạng thái `PAID` hoặc `CANCELLED`.
 

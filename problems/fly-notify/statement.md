@@ -9,7 +9,9 @@ Viết `./server <cổng> <khóa admin>`; phục vụ nhiều client cùng lúc 
 
 ## Tệp (nạp khi khởi động, thay đổi chỉ cần giữ trong bộ nhớ)
 - `accounts.txt`: `<user> <pass>`.
-- `flights.txt`: như các bài trước (mã chuyến duy nhất).
+- `flights.txt`: mỗi dòng một chuyến, 11 trường cách nhau đúng một dấu cách (mã chuyến duy nhất):
+  `<mã> <hãng> <đi> <đến> <ngày> <giờ đi> <giờ đến> <giá ECO> <ghế ECO> <giá BUS> <ghế BUS>`, ví dụ
+  `VN213 VN HAN SGN 2026-12-20 06:00 08:10 1250000 120 3500000 20`.
 - `tickets.txt`: `<số vé> <user> <chuyến> <ngày> <hạng> <hành khách> <giá> <trạng thái>`; chỉ vé `PAID` mới được thông báo.
 
 ## Lệnh (mỗi lệnh một dòng `\n`, bỏ `\r` cuối, các thành phần cách nhau đúng một dấu cách)

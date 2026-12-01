@@ -1,14 +1,26 @@
 # Tìm chuyến bay qua mạng
 
 Mảnh "tìm kiếm chuyến bay" của bài tập lớn đặt vé máy bay, lần này **qua mạng**. Viết server TCP chạy bằng
-`./server <cổng>`. Khi khởi động, server nạp `flights.txt` (thư mục hiện hành, định dạng như bài *flight-filter*) vào
+`./server <cổng>`. Khi khởi động, server nạp `flights.txt` (thư mục hiện hành) vào
 bộ nhớ; sau đó trả lời các lệnh text của nhiều client cùng lúc. Chọn kỹ thuật tùy ý trong code mẫu (`select`,
 `pthread`); `fork` cũng được vì dữ liệu chỉ đọc.
+
+## Tệp `flights.txt`
+
+Mỗi dòng là một chuyến bay, 11 trường cách nhau bởi đúng một dấu cách (tối đa 1000 dòng, mã chuyến duy nhất):
+
+```
+<mã> <hãng> <đi> <đến> <ngày> <giờ đi> <giờ đến> <giá ECO> <ghế ECO> <giá BUS> <ghế BUS>
+VN213 VN HAN SGN 2026-12-20 06:00 08:10 1250000 120 3500000 20
+```
+
+`giá` là số nguyên đồng cho **một** khách; `ghế` là số ghế còn trống của hạng đó. Nạp **một lần** vào mảng
+`struct`, không đọc lại tệp cho mỗi lệnh.
 
 ## Giao thức
 
 Mỗi lệnh là **một dòng** kết thúc bằng `\n` (bỏ **một** `\r` cuối dòng nếu có), tối đa 1000 byte. Các thành phần
-cách nhau bởi **đúng một dấu cách** (dấu cách thừa tạo thành phần rỗng và làm lệnh sai, như bài *fly-parse*).
+cách nhau bởi **đúng một dấu cách** (dấu cách thừa tạo thành phần rỗng và làm lệnh sai; tab không phải dấu cách).
 Server không chào khi client kết nối, và mỗi lệnh có đúng một phản hồi (có thể nhiều dòng).
 
 | Lệnh | Phản hồi |
@@ -19,7 +31,7 @@ Server không chào khi client kết nối, và mỗi lệnh có đúng một ph
 | `QUIT` kèm tham số, hoặc `SEARCH` sai cú pháp | `201 INVALID` |
 | mọi thứ khác (kể cả dòng trống, `search`, `LOGIN ...`) | `999 UNKNOWN ERROR` |
 
-**Luật `SEARCH`** (đã học ở bài *fly-parse*): `đi` và `đến` là mã 3 chữ in hoa và khác nhau; ngày dạng `YYYY-MM-DD`
+**Luật `SEARCH`:** `đi` và `đến` là mã 3 chữ in hoa và khác nhau; ngày dạng `YYYY-MM-DD`
 là ngày có thật (năm 1900–2100, kể cả năm nhuận); `số khách` là một chữ số `1`–`9`; `hạng` là `ECO` hoặc `BUS`;
 `ngày về` hợp lệ và không trước `ngày đi`.
 
