@@ -1,0 +1,108 @@
+- id: limit-33
+  why: "Cho tối đa 33 client"
+  replace: [["nclients >= MAX_CLIENTS", "nclients > MAX_CLIENTS"]]
+- id: busy-not-closed
+  why: "Gửi 503 nhưng không đóng kết nối"
+  replace: [["                reply(fd, \"503 SERVER_BUSY\");\n                close(fd);\n", "                reply(fd, \"503 SERVER_BUSY\");\n"]]
+- id: no-greeting
+  why: "Quên gửi 200 OK khi kết nối thành công"
+  replace: [["                        reply(fd, \"200 OK\");\n", ""]]
+- id: login-not-reset
+  why: "Chỗ dùng lại vẫn giữ trạng thái đăng nhập của client cũ"
+  replace: [["                        cl[i].acc = -1;\n", ""]]
+- id: slot-not-released
+  why: "Client rời đi không trả lại chỗ"
+  replace: [["    c->fd = -1;\n    nclients--;", "    c->fd = -1;"]]
+- id: fd-leak
+  why: "Không close() khi client rời đi"
+  replace: [["static void drop(Client *c) {\n    close(c->fd);\n", "static void drop(Client *c) {\n"]]
+- id: quit-keeps-open
+  why: "QUIT trả 200 OK nhưng không đóng kết nối"
+  replace: [["        reply(c->fd, \"200 OK\");\n        return 0;", "        reply(c->fd, \"200 OK\");\n        return 1;"]]
+- id: one-command-per-recv
+  why: "Chỉ xử lý một dòng mỗi lần recv"
+  replace: [["while (alive && (nl = strchr(start, '\\n'))) {", "if (alive && (nl = strchr(start, '\\n'))) {"]]
+- id: partial-line-dropped
+  why: "Vứt phần lệnh chưa đủ dòng sau mỗi lần recv"
+  replace: [["            c->len -= (size_t)(start - c->buf);\n            memmove(c->buf, start, c->len);", "            c->len = 0;"]]
+- id: keep-cr
+  why: "Không bỏ '\\r' cuối dòng"
+  replace: [["    if (n && line[n - 1] == '\\r') line[--n] = 0;\n", ""]]
+- id: blank-ignored
+  why: "Dòng trống bị bỏ qua thay vì 400"
+  replace: [["    const char *cmd = nt ? tok[0] : \"\";", "    if (!nt) return 1;\n    const char *cmd = tok[0];"]]
+- id: pin-unchecked
+  why: "Không kiểm tra PIN"
+  replace: [["if (i >= 0 && !strcmp(acc[i].pin, tok[2])) {", "if (i >= 0) {"]]
+- id: pin-prefix
+  why: "So PIN bằng strncmp 4 ký tự (1111x vẫn đúng)"
+  replace: [["!strcmp(acc[i].pin, tok[2])", "!strncmp(acc[i].pin, tok[2], 4)"]]
+- id: login-fail-logs-out
+  why: "LOGIN sai làm mất trạng thái đã đăng nhập"
+  replace: [["            reply(c->fd, \"403 INVALID_ACCOUNT\");", "            c->acc = -1;\n            reply(c->fd, \"403 INVALID_ACCOUNT\");"]]
+- id: amount-zero-ok
+  why: "Số tiền 0 được chấp nhận"
+  replace: [["        if (amount == 0) {", "        if (amount < 0) {"]]
+- id: amount-garbage-ok
+  why: "Không kiểm tra từng ký tự là chữ số"
+  replace: [["        if (s[i] < '0' || s[i] > '9') return 0;\n", ""]]
+- id: amount-10-digits
+  why: "Chấp nhận số tiền 10 chữ số"
+  replace: [["if (len < 1 || len > 9) return 0;", "if (len < 1 || len > 10) return 0;"]]
+- id: amount-leading-zero-rejected
+  why: "Số 0 đứng đầu bị coi là sai"
+  replace: [["    long v = 0;\n", "    if (s[0] == '0') return 0;\n    long v = 0;\n"]]
+- id: check-401-before-400
+  why: "Kiểm tra đăng nhập trước số tiền hợp lệ"
+  replace: [["        if (amount == 0) {\n            reply(c->fd, \"400 BAD_REQUEST\");\n        } else if (c->acc < 0) {\n            reply(c->fd, \"401 NOT_LOGGED_IN\");\n", "        if (c->acc < 0) {\n            reply(c->fd, \"401 NOT_LOGGED_IN\");\n        } else if (amount == 0) {\n            reply(c->fd, \"400 BAD_REQUEST\");\n"]]
+- id: check-404-before-401
+  why: "Kiểm tra tài khoản nhận (404) trước đăng nhập (401)"
+  replace: [["        } else if (c->acc < 0) {\n            reply(c->fd, \"401 NOT_LOGGED_IN\");\n        } else if (to < 0) {\n            reply(c->fd, \"404 ACCOUNT_NOT_FOUND\");\n", "        } else if (to < 0) {\n            reply(c->fd, \"404 ACCOUNT_NOT_FOUND\");\n        } else if (c->acc < 0) {\n            reply(c->fd, \"401 NOT_LOGGED_IN\");\n"]]
+- id: self-transfer-allowed
+  why: "Cho chuyển cho chính mình"
+  replace: [["        } else if (to == c->acc) {", "        } else if (0) {"]]
+- id: funds-before-same
+  why: "Kiểm tra số dư trước khi kiểm tra chuyển cho chính mình"
+  replace: [["        } else if (to == c->acc) {\n            reply(c->fd, \"409 SAME_ACCOUNT\");\n        } else if (amount > acc[c->acc].balance) {\n            reply(c->fd, \"409 INSUFFICIENT_FUNDS\");\n", "        } else if (amount > acc[c->acc].balance) {\n            reply(c->fd, \"409 INSUFFICIENT_FUNDS\");\n        } else if (to == c->acc) {\n            reply(c->fd, \"409 SAME_ACCOUNT\");\n"]]
+- id: funds-off-by-one
+  why: "Chuyển đúng bằng số dư bị từ chối"
+  replace: [["} else if (amount > acc[c->acc].balance) {", "} else if (amount >= acc[c->acc].balance) {"]]
+- id: dst-not-credited
+  why: "Trừ tiền người gửi nhưng không cộng cho người nhận"
+  replace: [["            dst->balance += amount;\n", ""]]
+- id: reply-wrong-balance
+  why: "Trả số dư của người nhận thay vì người gửi"
+  replace: [["snprintf(out, sizeof out, \"200 OK %ld\", from->balance);", "snprintf(out, sizeof out, \"200 OK %ld\", dst->balance);"]]
+- id: hist-no-in
+  why: "Không ghi lịch sử tiền vào cho người nhận"
+  replace: [["            add_hist(dst, \"IN\", from->no, amount);\n", ""]]
+- id: hist-oldest-first
+  why: "HISTORY in cũ nhất trước"
+  replace: [["int k = (a->head - 1 - i + HMAX) % HMAX;", "int k = (a->head - a->count + i + HMAX) % HMAX;"]]
+- id: hist-keeps-11
+  why: "Giữ 11 giao dịch thay vì 10"
+  replace: [["#define HMAX 10", "#define HMAX 11"]]
+- id: hist-keeps-9
+  why: "Chỉ giữ 9 giao dịch"
+  replace: [["#define HMAX 10", "#define HMAX 9"]]
+- id: hist-no-count
+  why: "Dòng đầu của HISTORY thiếu số dòng"
+  replace: [["\"200 OK %d\", a->count);", "\"200 OK\");"]]
+- id: hist-labels-swapped
+  why: "Ghi OUT/IN ngược"
+  replace: [["add_hist(from, \"OUT\", dst->no, amount);", "add_hist(from, \"IN\", dst->no, amount);"]]
+- id: hist-wrong-peer
+  why: "Bản ghi OUT ghi số tài khoản của chính mình thay vì người nhận"
+  replace: [["add_hist(from, \"OUT\", dst->no, amount);", "add_hist(from, \"OUT\", from->no, amount);"]]
+- id: history-no-login-check
+  why: "HISTORY không cần đăng nhập (dùng tài khoản 0)"
+  replace: [["    } else if (nt == 1 && !strcmp(cmd, \"HISTORY\")) {\n        if (c->acc < 0) {", "    } else if (nt == 1 && !strcmp(cmd, \"HISTORY\")) {\n        if (c->acc < 0) c->acc = 0;\n        if (0) {"]]
+- id: balance-case-insensitive
+  why: "Tên lệnh không phân biệt hoa thường"
+  replace: [["!strcmp(cmd, \"BALANCE\")", "!strcasecmp(cmd, \"BALANCE\")"]]
+- id: transfer-extra-args
+  why: "TRANSFER thừa tham số vẫn được"
+  replace: [["nt == 3 && !strcmp(cmd, \"TRANSFER\")", "nt >= 3 && !strcmp(cmd, \"TRANSFER\")"]]
+- id: account-prefix
+  why: "So số tài khoản bằng strncmp 4 ký tự"
+  replace: [["if (strcmp(no, acc[i].no) == 0) return i;", "if (strncmp(no, acc[i].no, 4) == 0) return i;"]]

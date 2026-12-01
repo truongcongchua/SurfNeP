@@ -1,0 +1,12 @@
+id: mock-bank-tcp
+title: "Thi thử 5: Chuyển tiền qua TCP Socket (server)"
+difficulty: hard
+chapter: 3
+topics: [TCP, Stream Framing, Protocol Design, Client Limit, Shared State]
+prerequisites: [mock-order-tcp]
+ref: "Đề thi thử theo format đề thầy (TCP Socket cơ bản) — phần server, 120 phút cho cả server và client, test ẩn"
+type: server
+args: ["{port}"]
+test_timeout: 8
+hide_details: true
+exam_minutes: 120

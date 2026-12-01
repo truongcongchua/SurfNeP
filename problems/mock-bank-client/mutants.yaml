@@ -1,0 +1,69 @@
+- id: history-single-line
+  why: "HISTORY cũng chỉ đọc một dòng"
+  replace: [["if (is_history && strncmp(line, \"200\", 3) == 0) {", "if (0) {"]]
+- id: always-block-on-200
+  why: "Mọi phản hồi 200 đều đọc thêm k dòng (BALANCE 200 OK 5000000 bị treo)"
+  replace: [["if (is_history && strncmp(line, \"200\", 3) == 0) {", "if (strncmp(line, \"200\", 3) == 0) {"]]
+- id: history-by-prefix
+  why: "Coi mọi lệnh bắt đầu bằng HISTORY là HISTORY"
+  replace: [["int is_history = strcmp(input, \"HISTORY\\n\") == 0;", "int is_history = strncmp(input, \"HISTORY\", 7) == 0;"]]
+- id: history-case-insensitive
+  why: "Nhận diện HISTORY không phân biệt hoa thường"
+  replace: [["int is_history = strcmp(input, \"HISTORY\\n\") == 0;", "int is_history = strcasecmp(input, \"HISTORY\\n\") == 0;"]]
+- id: count-one-more
+  why: "Đọc k+1 dòng"
+  replace: [["for (int i = 0; i < k; i++) {", "for (int i = 0; i <= k; i++) {"]]
+- id: count-one-less
+  why: "Đọc k-1 dòng"
+  replace: [["for (int i = 0; i < k; i++) {", "for (int i = 1; i < k; i++) {"]]
+- id: count-single-digit
+  why: "Chỉ đọc một chữ số của k"
+  replace: [["int k = atoi(line + 6);", "int k = line[7] - '0';"]]
+- id: read-until-end
+  why: "Đọc khối tới dòng END như Thi thử 4 thay vì đếm k dòng"
+  replace: [["                puts(line);\n            }\n        }", "                puts(line);\n                if (strcmp(line, \"END\") == 0) break;\n                i = -1;\n            }\n        }"]]
+- id: no-greeting-print
+  why: "Không in lời chào của server"
+  replace: [["    puts(line);\n    fflush(stdout);\n    if (strncmp(line, \"200\", 3) != 0) {", "    if (strncmp(line, \"200\", 3) != 0) {"]]
+- id: busy-continues
+  why: "Dòng chào 503 mà vẫn đọc bàn phím tiếp (treo khi stdin mở)"
+  replace: [["    if (strncmp(line, \"200\", 3) != 0) {  // 503 SERVER_BUSY: server sắp đóng\n        close(client_socket);\n        return 0;\n    }\n", ""]]
+- id: continue-after-quit
+  why: "Sau QUIT vẫn đọc bàn phím tiếp"
+  replace: [["if (is_quit || server_gone) break;  // QUIT xong, hoặc server đóng giữa phản hồi", "if (server_gone) break;"]]
+- id: no-newline-added
+  why: "Dòng cuối thiếu \\n thì gửi nguyên (server không nhận được lệnh)"
+  replace: [["        if (input[n - 1] != '\\n') {  // dòng cuối không có '\\n'\n            input[n++] = '\\n';\n            input[n] = 0;\n        }\n", ""]]
+- id: strip-newline-send
+  why: "Gửi lệnh không kèm \\n"
+  replace: [["send(client_socket, input, n, 0);", "send(client_socket, input, n - 1, 0);"]]
+- id: send-crlf
+  why: "Gửi lệnh kèm \\r\\n"
+  replace: [["send(client_socket, input, n, 0);", "send(client_socket, input, n - 1, 0);\n        send(client_socket, \"\\r\\n\", 2, 0);"]]
+- id: skip-empty-lines
+  why: "Bỏ qua dòng trống thay vì gửi"
+  replace: [["        size_t n = strlen(input);\n", "        size_t n = strlen(input);\n        if (n == 1 && input[0] == '\\n') continue;\n"]]
+- id: trims-spaces
+  why: "Cắt khoảng trắng thừa trong lệnh gõ vào (không gửi nguyên văn)"
+  replace: [["        send(client_socket, input, n, 0);", "        { char *p = strstr(input, \"  \"); if (p) { memmove(p, p + 1, strlen(p)); n--; } }\n        send(client_socket, input, n, 0);"]]
+- id: hangs-after-server-closes-mid-block
+  why: "Server đóng giữa phản hồi nhiều dòng mà client vẫn quay lại đọc bàn phím (treo)"
+  replace: [["if (is_quit || server_gone) break;", "if (is_quit) break;"]]
+- id: exit-on-server-close-nonzero
+  why: "Server đóng giữa chừng thì thoát mã 1"
+  replace: [["        if (!read_line(client_socket, line)) break;  // server đóng", "        if (!read_line(client_socket, line)) { close(client_socket); return 1; }"]]
+- id: ignores-first-line
+  why: "Không in dòng phản hồi đầu của lệnh thường"
+  replace: [["        puts(line);\n        int server_gone = 0;", "        int server_gone = 0;"]]
+- id: drops-leftover
+  why: "Vứt phần dư trong bộ đệm sau mỗi dòng (mất dòng khi nhiều dòng đến trong một lần recv)"
+  replace: [["            memmove(buf, nl + 1, buflen - (n + 1));\n            buflen -= n + 1;", "            buflen = 0;"]]
+- id: small-buffer
+  why: "Bộ đệm nhận 64 byte: dòng dài hơn không bao giờ đủ một dòng"
+  replace: [["static char buf[8192];", "static char buf[64];"]]
+- id: exit-zero-on-refused
+  why: "Không kết nối được vẫn thoát mã 0"
+  replace: [["        perror(\"connect\");\n        close(client_socket);\n        exit(EXIT_FAILURE);", "        perror(\"connect\");\n        close(client_socket);\n        exit(0);"]]
+- id: reads-greeting-late
+  why: "Chỉ đọc lời chào sau khi gõ lệnh đầu tiên (lời chào không hiện ngay)"
+  replace: [["    if (!read_line(client_socket, line)) {  // lời chào\n        close(client_socket);\n        return 0;\n    }\n    puts(line);\n    fflush(stdout);\n    if (strncmp(line, \"200\", 3) != 0) {  // 503 SERVER_BUSY: server sắp đóng\n        close(client_socket);\n        return 0;\n    }\n", ""], ["    while (fgets(input, sizeof(input), stdin)) {\n", "    int first = 1;\n    while (fgets(input, sizeof(input), stdin)) {\n        if (first) {\n            first = 0;\n            if (!read_line(client_socket, line)) break;\n            puts(line);\n            fflush(stdout);\n        }\n"]]
