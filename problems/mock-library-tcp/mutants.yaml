@@ -1,0 +1,99 @@
+- id: limit-33
+  why: "Cho tối đa 33 client"
+  replace: [["nclients >= MAX_CLIENTS", "nclients > MAX_CLIENTS"]]
+- id: busy-not-closed
+  why: "Gửi 503 nhưng không đóng kết nối"
+  replace: [["                reply(fd, \"503 SERVER_BUSY\");\n                close(fd);\n", "                reply(fd, \"503 SERVER_BUSY\");\n"]]
+- id: no-greeting
+  why: "Quên gửi 200 OK khi kết nối thành công"
+  replace: [["                        reply(fd, \"200 OK\");\n", ""]]
+- id: login-not-reset
+  why: "Chỗ dùng lại vẫn giữ trạng thái đăng nhập của client cũ"
+  replace: [["                        cl[i].reader = 0;\n", ""]]
+- id: slot-not-released
+  why: "Client rời đi không trả lại chỗ"
+  replace: [["    c->fd = -1;\n    nclients--;", "    c->fd = -1;"]]
+- id: fd-leak
+  why: "Không close() khi client rời đi"
+  replace: [["static void drop(Client *c) {\n    close(c->fd);\n", "static void drop(Client *c) {\n"]]
+- id: quit-keeps-open
+  why: "QUIT trả 200 OK nhưng không đóng kết nối"
+  replace: [["        reply(c->fd, \"200 OK\");\n        return 0;", "        reply(c->fd, \"200 OK\");\n        return 1;"]]
+- id: one-command-per-recv
+  why: "Chỉ xử lý một dòng mỗi lần recv"
+  replace: [["while (alive && (nl = strchr(start, '\\n'))) {", "if (alive && (nl = strchr(start, '\\n'))) {"]]
+- id: partial-line-dropped
+  why: "Vứt phần lệnh chưa đủ dòng sau mỗi lần recv"
+  replace: [["            c->len -= (size_t)(start - c->buf);\n            memmove(c->buf, start, c->len);", "            c->len = 0;"]]
+- id: keep-cr
+  why: "Không bỏ '\\r' cuối dòng"
+  replace: [["    if (n && line[n - 1] == '\\r') line[--n] = 0;\n", ""]]
+- id: blank-ignored
+  why: "Dòng trống bị bỏ qua thay vì 400"
+  replace: [["    const char *cmd = nt ? tok[0] : \"\";", "    if (!nt) return 1;\n    const char *cmd = tok[0];"]]
+- id: reader-33-ok
+  why: "Chấp nhận sv33"
+  replace: [["return n >= 1 && n <= NREADER ? n : 0;", "return n >= 1 && n <= NREADER + 1 ? n % (NREADER + 1) + (n > NREADER) : 0;"]]
+- id: reader-00-ok
+  why: "Chấp nhận sv00 (coi như sv01)"
+  replace: [["return n >= 1 && n <= NREADER ? n : 0;", "return n >= 0 && n <= NREADER ? (n ? n : 1) : 0;"]]
+- id: reader-length-ignored
+  why: "Không kiểm tra độ dài đúng 4 ký tự (sv01x được chấp nhận)"
+  replace: [["if (strlen(s) != 4 || s[0]", "if (strlen(s) < 4 || s[0]"]]
+- id: reader-case-insensitive
+  why: "Chấp nhận SV01"
+  replace: [["s[0] != 's' || s[1] != 'v'", "tolower((unsigned char)s[0]) != 's' || tolower((unsigned char)s[1]) != 'v'"]]
+- id: login-fail-logs-out
+  why: "LOGIN sai làm mất trạng thái đã đăng nhập"
+  replace: [["            reply(c->fd, \"403 INVALID_ACCOUNT\");", "            c->reader = 0;\n            reply(c->fd, \"403 INVALID_ACCOUNT\");"]]
+- id: search-case-sensitive
+  why: "SEARCH phân biệt hoa thường"
+  replace: [["tolower((unsigned char)title[i + j]) == tolower((unsigned char)kw[j])", "title[i + j] == kw[j]"]]
+- id: search-prefix-only
+  why: "SEARCH chỉ khớp đầu tên sách"
+  replace: [["for (size_t i = 0; i + lk <= lt; i++) {", "for (size_t i = 0; i < 1 && i + lk <= lt; i++) {"]]
+- id: search-needs-login
+  why: "SEARCH đòi đăng nhập"
+  replace: [["        strcpy(out, \"200 OK\");\n        int hits = 0;", "        if (!c->reader) {\n            reply(c->fd, \"401 NOT_LOGGED_IN\");\n            return 1;\n        }\n        strcpy(out, \"200 OK\");\n        int hits = 0;"]]
+- id: search-empty-200
+  why: "Không tìm thấy vẫn trả 200 OK + END thay vì 404"
+  replace: [["        if (hits) {", "        if (1) {"]]
+- id: search-initial-count
+  why: "SEARCH in số bản ban đầu thay vì số bản còn lại"
+  replace: [["\"\\n%s|%s|%d\", bid[i], btitle[i], left[i]);", "\"\\n%s|%s|%d\", bid[i], btitle[i], i == 2 ? 3 : (i == 0 || i == 4) ? 2 : 1);"]]
+- id: already-after-limit
+  why: "Kiểm tra giới hạn 3 cuốn trước khi kiểm tra đã mượn"
+  replace: [["            if (loan_index(r, b) >= 0) {\n                reply(c->fd, \"409 ALREADY_BORROWED\");\n            } else if (nloans[r] >= LIMIT) {\n                reply(c->fd, \"403 LIMIT_EXCEEDED\");\n", "            if (nloans[r] >= LIMIT) {\n                reply(c->fd, \"403 LIMIT_EXCEEDED\");\n            } else if (loan_index(r, b) >= 0) {\n                reply(c->fd, \"409 ALREADY_BORROWED\");\n"]]
+- id: available-before-limit
+  why: "Kiểm tra hết bản trước giới hạn 3 cuốn"
+  replace: [["            } else if (nloans[r] >= LIMIT) {\n                reply(c->fd, \"403 LIMIT_EXCEEDED\");\n            } else if (left[b] == 0) {\n                reply(c->fd, \"409 NOT_AVAILABLE\");\n", "            } else if (left[b] == 0) {\n                reply(c->fd, \"409 NOT_AVAILABLE\");\n            } else if (nloans[r] >= LIMIT) {\n                reply(c->fd, \"403 LIMIT_EXCEEDED\");\n"]]
+- id: limit-4
+  why: "Cho mượn 4 cuốn"
+  replace: [["#define LIMIT 3", "#define LIMIT 4"]]
+- id: limit-2
+  why: "Chỉ cho mượn 2 cuốn"
+  replace: [["            } else if (nloans[r] >= LIMIT) {", "            } else if (nloans[r] >= LIMIT - 1) {"]]
+- id: last-copy-refused
+  why: "Không cho mượn bản cuối cùng"
+  replace: [["            } else if (left[b] == 0) {", "            } else if (left[b] <= 1) {"]]
+- id: return-no-restock
+  why: "Trả sách nhưng không cộng lại số bản"
+  replace: [["                left[b]++;\n", ""]]
+- id: return-breaks-order
+  why: "Trả sách làm đảo thứ tự danh sách mượn (đưa cuốn cuối vào chỗ trống)"
+  replace: [["for (int i = k; i + 1 < nloans[r]; i++) loans[r][i] = loans[r][i + 1];  // giữ thứ tự mượn", "loans[r][k] = loans[r][nloans[r] - 1];"]]
+- id: check-404-before-401
+  why: "Kiểm tra mã sách (404) trước đăng nhập (401)"
+  replace: [["        if (!r) {\n            reply(c->fd, \"401 NOT_LOGGED_IN\");\n        } else if (b < 0) {\n            reply(c->fd, \"404 BOOK_NOT_FOUND\");\n", "        if (b < 0) {\n            reply(c->fd, \"404 BOOK_NOT_FOUND\");\n        } else if (!r) {\n            reply(c->fd, \"401 NOT_LOGGED_IN\");\n"]]
+- id: mybooks-no-end
+  why: "MYBOOKS quên dòng END"
+  replace: [["            strcat(out, \"\\nEND\");\n            reply(c->fd, out);\n        }\n    } else if (nt == 1 && !strcmp(cmd, \"QUIT\")) {", "            reply(c->fd, out);\n        }\n    } else if (nt == 1 && !strcmp(cmd, \"QUIT\")) {"]]
+- id: loans-per-connection
+  why: "Sách mượn gắn với chỗ kết nối thay vì bạn đọc"
+  replace: [["int b = find_book(tok[1]), r = c->reader;", "int b = find_book(tok[1]), r = c->reader ? (int)(c - cl) % NREADER + 1 : 0;"]]
+- id: borrow-case-insensitive
+  why: "Tên lệnh không phân biệt hoa thường"
+  replace: [["(!strcmp(cmd, \"BORROW\") ||", "(!strcasecmp(cmd, \"BORROW\") ||"]]
+- id: book-prefix
+  why: "So mã sách bằng strncmp 3 ký tự"
+  replace: [["if (strcmp(id, bid[i]) == 0) return i;", "if (strncmp(id, bid[i], 3) == 0) return i;"]]

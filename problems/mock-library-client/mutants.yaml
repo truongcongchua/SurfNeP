@@ -1,0 +1,81 @@
+- id: block-single-line
+  why: "SEARCH/MYBOOKS cũng chỉ đọc một dòng"
+  replace: [["if (is_block && strncmp(line, \"200\", 3) == 0) {", "if (0) {"]]
+- id: always-block-on-200
+  why: "Mọi phản hồi 200 đều đọc tới END (LOGIN/BORROW bị treo)"
+  replace: [["if (is_block && strncmp(line, \"200\", 3) == 0) {", "if (strncmp(line, \"200\", 3) == 0) {"]]
+- id: always-block-on-block-cmd
+  why: "Lệnh nhiều dòng bị lỗi vẫn chờ END"
+  replace: [["if (is_block && strncmp(line, \"200\", 3) == 0) {", "if (is_block) {"]]
+- id: mybooks-not-block
+  why: "Quên MYBOOKS là lệnh nhiều dòng"
+  replace: [[" || strcmp(input, \"MYBOOKS\\n\") == 0;", ";"]]
+- id: search-not-block
+  why: "Quên SEARCH là lệnh nhiều dòng"
+  replace: [["int is_block = strncmp(input, \"SEARCH \", 7) == 0 ||", "int is_block ="]]
+- id: mybooks-by-prefix
+  why: "Coi mọi dòng bắt đầu bằng MYBOOKS là lệnh nhiều dòng"
+  replace: [["strcmp(input, \"MYBOOKS\\n\") == 0;", "strncmp(input, \"MYBOOKS\", 7) == 0;"]]
+- id: search-without-space
+  why: "Coi mọi dòng bắt đầu bằng SEARCH (kể cả SEARCHX) là lệnh nhiều dòng"
+  replace: [["strncmp(input, \"SEARCH \", 7) == 0", "strncmp(input, \"SEARCH\", 6) == 0"]]
+- id: block-case-insensitive
+  why: "Nhận diện lệnh không phân biệt hoa thường"
+  replace: [["strncmp(input, \"SEARCH \", 7) == 0", "strncasecmp(input, \"SEARCH \", 7) == 0"]]
+- id: search-substring
+  why: "Coi dòng có chữ SEARCH ở bất kỳ đâu là SEARCH"
+  replace: [["strncmp(input, \"SEARCH \", 7) == 0", "strstr(input, \"SEARCH \") != NULL"]]
+- id: end-prefix
+  why: "Coi mọi dòng bắt đầu bằng END là dòng kết thúc"
+  replace: [["if (strcmp(line, \"END\") == 0) {", "if (strncmp(line, \"END\", 3) == 0) {"]]
+- id: end-substring
+  why: "Coi mọi dòng chứa END là dòng kết thúc"
+  replace: [["if (strcmp(line, \"END\") == 0) {", "if (strstr(line, \"END\")) {"]]
+- id: no-print-end
+  why: "Không in dòng END"
+  replace: [["                puts(line);\n                if (strcmp(line, \"END\") == 0) {", "                if (strcmp(line, \"END\") != 0) puts(line);\n                if (strcmp(line, \"END\") == 0) {"]]
+- id: no-greeting-print
+  why: "Không in lời chào của server"
+  replace: [["    puts(line);\n    fflush(stdout);\n    if (strncmp(line, \"200\", 3) != 0) {", "    if (strncmp(line, \"200\", 3) != 0) {"]]
+- id: busy-continues
+  why: "Dòng chào 503 mà vẫn đọc bàn phím tiếp (treo khi stdin mở)"
+  replace: [["    if (strncmp(line, \"200\", 3) != 0) {  // 503 SERVER_BUSY: server sắp đóng\n        close(client_socket);\n        return 0;\n    }\n", ""]]
+- id: continue-after-quit
+  why: "Sau QUIT vẫn đọc bàn phím tiếp"
+  replace: [["if (is_quit || server_gone) break;  // QUIT xong, hoặc server đóng giữa phản hồi", "if (server_gone) break;"]]
+- id: no-newline-added
+  why: "Dòng cuối thiếu \\n thì gửi nguyên (server không nhận được lệnh)"
+  replace: [["        if (input[n - 1] != '\\n') {  // dòng cuối không có '\\n'\n            input[n++] = '\\n';\n            input[n] = 0;\n        }\n", ""]]
+- id: strip-newline-send
+  why: "Gửi lệnh không kèm \\n"
+  replace: [["send(client_socket, input, n, 0);", "send(client_socket, input, n - 1, 0);"]]
+- id: send-crlf
+  why: "Gửi lệnh kèm \\r\\n"
+  replace: [["send(client_socket, input, n, 0);", "send(client_socket, input, n - 1, 0);\n        send(client_socket, \"\\r\\n\", 2, 0);"]]
+- id: skip-empty-lines
+  why: "Bỏ qua dòng trống thay vì gửi"
+  replace: [["        size_t n = strlen(input);\n", "        size_t n = strlen(input);\n        if (n == 1 && input[0] == '\\n') continue;\n"]]
+- id: trims-spaces
+  why: "Cắt khoảng trắng thừa trong lệnh gõ vào (không gửi nguyên văn)"
+  replace: [["        send(client_socket, input, n, 0);", "        { char *p = strstr(input, \"  \"); if (p) { memmove(p, p + 1, strlen(p)); n--; } }\n        send(client_socket, input, n, 0);"]]
+- id: hangs-after-server-closes-mid-block
+  why: "Server đóng giữa phản hồi nhiều dòng mà client vẫn quay lại đọc bàn phím (treo)"
+  replace: [["if (is_quit || server_gone) break;", "if (is_quit) break;"]]
+- id: exit-on-server-close-nonzero
+  why: "Server đóng giữa chừng thì thoát mã 1"
+  replace: [["        if (!read_line(client_socket, line)) break;  // server đóng", "        if (!read_line(client_socket, line)) { close(client_socket); return 1; }"]]
+- id: ignores-first-line
+  why: "Không in dòng phản hồi đầu của lệnh thường"
+  replace: [["        puts(line);\n        int server_gone = 0;", "        int server_gone = 0;"]]
+- id: drops-leftover
+  why: "Vứt phần dư trong bộ đệm sau mỗi dòng (mất dòng khi nhiều dòng đến trong một lần recv)"
+  replace: [["            memmove(buf, nl + 1, buflen - (n + 1));\n            buflen -= n + 1;", "            buflen = 0;"]]
+- id: small-buffer
+  why: "Bộ đệm nhận 64 byte: dòng dài hơn không bao giờ đủ một dòng"
+  replace: [["static char buf[8192];", "static char buf[64];"]]
+- id: exit-zero-on-refused
+  why: "Không kết nối được vẫn thoát mã 0"
+  replace: [["        perror(\"connect\");\n        close(client_socket);\n        exit(EXIT_FAILURE);", "        perror(\"connect\");\n        close(client_socket);\n        exit(0);"]]
+- id: reads-greeting-late
+  why: "Chỉ đọc lời chào sau khi gõ lệnh đầu tiên (lời chào không hiện ngay)"
+  replace: [["    if (!read_line(client_socket, line)) {  // lời chào\n        close(client_socket);\n        return 0;\n    }\n    puts(line);\n    fflush(stdout);\n    if (strncmp(line, \"200\", 3) != 0) {  // 503 SERVER_BUSY: server sắp đóng\n        close(client_socket);\n        return 0;\n    }\n", ""], ["    while (fgets(input, sizeof(input), stdin)) {\n", "    int first = 1;\n    while (fgets(input, sizeof(input), stdin)) {\n        if (first) {\n            first = 0;\n            if (!read_line(client_socket, line)) break;\n            puts(line);\n            fflush(stdout);\n        }\n"]]

@@ -1,0 +1,11 @@
+id: mock-library-client
+title: "Thi thử 6: Mượn trả sách qua TCP Socket (client)"
+difficulty: hard
+chapter: 3
+topics: [TCP, Client, Stream Framing, Protocol Design]
+prerequisites: [mock-order-client]
+ref: "Đề thi thử theo format đề thầy (TCP Socket cơ bản) — phần client, 120 phút cho cả server và client, test ẩn"
+type: client
+test_timeout: 8
+hide_details: true
+exam_minutes: 120
