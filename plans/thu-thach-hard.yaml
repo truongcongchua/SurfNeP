@@ -4,7 +4,7 @@ order: 6
 title: "Thử thách bài khó"
 subtitle: "Chỉ các bài hard và đề thi thử"
 description: >
-  12 bài, 4 chủ đề. Dành cho người đã vững nền: toàn bài hard, từ đóng gói nhị phân đến server đồng thời và đặt vé có giữ chỗ, kết thúc bằng ba đề thi thử tính giờ.
+  20 bài, 4 chủ đề. Dành cho người đã vững nền: toàn bài hard, từ đóng gói nhị phân đến server đồng thời và đặt vé có giữ chỗ, kết thúc bằng bảy đề thi thử tính giờ.
 suggested_days: 7
 award: "Huy hiệu \"Không ngại bài khó\""
 
@@ -31,8 +31,16 @@ sections:
       - {id: fly-notify, title: "Thông báo thay đổi chuyến bay (trễ, đổi lịch, hủy)", difficulty: hard, ready: true}
 
   - title: "Thi thử tính giờ"
-    intro: "Ba đề, ẩn test, 90 phút mỗi đề."
+    intro: "Bảy đề, ẩn test. Đề 1–3: 90 phút, chỉ server. Đề 4–7: đúng format đề thầy, server + client, 120 phút."
     problems:
       - {id: mock-booking-tcp, title: "Thi thử 1: Đặt chỗ qua TCP", difficulty: hard, exam: true, ready: true}
       - {id: mock-quiz-udp, title: "Thi thử 2: Quiz server UDP", difficulty: hard, exam: true, ready: true}
       - {id: mock-flight-tcp, title: "Thi thử 3: Đặt vé máy bay qua TCP", difficulty: hard, exam: true, ready: true}
+      - {id: mock-order-tcp, title: "Thi thử 4: Đặt hàng qua TCP Socket (server)", difficulty: hard, exam: true, ready: true}
+      - {id: mock-order-client, title: "Thi thử 4: Đặt hàng qua TCP Socket (client)", difficulty: hard, exam: true, ready: true}
+      - {id: mock-bank-tcp, title: "Thi thử 5: Chuyển tiền qua TCP Socket (server)", difficulty: hard, exam: true, ready: true}
+      - {id: mock-bank-client, title: "Thi thử 5: Chuyển tiền qua TCP Socket (client)", difficulty: hard, exam: true, ready: true}
+      - {id: mock-library-tcp, title: "Thi thử 6: Mượn trả sách qua TCP Socket (server)", difficulty: hard, exam: true, ready: true}
+      - {id: mock-library-client, title: "Thi thử 6: Mượn trả sách qua TCP Socket (client)", difficulty: hard, exam: true, ready: true}
+      - {id: mock-clinic-udp, title: "Thi thử 7: Đặt lịch khám qua UDP (server)", difficulty: hard, exam: true, ready: true}
+      - {id: mock-clinic-client, title: "Thi thử 7: Đặt lịch khám qua UDP (client)", difficulty: hard, exam: true, ready: true}

@@ -6,8 +6,8 @@ order: 0
 title: Giữa kỳ IT4062
 subtitle: Server/client TCP/UDP phục vụ tối đa N client
 description: >
-  43 bài, 10 chủ đề, đi từ địa chỉ socket đến server phục vụ đồng thời tối đa N client,
-  kết thúc bằng 3 đề thi thử tính giờ. Bám lecture notes Chương 2–3.
+  53 bài, 10 chủ đề, đi từ địa chỉ socket đến server phục vụ đồng thời tối đa N client,
+  kết thúc bằng 7 đề thi thử tính giờ. Bám lecture notes Chương 2–3.
 exam_date: 2026-12-15
 suggested_days: 16
 award: Huy hiệu "Sẵn sàng giữa kỳ"
@@ -37,6 +37,7 @@ sections:
     intro: Một send() ≠ một recv(). Ghép dòng, độ dài tiền tố, đóng gói struct. (§2.3–2.4)
     problems:
       - {id: tcp-recv-line, title: Đọc dữ liệu theo từng dòng qua TCP, difficulty: medium, ready: true}
+      - {id: tcp-read-block, title: Đọc phản hồi nhiều dòng tới END, difficulty: easy, ready: true}
       - {id: tcp-stop-phrase, title: Chuỗi dừng bị phân mảnh, difficulty: medium, ready: true}
       - {id: length-prefix, title: Thông điệp có độ dài tiền tố, difficulty: medium, ready: true}
       - {id: sv-struct, title: Nhận hồ sơ sinh viên qua dữ liệu nhị phân, difficulty: hard, ready: true}
@@ -92,6 +93,15 @@ sections:
       - {id: echo-max-n, title: Echo server tối đa N client, difficulty: medium, ready: true}
       - {id: kv-max-n, title: Key-Value server tối đa N client, difficulty: hard, ready: true}
       - {id: fly-auth, title: "Đăng ký, đăng nhập và tối đa N client", difficulty: medium, ready: true}
+      - {id: order-engine, title: "Xử lý lệnh đặt hàng (chưa có mạng)", difficulty: easy, ready: true}
       - {id: mock-booking-tcp, title: "Thi thử 1: Đặt chỗ qua TCP", difficulty: hard, exam: true, ready: true}
       - {id: mock-quiz-udp, title: "Thi thử 2: Quiz server UDP", difficulty: hard, exam: true, ready: true}
       - {id: mock-flight-tcp, title: "Thi thử 3: Đặt vé máy bay qua TCP", difficulty: hard, exam: true, ready: true}
+      - {id: mock-order-tcp, title: "Thi thử 4: Đặt hàng qua TCP Socket (server)", difficulty: hard, exam: true, ready: true}
+      - {id: mock-order-client, title: "Thi thử 4: Đặt hàng qua TCP Socket (client)", difficulty: hard, exam: true, ready: true}
+      - {id: mock-bank-tcp, title: "Thi thử 5: Chuyển tiền qua TCP Socket (server)", difficulty: hard, exam: true, ready: true}
+      - {id: mock-bank-client, title: "Thi thử 5: Chuyển tiền qua TCP Socket (client)", difficulty: hard, exam: true, ready: true}
+      - {id: mock-library-tcp, title: "Thi thử 6: Mượn trả sách qua TCP Socket (server)", difficulty: hard, exam: true, ready: true}
+      - {id: mock-library-client, title: "Thi thử 6: Mượn trả sách qua TCP Socket (client)", difficulty: hard, exam: true, ready: true}
+      - {id: mock-clinic-udp, title: "Thi thử 7: Đặt lịch khám qua UDP (server)", difficulty: hard, exam: true, ready: true}
+      - {id: mock-clinic-client, title: "Thi thử 7: Đặt lịch khám qua UDP (client)", difficulty: hard, exam: true, ready: true}

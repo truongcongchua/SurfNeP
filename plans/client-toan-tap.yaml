@@ -4,7 +4,7 @@ order: 4
 title: "Client toàn tập"
 subtitle: "Viết client: đọc bàn phím, nhận mạng, đóng gói"
 description: >
-  10 bài, 3 chủ đề. Mười bài client đi từ đơn giản đến vừa đọc bàn phím vừa nhận từ server. Ghép cặp với server của các plan khác để tự kiểm tra chéo.
+  15 bài, 3 chủ đề. Mười lăm bài client đi từ đơn giản đến vừa đọc bàn phím vừa nhận từ server. Ghép cặp với server của các plan khác để tự kiểm tra chéo.
 suggested_days: 3
 award: "Huy hiệu \"Client chuyên nghiệp\""
 
@@ -16,13 +16,18 @@ sections:
       - {id: tcp-client-send, title: "Client gửi một thông điệp", difficulty: easy, ready: true}
       - {id: tcp-client-stdin, title: "Gửi dữ liệu từ bàn phím qua TCP", difficulty: easy, ready: true}
       - {id: tcp-client-print, title: "Client in dữ liệu server gửi ra màn hình", difficulty: easy, ready: true}
+      - {id: tcp-read-block, title: "Đọc phản hồi nhiều dòng tới END", difficulty: easy, ready: true}
       - {id: sv-client, title: "Gửi hồ sơ sinh viên dạng nhị phân", difficulty: medium, ready: true}
       - {id: fly-print-client, title: "Client in vé ra tệp", difficulty: medium, ready: true}
+      - {id: mock-order-client, title: "Thi thử 4: Đặt hàng qua TCP Socket (client)", difficulty: hard, exam: true, ready: true}
+      - {id: mock-bank-client, title: "Thi thử 5: Chuyển tiền qua TCP Socket (client)", difficulty: hard, exam: true, ready: true}
+      - {id: mock-library-client, title: "Thi thử 6: Mượn trả sách qua TCP Socket (client)", difficulty: hard, exam: true, ready: true}
 
   - title: "Client UDP"
     intro: "Gửi datagram, chờ phản hồi có timeout. (§2.4)"
     problems:
       - {id: udp-client, title: "UDP client gửi từng dòng và đợi phản hồi", difficulty: medium, ready: true}
+      - {id: mock-clinic-client, title: "Thi thử 7: Đặt lịch khám qua UDP (client)", difficulty: hard, exam: true, ready: true}
 
   - title: "Hai chiều cùng lúc"
     intro: "poll() theo dõi cả bàn phím và socket. (§3.5)"
