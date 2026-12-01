@@ -1,10 +1,23 @@
 # Echo server dùng select
 
-Viết echo server `./server <cổng>` giống bài *tcp-echo*: gửi trả nguyên vẹn mọi byte nhận được.
-Khác biệt là server phải phục vụ **đồng thời** nhiều client (tối thiểu 50) trong **một tiến trình,
-một luồng**, bằng **`select()`**.
+Viết server chạy bằng `./server <cổng>`. Server gửi trả **nguyên vẹn từng byte** nhận được từ
+client (kể cả byte `0x00` và dữ liệu nhị phân), cho đến khi client đóng kết nối (`recv` trả `0`).
+Server **không được thoát** khi một client ngắt kết nối.
+
+Server phải phục vụ **đồng thời** nhiều client (tối thiểu 50) trong **một tiến trình, một luồng**,
+bằng **`select()`**: mỗi vòng lặp dựng `fd_set` gồm socket lắng nghe và mọi socket client, gọi `select`,
+rồi `accept` hoặc `recv`/`send` trên những socket sẵn sàng.
 
 **Không được dùng:** `fork`, `pthread`, `poll`, `epoll`. Bộ chấm kiểm tra điều này (verdict `CV`).
+
+## Ví dụ
+
+```
+client gửi: "xin chao\n"    →  server gửi lại: "xin chao\n"
+client gửi 3 byte 00 FF 41  →  server gửi lại: 00 FF 41
+```
+
+Hai client cùng kết nối: client A im lặng thì client B vẫn được echo ngay (không chờ A).
 
 ## Bài khởi động
 Nếu chưa quen `select`, làm hai bài này trước. Mỗi bài luyện một nửa của bài này và dễ hơn nó:

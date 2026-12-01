@@ -1,8 +1,34 @@
 # Server Telnet đa tiến trình
 
-Viết `./telnet_server <cổng>` với **cùng giao thức** như bài *telnet-select* (đăng nhập bằng
-`accounts.txt`, `OUTPUT <n>` + kết quả, `exit` → `BYE`), nhưng mỗi client được phục vụ bởi
-**một tiến trình con** (`fork`). **Không được dùng:** `select`, `poll`, `epoll`, `pthread`.
+Viết `./telnet_server <cổng>` phục vụ nhiều client, mỗi client bởi **một tiến trình con** (`fork`).
+**Không được dùng:** `select`, `poll`, `epoll`, `pthread`. Gọi `system()` thì được.
+(Bài *telnet-select* dùng cùng giao thức nhưng với `select()`.)
+
+## Giao thức (mỗi thông điệp từ client là một dòng, bỏ `\r` cuối dòng)
+
+**1. Đăng nhập.** Dòng đầu có dạng `<user> <pass>` (đúng một dấu cách). Nếu cặp này có trong tệp
+`accounts.txt` ở thư mục hiện hành (mỗi dòng một cặp `user pass`) thì server trả `LOGIN OK`.
+Ngược lại trả `LOGIN FAIL` và client được thử lại. Mọi dòng gửi trước khi đăng nhập thành công
+đều được coi là một lần đăng nhập.
+
+**2. Chạy lệnh.** Sau khi đăng nhập, mỗi dòng là một lệnh shell. Server chạy lệnh, gom **cả stdout
+lẫn stderr**, rồi gửi:
+
+```
+OUTPUT <n>\n
+<đúng n byte kết quả>
+```
+
+**3. Thoát.** Dòng `exit` thì server trả `BYE` và đóng kết nối.
+
+## Ví dụ
+
+```
+→ admin admin          ← LOGIN OK
+→ echo hello           ← OUTPUT 6\nhello\n
+→ true                 ← OUTPUT 0\n
+→ exit                 ← BYE
+```
 
 ## Điều bài này kiểm tra thêm
 Một client chạy lệnh **chậm** (`sleep 1.5; echo xong`) thì client khác vẫn được trả lời ngay.
@@ -23,8 +49,9 @@ Phiên bản `select()` không làm được điều này vì `system()` chặn 
 - Bộ chấm đếm zombie sau khi 30 phiên kết thúc **cùng lúc** (nhiều `SIGCHLD` bị gộp làm một).
 
 ## Hai cái bẫy
-1. **Zombie:** cha phải `waitpid` các con đã kết thúc (handler `SIGCHLD` như `forking_server.c`,
-   xem bài *fork-echo*).
+1. **Zombie:** cha phải `waitpid` các con đã kết thúc (handler `SIGCHLD` như `forking_server.c`:
+   `signal(SIGCHLD, handler)`, handler gọi `waitpid(-1, NULL, WNOHANG)` **trong vòng `while`** vì nhiều
+   `SIGCHLD` có thể bị gộp làm một).
 2. **Cha chờ con:** đừng gọi `wait` ngay sau `fork` trong tiến trình cha, nếu không cha đứng chờ client này
    xong mới `accept` được client tiếp theo (mất tác dụng của đa tiến trình).
 

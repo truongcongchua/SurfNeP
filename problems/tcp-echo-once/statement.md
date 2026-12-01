@@ -4,7 +4,8 @@ Bài khởi động thứ ba, và là bước ngay trước bài *tcp-echo*: th�
 
 Viết server chạy bằng `./server <cổng>`:
 
-1. `socket` → `bind` → `listen` → `accept` **một** client (như bài *tcp-accept-close*).
+1. `socket(AF_INET, SOCK_STREAM, IPPROTO_TCP)` → `bind` (điền `sockaddr_in` với `INADDR_ANY` và cổng `htons(atoi(argv[1]))`)
+   → `listen(listener, 5)` → `accept(listener, NULL, NULL)` **một** client; `accept` trả về socket **riêng** của client đó.
 2. Gọi `recv` **một lần** để nhận dữ liệu client gửi.
 3. Gọi `send` gửi lại **đúng số byte** vừa nhận được.
 4. Đóng socket của client và socket nghe, rồi thoát với mã `0`.

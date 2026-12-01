@@ -1,7 +1,8 @@
 # Server chat đa luồng
 
-Viết **chat_server** `./chat_server <cổng>` với **cùng giao thức** như bài *chat-select*, nhưng mỗi client
-được phục vụ bởi **một luồng** (`pthread_create`). **Không được dùng:** `select`, `poll`, `epoll`, `fork`.
+Viết **chat_server** `./chat_server <cổng>` là phòng chat nhiều client (giao thức mô tả đầy đủ bên dưới;
+bài *chat-select* dùng cùng giao thức), trong đó mỗi client được phục vụ bởi **một luồng**
+(`pthread_create`). **Không được dùng:** `select`, `poll`, `epoll`, `fork`.
 
 ## Giao thức
 

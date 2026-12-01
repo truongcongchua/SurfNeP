@@ -1,9 +1,23 @@
 # Forking echo server
 
-Viết echo server `./server <cổng>` giống bài *tcp-echo* nhưng phục vụ **đồng thời** nhiều client
-bằng kỹ thuật **đa tiến trình**: mỗi client được xử lý bởi một tiến trình con tạo bằng `fork()`.
+Viết server chạy bằng `./server <cổng>`. Server gửi trả **nguyên vẹn từng byte** nhận được từ
+client (kể cả byte `0x00` và dữ liệu nhị phân), cho đến khi client đóng kết nối (`recv` trả `0`).
+Server **không được thoát** khi một client ngắt kết nối.
+
+Server phải phục vụ **đồng thời** nhiều client bằng kỹ thuật **đa tiến trình**: tiến trình cha chỉ lặp
+`accept`, mỗi client được xử lý bởi một tiến trình con tạo bằng `fork()`; tiến trình con lặp
+`recv` → `send` (gửi lại đúng số byte `recv` trả về) cho tới khi client đóng.
 
 **Không được dùng:** `pthread`, `select`, `poll`, `epoll`.
+
+## Ví dụ
+
+```
+client gửi: "xin chao\n"    →  server gửi lại: "xin chao\n"
+client gửi 3 byte 00 FF 41  →  server gửi lại: 00 FF 41
+```
+
+Hai client cùng kết nối: client A gửi dở rồi im lặng thì client B vẫn được echo ngay.
 
 ## Yêu cầu thêm
 - Tiến trình **cha** đóng socket của client sau khi `fork`; tiến trình **con** đóng socket lắng nghe.
