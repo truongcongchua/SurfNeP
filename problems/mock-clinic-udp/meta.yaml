@@ -1,0 +1,13 @@
+id: mock-clinic-udp
+title: "Thi thử 7: Đặt lịch khám qua UDP (server)"
+difficulty: hard
+chapter: 2
+topics: [UDP, Protocol Design, Client Limit, Shared State]
+prerequisites: [udp-calc, mock-order-tcp]
+ref: "Đề thi thử theo format đề thầy, bản UDP — phần server, 120 phút cho cả server và client, test ẩn"
+type: server
+args: ["{port}"]
+protocol: udp
+test_timeout: 8
+hide_details: true
+exam_minutes: 120

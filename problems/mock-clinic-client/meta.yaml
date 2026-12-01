@@ -1,0 +1,12 @@
+id: mock-clinic-client
+title: "Thi thử 7: Đặt lịch khám qua UDP (client)"
+difficulty: hard
+chapter: 2
+topics: [UDP, Client, Timeout, Protocol Design]
+prerequisites: [udp-client]
+ref: "Đề thi thử theo format đề thầy, bản UDP — phần client, 120 phút cho cả server và client, test ẩn"
+type: client
+protocol: udp
+test_timeout: 12
+hide_details: true
+exam_minutes: 120

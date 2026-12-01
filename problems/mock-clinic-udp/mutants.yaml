@@ -1,0 +1,72 @@
+- id: sessions-33
+  why: "Cho tối đa 33 phiên"
+  replace: [["#define MAX_SESSIONS 32", "#define MAX_SESSIONS 33"]]
+- id: sessions-31
+  why: "Chỉ cho 31 phiên"
+  replace: [["#define MAX_SESSIONS 32", "#define MAX_SESSIONS 31"]]
+- id: busy-before-invalid
+  why: "Kiểm tra 503 trước 403"
+  replace: [["        if (!p) {\n            snprintf(out, cap, \"403 INVALID_ACCOUNT\\n\");\n            return;\n        }\n        if (!s) {", "        if (!s) {\n            int full = 1;\n            for (int i = 0; i < MAX_SESSIONS; i++)\n                if (!ses[i].used) full = 0;\n            if (full) {\n                snprintf(out, cap, \"503 SERVER_BUSY\\n\");\n                return;\n            }\n        }\n        if (!p) {\n            snprintf(out, cap, \"403 INVALID_ACCOUNT\\n\");\n            return;\n        }\n        if (!s) {"]]
+- id: quit-keeps-session
+  why: "QUIT không xoá phiên"
+  replace: [["        if (s) s->used = 0;\n        snprintf(out, cap, \"200 OK\\n\");", "        snprintf(out, cap, \"200 OK\\n\");"]]
+- id: session-by-ip-only
+  why: "Nhận diện phiên chỉ bằng IP (mọi client trên cùng máy dùng chung một phiên)"
+  replace: [["return a->sin_addr.s_addr == b->sin_addr.s_addr && a->sin_port == b->sin_port;", "return a->sin_addr.s_addr == b->sin_addr.s_addr;"]]
+- id: failed-login-ends-session
+  why: "LOGIN sai xoá phiên hiện có"
+  replace: [["        if (!p) {\n            snprintf(out, cap, \"403 INVALID_ACCOUNT\\n\");", "        if (!p) {\n            if (s) s->used = 0;\n            snprintf(out, cap, \"403 INVALID_ACCOUNT\\n\");"]]
+- id: newline-not-stripped
+  why: "Không bỏ '\\n' cuối datagram"
+  replace: [["        if (n && buf[n - 1] == '\\n') buf[--n] = 0;\n", ""]]
+- id: cr-not-stripped
+  why: "Không bỏ '\\r' cuối datagram"
+  replace: [["        if (n && buf[n - 1] == '\\r') buf[--n] = 0;\n", ""]]
+- id: slots-shows-all
+  why: "SLOTS liệt kê cả khung đã có người đặt"
+  replace: [["            if (!owner[d][i]) {", "            if (1) {"]]
+- id: slots-needs-login
+  why: "SLOTS đòi đăng nhập"
+  replace: [["        int d = find_doctor(tok[1]);\n        if (d < 0) {\n            snprintf(out, cap, \"404 DOCTOR_NOT_FOUND\\n\");\n            return;\n        }\n        strcpy(out, \"200 OK\\n\");", "        int d = find_doctor(tok[1]);\n        if (!me) {\n            snprintf(out, cap, \"401 NOT_LOGGED_IN\\n\");\n            return;\n        }\n        if (d < 0) {\n            snprintf(out, cap, \"404 DOCTOR_NOT_FOUND\\n\");\n            return;\n        }\n        strcpy(out, \"200 OK\\n\");"]]
+- id: time-length-unchecked
+  why: "Không kiểm tra giờ dài đúng 5 ký tự"
+  replace: [["if (strlen(s) != 5 || s[2] != ':') return 0;", "if (strlen(s) < 5 || s[2] != ':') return 0;"]]
+- id: time-digits-unchecked
+  why: "Không kiểm tra giờ là chữ số"
+  replace: [["        if (i != 2 && (s[i] < '0' || s[i] > '9')) return 0;\n", ""]]
+- id: login-before-format
+  why: "Kiểm tra đăng nhập (401) trước định dạng giờ (400)"
+  replace: [["        if (!time_format_ok(tok[2])) snprintf(out, cap, \"400 BAD_REQUEST\\n\");\n        else if (!me) snprintf(out, cap, \"401 NOT_LOGGED_IN\\n\");", "        if (!me) snprintf(out, cap, \"401 NOT_LOGGED_IN\\n\");\n        else if (!time_format_ok(tok[2])) snprintf(out, cap, \"400 BAD_REQUEST\\n\");"]]
+- id: slot-before-doctor
+  why: "Kiểm tra khung giờ trước bác sĩ"
+  replace: [["        else if (d < 0) snprintf(out, cap, \"404 DOCTOR_NOT_FOUND\\n\");\n        else if (t < 0) snprintf(out, cap, \"404 SLOT_NOT_FOUND\\n\");", "        else if (t < 0) snprintf(out, cap, \"404 SLOT_NOT_FOUND\\n\");\n        else if (d < 0) snprintf(out, cap, \"404 DOCTOR_NOT_FOUND\\n\");"]]
+- id: already-booked-ignored
+  why: "Cho một bệnh nhân đặt nhiều lịch với cùng bác sĩ"
+  replace: [["            if (has) snprintf(out, cap, \"409 ALREADY_BOOKED\\n\");", "            if (0) snprintf(out, cap, \"409 ALREADY_BOOKED\\n\");"]]
+- id: taken-before-already
+  why: "Kiểm tra khung đã có người trước khi kiểm tra đã có lịch"
+  replace: [["            if (has) snprintf(out, cap, \"409 ALREADY_BOOKED\\n\");\n            else if (owner[d][t]) snprintf(out, cap, \"409 SLOT_TAKEN\\n\");", "            if (owner[d][t]) snprintf(out, cap, \"409 SLOT_TAKEN\\n\");\n            else if (has) snprintf(out, cap, \"409 ALREADY_BOOKED\\n\");"]]
+- id: cancel-anyone
+  why: "Huỷ được lịch của người khác"
+  replace: [["            if (owner[d][t] != me) snprintf(out, cap, \"403 NOT_YOURS\\n\");", "            if (!owner[d][t]) snprintf(out, cap, \"403 NOT_YOURS\\n\");"]]
+- id: mine-by-time
+  why: "MINE sắp theo giờ trước rồi mới tới bác sĩ"
+  replace: [["        for (int d = 0; d < NDOC; d++)\n            for (int i = 0; i < NSLOT; i++)\n                if (owner[d][i] == me) {", "        for (int i = 0; i < NSLOT; i++)\n            for (int d = 0; d < NDOC; d++)\n                if (owner[d][i] == me) {"]]
+- id: mine-no-end
+  why: "MINE quên dòng END"
+  replace: [["                    strcat(out, row);\n                }\n        strcat(out, \"END\\n\");", "                    strcat(out, row);\n                }"]]
+- id: patient-33-ok
+  why: "Chấp nhận bn33"
+  replace: [["return n >= 1 && n <= 32 ? n : 0;", "return n >= 1 && n <= 33 ? n : 0;"]]
+- id: patient-00-ok
+  why: "Chấp nhận bn00 (coi như bn01)"
+  replace: [["return n >= 1 && n <= 32 ? n : 0;", "return n >= 0 && n <= 32 ? (n ? n : 1) : 0;"]]
+- id: book-case-insensitive
+  why: "Tên lệnh không phân biệt hoa thường"
+  replace: [["(!strcmp(cmd, \"BOOK\") ||", "(!strcasecmp(cmd, \"BOOK\") ||"]]
+- id: book-extra-args
+  why: "BOOK thừa tham số vẫn được"
+  replace: [["nt == 3 && (!strcmp(cmd, \"BOOK\")", "nt >= 3 && (!strcmp(cmd, \"BOOK\")"]]
+- id: doctor-prefix
+  why: "So mã bác sĩ bằng strncmp 2 ký tự"
+  replace: [["    if (!strcmp(s, \"D1\")) return 0;", "    if (!strncmp(s, \"D1\", 2)) return 0;"]]

@@ -1,0 +1,42 @@
+- id: no-retransmit
+  why: "Không gửi lại: chỉ gửi 1 lần rồi in TIMEOUT"
+  replace: [["#define TRIES 3", "#define TRIES 1"]]
+- id: tries-2
+  why: "Chỉ gửi tối đa 2 lần"
+  replace: [["#define TRIES 3", "#define TRIES 2"]]
+- id: tries-4
+  why: "Gửi tới 4 lần"
+  replace: [["#define TRIES 3", "#define TRIES 4"]]
+- id: wait-too-short
+  why: "Chờ 0.3 giây thay vì 1 giây"
+  replace: [["    timeout.tv_sec = 1;\n    timeout.tv_usec = 0;", "    timeout.tv_sec = 0;\n    timeout.tv_usec = 300000;"]]
+- id: wait-too-long
+  why: "Chờ 2 giây thay vì 1 giây"
+  replace: [["    timeout.tv_sec = 1;\n    timeout.tv_usec = 0;", "    timeout.tv_sec = 2;\n    timeout.tv_usec = 0;"]]
+- id: newline-sent
+  why: "Không bỏ '\\n' cuối dòng trước khi gửi"
+  replace: [["        if (n && line[n - 1] == '\\n') line[--n] = 0;\n", ""]]
+- id: cr-sent
+  why: "Không bỏ '\\r' cuối dòng"
+  replace: [["        if (n && line[n - 1] == '\\r') line[--n] = 0;\n", ""]]
+- id: empty-sent
+  why: "Dòng trống vẫn gửi datagram rỗng"
+  replace: [["        if (n == 0) continue;  // dòng trống: không gửi, không in\n", ""]]
+- id: always-add-newline
+  why: "Luôn in thêm '\\n' sau phản hồi (thừa dòng trống)"
+  replace: [["            if (k == 0 || reply[k - 1] != '\\n') printf(\"\\n\");", "            printf(\"\\n\");"]]
+- id: never-add-newline
+  why: "Phản hồi thiếu '\\n' cuối thì cũng không in thêm"
+  replace: [["            if (k == 0 || reply[k - 1] != '\\n') printf(\"\\n\");\n", ""]]
+- id: quit-continues
+  why: "Sau QUIT vẫn đọc tiếp bàn phím"
+  replace: [["        if (strcmp(line, \"QUIT\") == 0) break;\n", ""]]
+- id: small-reply-buffer
+  why: "Bộ đệm phản hồi 2048 byte: datagram dài bị cắt"
+  replace: [["char line[4096], reply[8192];", "char line[4096], reply[2048];"]]
+- id: bad-ip-exit-zero
+  why: "Địa chỉ IP sai vẫn thoát mã 0"
+  replace: [["        fprintf(stderr, \"dia chi IP khong hop le: %s\\n\", argv[1]);\n        return 1;", "        fprintf(stderr, \"dia chi IP khong hop le: %s\\n\", argv[1]);\n        return 0;"]]
+- id: timeout-word
+  why: "In 'Timeout' thay vì 'TIMEOUT'"
+  replace: [["printf(\"TIMEOUT\\n\");", "printf(\"Timeout\\n\");"]]
