@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Check, CircleDashed, Star, LayoutGrid, BookOpen, GraduationCap, Flame, Trophy, Search, ArrowRight, Timer, Target } from "lucide-react";
+import { Check, CircleDashed, Star, LayoutGrid, BookOpen, GraduationCap, Flame, Trophy, Search, ArrowRight, Timer, Plane } from "lucide-react";
 import { redirect } from "next/navigation";
 import { currentUser } from "@/lib/auth";
 import { db } from "@/lib/db";
@@ -71,10 +71,10 @@ export default async function Problems({ searchParams }) {
     const ids = planProblemIds(p);
     return { done: ids.filter((i) => status[i] === "solved").length, total: ids.length };
   };
-  const nextProblem = all.find((p) => status[p.id] !== "solved" && !p.exam && unmetPrereqs(p, status).length === 0);
   const exams = all.filter((p) => p.exam);
   const nextExam = exams.find((p) => status[p.id] !== "solved") || exams[0];
   const mainPlan = plans[0];
+  const flyPlan = plans.find((p) => p.id === "btl-ve-may-bay");
 
   const now = new Date();
   const y = now.getFullYear(), m = now.getMonth();
@@ -170,13 +170,14 @@ export default async function Problems({ searchParams }) {
                 <span className="m" style={{ marginTop: 6 }}>{done} / {total} bài · {mainPlan.sections.length} chủ đề</span>
                 <GraduationCap className="big" />
               </Link>); })()}
-            {nextProblem && (
-              <Link href={`/problems/${nextProblem.id}`}>
-                <span className="k">Bài tiếp theo</span>
-                <span className="t">{nextProblem.title}</span>
-                <span className="m">{DIFF_LABEL[nextProblem.difficulty]} · Chương {nextProblem.chapter} <ArrowRight className="size-3.5" style={{ display: "inline", verticalAlign: "-2px" }} /></span>
-                <Target className="big" />
-              </Link>)}
+            {flyPlan && (() => { const { done, total } = planProg(flyPlan); return (
+              <Link href={`/plans/${flyPlan.id}`}>
+                <span className="k">Study Plan</span>
+                <span className="t">{flyPlan.title}</span>
+                <span className="bar" style={{ marginTop: "auto", width: "60%" }}><i style={{ width: `${total ? (100 * done) / total : 0}%` }} /></span>
+                <span className="m" style={{ marginTop: 6 }}>{done} / {total} bài · {flyPlan.sections.length} chủ đề</span>
+                <Plane className="big" />
+              </Link>); })()}
             {nextExam && (
               <Link href={`/problems/${nextExam.id}`}>
                 <span className="k">Thi thử</span>
