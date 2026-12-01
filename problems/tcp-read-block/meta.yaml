@@ -1,0 +1,10 @@
+id: tcp-read-block
+title: Đọc phản hồi nhiều dòng tới END
+difficulty: easy
+chapter: 4
+topics: [TCP, Client, Stream Framing, Protocol Design]
+prerequisites: [tcp-client-send, tcp-recv-line]
+ref: "Lecture notes §2.3, §4.3 (phản hồi nhiều dòng có dòng kết thúc, như POP3/FTP); khởi động cho mock-order-client"
+type: client
+test_timeout: 6
+concepts: [tcp-stream, protocol-design]

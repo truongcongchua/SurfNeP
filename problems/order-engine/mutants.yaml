@@ -1,0 +1,121 @@
+# Bản sai sinh tự động từ solution.c (xem docs/TEST-DESIGN.md). Mỗi bản phải bị ít nhất một test giết.
+- id: user-33-ok
+  why: "Chấp nhận user33 (n <= 33)"
+  replace: [["return n >= 1 && n <= 32;", "return n >= 1 && n <= 33;"]]
+- id: user-00-ok
+  why: "Chấp nhận user00 (n >= 0)"
+  replace: [["return n >= 1 && n <= 32;", "return n >= 0 && n <= 32;"]]
+- id: user-prefix-ignored
+  why: "Không kiểm tra tiền tố 'user'"
+  replace: [[" || strncmp(s, \"user\", 4) != 0", ""]]
+- id: user-length-ignored
+  why: "Không kiểm tra độ dài đúng 6 ký tự (user011 được coi là user01)"
+  replace: [["if (strlen(s) != 6 || ", "if ("]]
+- id: user-digits-unchecked
+  why: "Không kiểm tra hai ký tự cuối là chữ số (user2* được tính ra 14)"
+  replace: [["    if (s[4] < '0' || s[4] > '9' || s[5] < '0' || s[5] > '9') return 0;\n", ""]]
+- id: qty-zero-ok
+  why: "Số lượng 0 được chấp nhận (bán 0 cái, tổng tiền 0)"
+  replace: [["if (q == 0) {", "if (q < 0) {"]]
+- id: qty-garbage-ok
+  why: "Không kiểm tra từng ký tự là chữ số ('1x', '-1' thành số)"
+  replace: [["        if (s[i] < '0' || s[i] > '9') return 0;\n", ""]]
+- id: qty-max-10-digits
+  why: "Chấp nhận số lượng 10 chữ số (trả 409 thay vì 400)"
+  replace: [["if (len < 1 || len > 9) return 0;", "if (len < 1 || len > 10) return 0;"]]
+- id: qty-max-8-digits
+  why: "Số lượng chỉ được tối đa 8 chữ số"
+  replace: [["if (len < 1 || len > 9) return 0;", "if (len < 1 || len > 8) return 0;"]]
+- id: qty-leading-zero-rejected
+  why: "Số 0 đứng đầu bị coi là không hợp lệ ('01')"
+  replace: [["    long v = 0;\n", "    if (s[0] == '0') return 0;\n    long v = 0;\n"]]
+- id: login-state-first-401-then-400
+  why: "Kiểm tra đăng nhập (401) trước số lượng hợp lệ (400)"
+  replace: [["            if (q == 0) {\n                puts(\"400 BAD_REQUEST\");\n            } else if (!logged_in) {\n                puts(\"401 NOT_LOGGED_IN\");\n", "            if (!logged_in) {\n                puts(\"401 NOT_LOGGED_IN\");\n            } else if (q == 0) {\n                puts(\"400 BAD_REQUEST\");\n"]]
+- id: product-404-before-401
+  why: "Kiểm tra mã sản phẩm (404) trước đăng nhập (401)"
+  replace: [["            } else if (!logged_in) {\n                puts(\"401 NOT_LOGGED_IN\");\n            } else if (p < 0) {\n                puts(\"404 PRODUCT_NOT_FOUND\");\n", "            } else if (p < 0) {\n                puts(\"404 PRODUCT_NOT_FOUND\");\n            } else if (!logged_in) {\n                puts(\"401 NOT_LOGGED_IN\");\n"]]
+- id: stock-409-before-404
+  why: "Kiểm tra tồn kho với mã sản phẩm sai (bỏ qua 404, trả 409)"
+  replace: [["            } else if (p < 0) {\n                puts(\"404 PRODUCT_NOT_FOUND\");\n            } else if (q > stock[p]) {", "            } else if (p < 0 && q <= 20) {\n                puts(\"404 PRODUCT_NOT_FOUND\");\n            } else if (p < 0 || q > stock[p]) {"]]
+- id: stock-off-by-one
+  why: "Mua đúng bằng tồn kho bị từ chối (q >= stock)"
+  replace: [["} else if (q > stock[p]) {", "} else if (q >= stock[p]) {"]]
+- id: stock-allows-one-more
+  why: "Cho mua nhiều hơn tồn kho đúng 1 cái"
+  replace: [["} else if (q > stock[p]) {", "} else if (q > stock[p] + 1) {"]]
+- id: failed-order-empties-stock
+  why: "Đơn bị từ chối vì thiếu hàng lại xoá sạch tồn kho"
+  replace: [["puts(\"409 INSUFFICIENT_STOCK\");", "stock[p] = 0;\n                puts(\"409 INSUFFICIENT_STOCK\");"]]
+- id: stock-not-decremented
+  why: "Đặt hàng thành công nhưng không trừ tồn kho"
+  replace: [["                stock[p] -= q;\n", ""]]
+- id: stock-decrement-one
+  why: "Chỉ trừ 1 thay vì số lượng"
+  replace: [["stock[p] -= q;", "stock[p] -= 1;"]]
+- id: total-ignores-qty
+  why: "Tổng tiền = đơn giá (quên nhân số lượng)"
+  replace: [["q * price[p]);", "price[p]);"]]
+- id: total-wrong-product-price
+  why: "Dùng đơn giá của sản phẩm đầu"
+  replace: [["q * price[p]);", "q * price[0]);"]]
+- id: login-fail-logs-out
+  why: "LOGIN sai làm mất trạng thái đã đăng nhập"
+  replace: [["puts(\"403 INVALID_ACCOUNT\");", "logged_in = 0;\n                puts(\"403 INVALID_ACCOUNT\");"]]
+- id: login-always-logs-in
+  why: "LOGIN sai vẫn đặt trạng thái đã đăng nhập"
+  replace: [["            if (valid_user(tok[1])) {\n                logged_in = 1;\n", "            logged_in = 1;\n            if (valid_user(tok[1])) {\n"]]
+- id: list-no-login-check
+  why: "LIST không cần đăng nhập"
+  replace: [["            if (!logged_in) {\n                puts(\"401 NOT_LOGGED_IN\");\n            } else {\n                puts(\"200 OK\");", "            if (0) {\n                puts(\"401 NOT_LOGGED_IN\");\n            } else {\n                puts(\"200 OK\");"]]
+- id: order-no-login-check
+  why: "ORDER không cần đăng nhập"
+  replace: [["} else if (!logged_in) {\n                puts(\"401 NOT_LOGGED_IN\");\n            } else if (p < 0) {", "} else if (0) {\n                puts(\"401 NOT_LOGGED_IN\");\n            } else if (p < 0) {"]]
+- id: list-no-end
+  why: "LIST quên dòng END"
+  replace: [["                puts(\"END\");\n", ""]]
+- id: list-skips-empty-products
+  why: "LIST bỏ các sản phẩm hết hàng"
+  replace: [["for (int i = 0; i < NPROD; i++) printf(\"%s|%s|%ld|%ld\\n\"", "for (int i = 0; i < NPROD; i++) if (stock[i] > 0) printf(\"%s|%s|%ld|%ld\\n\""]]
+- id: quit-continues
+  why: "Sau QUIT vẫn xử lý các lệnh tiếp theo"
+  replace: [["            puts(\"200 OK\");\n            break;\n", "            puts(\"200 OK\");\n"]]
+- id: quit-needs-login
+  why: "QUIT chỉ được khi đã đăng nhập"
+  replace: [["} else if (nt == 1 && !strcmp(cmd, \"QUIT\")) {", "} else if (nt == 1 && logged_in && !strcmp(cmd, \"QUIT\")) {"]]
+- id: quit-accepts-args
+  why: "QUIT kèm tham số vẫn thoát"
+  replace: [["} else if (nt == 1 && !strcmp(cmd, \"QUIT\")) {", "} else if (nt >= 1 && !strcmp(cmd, \"QUIT\")) {"]]
+- id: login-accepts-extra
+  why: "LOGIN thừa tham số vẫn được"
+  replace: [["if (nt == 2 && !strcmp(cmd, \"LOGIN\")) {", "if (nt >= 2 && !strcmp(cmd, \"LOGIN\")) {"]]
+- id: list-accepts-extra
+  why: "LIST thừa tham số vẫn được"
+  replace: [["} else if (nt == 1 && !strcmp(cmd, \"LIST\")) {", "} else if (nt >= 1 && !strcmp(cmd, \"LIST\")) {"]]
+- id: order-accepts-extra
+  why: "ORDER thừa tham số vẫn được"
+  replace: [["} else if (nt == 3 && !strcmp(cmd, \"ORDER\")) {", "} else if (nt >= 3 && !strcmp(cmd, \"ORDER\")) {"]]
+- id: command-prefix
+  why: "So tên lệnh bằng strncmp 4 ký tự (LISTX thành LIST)"
+  replace: [["!strcmp(cmd, \"LIST\")", "!strncmp(cmd, \"LIST\", 4)"]]
+- id: command-case-insensitive
+  why: "Tên lệnh không phân biệt hoa thường"
+  replace: [["!strcmp(cmd, \"LOGIN\")", "!strcasecmp(cmd, \"LOGIN\")"]]
+- id: product-case-insensitive
+  why: "Mã sản phẩm không phân biệt hoa thường"
+  replace: [["if (strcmp(id, pid[i]) == 0) return i;", "if (strcasecmp(id, pid[i]) == 0) return i;"]]
+- id: product-prefix
+  why: "So mã sản phẩm bằng strncmp 3 ký tự (P010, P01x thành P01)"
+  replace: [["if (strcmp(id, pid[i]) == 0) return i;", "if (strncmp(id, pid[i], 3) == 0) return i;"]]
+- id: keep-cr
+  why: "Không bỏ '\\r' cuối dòng"
+  replace: [["        if (n && line[n - 1] == '\\r') line[n - 1] = 0;\n", ""]]
+- id: blank-ignored
+  why: "Dòng trống bị bỏ qua thay vì 400"
+  replace: [["        const char *cmd = nt ? tok[0] : \"\";", "        if (!nt) continue;\n        const char *cmd = tok[0];"]]
+- id: no-greeting
+  why: "Quên in 200 OK chào"
+  replace: [["    puts(\"200 OK\");\n    while (fgets", "    while (fgets"]]
+- id: small-line-buffer
+  why: "Bộ đệm dòng quá nhỏ: dòng dài bị cắt thành nhiều lệnh"
+  replace: [["char line[8192];", "char line[256];"]]

@@ -1,0 +1,9 @@
+LOGIN user01
+ORDER P01 1	
+	LIST
+LIST	
+ORDER	P01 1
+ORDER P01	1
+login	user01
+ 
+	

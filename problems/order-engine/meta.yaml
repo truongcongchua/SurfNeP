@@ -1,0 +1,10 @@
+id: order-engine
+title: Xử lý lệnh đặt hàng (chưa có mạng)
+difficulty: easy
+chapter: 4
+topics: [Protocol Design, String Parsing]
+prerequisites: []
+ref: "Lecture notes §4.3 (thiết kế giao thức tự định nghĩa); khởi động cho đề thi thử TCP Socket cơ bản (mock-order-tcp)"
+type: stdio
+test_timeout: 5
+concepts: [protocol-design]

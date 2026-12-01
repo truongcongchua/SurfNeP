@@ -441,3 +441,19 @@ fly-web:
     Thứ tự kiểm tra: dòng đầu đủ 3 phần đúng một dấu cách và phiên bản `HTTP/1.0|1.1` (`400`) → method `GET|POST` (`405`) → đường dẫn (`404`) → với POST: `Content-Length` hợp lệ `0..4096` (`400`) → tham số (`400`). Tách query ở `&` rồi `=`, **sau đó** mới giải mã từng giá trị (`%XX` hex hoa/thường; `+` thành dấu cách; `%` hỏng là lỗi). Khóa lặp lấy lần đầu.
   - |-
     `Content-Length` đúng bằng độ dài thân: đếm bằng giá trị trả về của `snprintf`. Mỗi kết nối một luồng với tham số `malloc` riêng và `pthread_detach`; `signal(SIGPIPE, SIG_IGN)` vì client có thể đóng trước khi nhận hết. Nhớ `<strings.h>` cho `strncasecmp` khi so tên header không phân biệt hoa thường.
+
+order-engine:
+  - |-
+    Mỗi dòng cần được xử lý theo một **thứ tự quyết định** cố định. Với `ORDER`: cú pháp và số lượng (`400`) → đăng nhập (`401`) → sản phẩm có tồn tại không (`404`) → đủ hàng không (`409`) → thành công. Hãy viết thứ tự này ra giấy trước khi viết code.
+  - |-
+    Tách dòng bằng `strtok_r(line, " ", &save)` rồi đếm số thành phần `nt`; chọn nhánh theo **cả** tên lệnh **và** `nt` (`LIST` đúng 1 thành phần, `LOGIN` đúng 2, `ORDER` đúng 3, `QUIT` đúng 1). Mọi trường hợp còn lại, kể cả dòng trống, là `400`. Viết ba hàm nhỏ: `valid_user` (đúng `user` + 2 chữ số, từ 01 đến 32), `parse_qty` (1–9 chữ số, giá trị ≥ 1, trả `0` nếu sai), `find_product`.
+  - |-
+    Chỗ dễ sai nhất: (1) `parse_qty` phải kiểm tra **từng ký tự** là chữ số (đừng dùng `atoi`: `1x` thành 1, `-1` thành số âm) và chặn chuỗi quá 9 chữ số **trước** khi cộng dồn; (2) `LOGIN` sai không được làm mất trạng thái đã đăng nhập; (3) lỗi thì không đổi tồn kho; (4) đúng bằng tồn kho vẫn mua được (`q > stock`, không phải `>=`); (5) sau `QUIT` dừng hẳn, các dòng sau bị bỏ qua; (6) bỏ đúng một ký tự carriage return cuối dòng.
+
+tcp-read-block:
+  - |-
+    Một lần `recv` **không** bằng một dòng, càng không bằng cả phản hồi. Cần một hàm `read_line` riêng: ghép dữ liệu từ nhiều lần `recv` vào một bộ đệm, tìm ký tự xuống dòng, trả về từng dòng một và **giữ phần dư** cho lần gọi sau. Bài `tcp-recv-line` bạn đã làm đúng việc này.
+  - |-
+    Khung chương trình: `connect` như `tcp_client.c` → `send(sock, "LIST\n", 5, 0)` → `read_line` lấy dòng đầu và in → nếu `strncmp(line, "200", 3) == 0` thì lặp `read_line`, in từng dòng, dừng sau khi in dòng `END` → `close` → `return 0`.
+  - |-
+    Bộ đệm dùng chung giữa các lần gọi `read_line` phải là biến `static`/toàn cục (dòng thứ hai thường đã nằm sẵn trong lần `recv` đầu). Dùng `strcmp(line, "END") == 0`, không phải `strncmp`/`strstr`. `recv` trả `<= 0` giữa chừng thì dừng, in những gì đã có, thoát mã 0. Dòng đầu không bắt đầu bằng `200` thì dừng ngay, đừng chờ `END`.

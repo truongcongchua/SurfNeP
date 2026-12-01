@@ -1,0 +1,51 @@
+- id: end-prefix
+  why: "Coi mọi dòng bắt đầu bằng END là dòng kết thúc"
+  replace: [["if (strcmp(line, \"END\") == 0) break;", "if (strncmp(line, \"END\", 3) == 0) break;"]]
+- id: end-substring
+  why: "Coi mọi dòng CHỨA END là dòng kết thúc"
+  replace: [["if (strcmp(line, \"END\") == 0) break;", "if (strstr(line, \"END\")) break;"]]
+- id: always-wait-end
+  why: "Luôn đọc tới END, kể cả khi dòng đầu là lỗi (treo khi server không gửi END)"
+  replace: [["if (strncmp(line, \"200\", 3) == 0) {", "if (1) {"]]
+- id: never-read-block
+  why: "Chỉ in dòng đầu, không đọc các dòng dữ liệu"
+  replace: [["if (strncmp(line, \"200\", 3) == 0) {", "if (0) {"]]
+- id: status-prefix-2
+  why: "Chỉ so 2 ký tự đầu của dòng đầu (20 OK, 2000 OK bị coi là thành công)"
+  replace: [["if (strncmp(line, \"200\", 3) == 0) {", "if (strncmp(line, \"20\", 2) == 0) {"]]
+- id: status-anywhere
+  why: "Tìm 200 ở bất cứ đâu trong dòng đầu"
+  replace: [["if (strncmp(line, \"200\", 3) == 0) {", "if (strstr(line, \"200\")) {"]]
+- id: no-print-end
+  why: "Không in dòng END"
+  replace: [["                puts(line);\n                if (strcmp(line, \"END\") == 0) break;", "                if (strcmp(line, \"END\") == 0) break;\n                puts(line);"]]
+- id: read-until-close
+  why: "Không dừng ở END, đọc tới khi server đóng (treo khi server giữ kết nối)"
+  replace: [["if (strcmp(line, \"END\") == 0) break;  // đúng cả dòng là END", ""]]
+- id: no-first-line-print
+  why: "Không in dòng đầu"
+  replace: [["        puts(line);\n        if (strncmp", "        if (strncmp"]]
+- id: drops-leftover
+  why: "Vứt phần dư trong bộ đệm sau mỗi dòng (mất dòng khi nhiều dòng đến trong một lần recv)"
+  replace: [["            memmove(buf, nl + 1, buflen - (n + 1));\n            buflen -= n + 1;", "            buflen = 0;"]]
+- id: small-line-buffer
+  why: "Bộ đệm dòng chỉ 512 byte"
+  replace: [["    char line[8192];\n    if (read_line", "    char line[512];\n    if (read_line"]]
+- id: small-recv-buffer
+  why: "Bộ đệm nhận 256 byte: dòng dài 1000 byte không bao giờ đủ một dòng"
+  replace: [["static char buf[8192];", "static char buf[256];"]]
+- id: send-no-newline
+  why: "Gửi LIST không có \\n"
+  replace: [["send(client_socket, \"LIST\\n\", 5, 0);", "send(client_socket, \"LIST\", 4, 0);"]]
+- id: send-crlf
+  why: "Gửi LIST\\r\\n"
+  replace: [["send(client_socket, \"LIST\\n\", 5, 0);", "send(client_socket, \"LIST\\r\\n\", 6, 0);"]]
+- id: send-twice
+  why: "Gửi LIST hai lần"
+  replace: [["    send(client_socket, \"LIST\\n\", 5, 0);\n", "    send(client_socket, \"LIST\\n\", 5, 0);\n    send(client_socket, \"LIST\\n\", 5, 0);\n"]]
+- id: exit-zero-on-refused
+  why: "Không kết nối được vẫn thoát mã 0"
+  replace: [["        perror(\"connect\");\n        close(client_socket);\n        exit(EXIT_FAILURE);", "        perror(\"connect\");\n        close(client_socket);\n        exit(0);"]]
+- id: exit-1-on-close
+  why: "Server đóng giữa chừng thì thoát mã 1"
+  replace: [["    close(client_socket);\n    return 0;\n}", "    close(client_socket);\n    return buflen > 0 || 0;\n}"]]
