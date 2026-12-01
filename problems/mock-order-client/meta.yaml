@@ -1,0 +1,11 @@
+id: mock-order-client
+title: "Thi thử 4: Đặt hàng qua TCP Socket (client)"
+difficulty: hard
+chapter: 3
+topics: [TCP, Client, Stream Framing, Protocol Design]
+prerequisites: [tcp-client-stdin, tcp-read-block]
+ref: "Đề thi thử TCP Socket cơ bản (IT4062) — phần client, 120 phút cho cả server và client, test ẩn"
+type: client
+test_timeout: 8
+hide_details: true
+exam_minutes: 120

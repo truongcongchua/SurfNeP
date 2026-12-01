@@ -1,0 +1,12 @@
+id: mock-order-tcp
+title: "Thi thử 4: Đặt hàng qua TCP Socket (server)"
+difficulty: hard
+chapter: 3
+topics: [TCP, Stream Framing, Protocol Design, Client Limit, Shared State]
+prerequisites: [order-engine, kv-max-n]
+ref: "Đề thi thử TCP Socket cơ bản (IT4062) — phần server, 120 phút cho cả server và client, test ẩn"
+type: server
+args: ["{port}"]
+test_timeout: 8
+hide_details: true
+exam_minutes: 120
