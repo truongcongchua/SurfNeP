@@ -255,6 +255,7 @@ export default function Workspace({ problemId, problem, nav, user, samples, html
   const defaultCases = samples.length ? samples.map((s) => s.input.replace(/\s+$/, "")) : [""];
   const [cases, setCases] = useLocal(`nj-cases-${problemId}`, defaultCases);
   const [caseSel, setCaseSel] = useState(0);
+  const [picked, setPicked] = useLocal(`nj-picked-${problemId}`, []); // bài server/client: tên các test đã thêm vào khung Testcase
 
   const flash = useCallback((msg) => { setToast(msg); setTimeout(() => setToast(""), 2600); }, []);
 
@@ -358,7 +359,7 @@ export default function Workspace({ problemId, problem, nav, user, samples, html
     if (busy || running || debugging) return;
     (debug ? setDebugging : setRunning)(true); setError(""); setResult(null); activate("result");
     try {
-      const body = { problemId, code, ...(editable ? { cases } : {}), ...(debug ? { debug: true } : {}) };
+      const body = { problemId, code, ...(editable ? { cases } : {}), ...(!editable && picked.length ? { onlyTests: picked } : {}), ...(debug ? { debug: true } : {}) };
       const res = await fetch("/api/run", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
       const data = await res.json();
       if (!res.ok) setError(data.error || "Lỗi khi chạy thử");
@@ -369,6 +370,14 @@ export default function Workspace({ problemId, problem, nav, user, samples, html
     (debug ? setDebugging : setRunning)(false);
   }
   const debugRun = () => run(true);
+  // "Use Testcase" của bài server/client: thêm test bị sai vào khung Testcase (Chạy thử sẽ chỉ chạy các test này).
+  function pickTest(t) {
+    if (picked.includes(t.name)) { flash("Test này đã có trong khung Testcase"); return; }
+    if (picked.length >= 10) { flash("Đã đủ 10 test, hãy bỏ bớt một test rồi thử lại"); return; }
+    setPicked([...picked, t.name]);
+    activate("cases");
+    flash("Đã thêm vào khung Testcase");
+  }
 
   function closeDetail() {
     const p = panelOf("detail");
@@ -528,11 +537,11 @@ export default function Workspace({ problemId, problem, nav, user, samples, html
       case "subs": return <SubmissionList past={past} onOpen={openSubmission} />;
       case "detail": return (
         <SubmissionDetail bugs={bugs} sub={detail?.code != null ? detail : null} user={user} note={waitNote}
-          onBack={() => activate("subs")} onLoad={loadIntoEditor} onUseCase={editable ? useCase : undefined} />
+          onBack={() => activate("subs")} onLoad={loadIntoEditor} onUseCase={editable ? useCase : undefined} onPick={editable ? undefined : pickTest} picked={picked} />
       );
       case "note": return <NoteEditor value={note} onChange={setNote} />;
-      case "cases": return <Testcases editable={editable} cases={cases} setCases={setCases} defaults={defaultCases} sel={caseSel} setSel={setCaseSel} />;
-      case "result": return <TestResult r={result} error={error} busy={running || debugging} note={waitNote} />;
+      case "cases": return <Testcases editable={editable} cases={cases} setCases={setCases} picked={picked} setPicked={setPicked} defaults={defaultCases} sel={caseSel} setSel={setCaseSel} />;
+      case "result": return <TestResult r={result} error={error} busy={running || debugging} note={waitNote} onPick={editable ? undefined : pickTest} picked={picked} />;
       default: return null;
     }
   };

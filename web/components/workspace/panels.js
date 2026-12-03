@@ -237,7 +237,7 @@ function VerdictHelp({ verdict, bugs = [] }) {
   );
 }
 
-export function SubmissionDetail({ sub, user, onBack, onLoad, onUseCase, bugs, note }) {
+export function SubmissionDetail({ sub, user, onBack, onLoad, onUseCase, onPick, picked, bugs, note }) {
   if (!sub) return <div className="flex items-center gap-2 p-5 text-sm text-[var(--muted)]"><Loader2 className="size-4 animate-spin" />Đang tải…</div>;
   if (sub.status !== "done")
     return (
@@ -286,7 +286,7 @@ export function SubmissionDetail({ sub, user, onBack, onLoad, onUseCase, bugs, n
         )}
         {sub.verdict === "CE" && <div className="mt-4"><Box tone="bad">{r.compile_log}</Box></div>}
         {r.message && <div className="mt-4"><Box tone={sub.verdict === "AC" ? undefined : "bad"}>{r.message}</Box></div>}
-        {r.tests?.length > 0 && <div className="mt-4"><TestBreakdown r={r} onUseCase={onUseCase} /></div>}
+        {r.tests?.length > 0 && <div className="mt-4"><TestBreakdown r={r} onUseCase={onUseCase} onPick={onPick} picked={picked} /></div>}
         <div className="mb-2 mt-5 flex items-center gap-2 text-sm text-[var(--text2)]"><Code2 className="size-4" />Code <span className="h-3.5 w-px bg-[var(--line-strong)]" /> C</div>
         <CodeBlock code={sub.code} onLoad={onLoad} />
       </div>
@@ -311,16 +311,41 @@ function AutoText({ value, onChange, label }) {
 
 // Testcase như LeetCode: Case 1..n sửa được; "+" nhân bản case đang chọn; ⓧ khi rê chuột để xoá;
 // "Source" chuyển sang soạn tất cả case dạng văn bản (ngăn bằng dòng ---); "Đặt lại testcase" khi đã sửa.
-export function Testcases({ editable, cases, setCases, defaults, sel, setSel, max = 10 }) {
+export function Testcases({ editable, cases, setCases, defaults, sel, setSel, picked, setPicked, max = 10 }) {
   const [source, setSource] = useState(false);
   const [raw, setRaw] = useState("");
-  if (!editable)
+  if (!editable) {
+    const list = picked || [];
     return (
-      <div className="p-5 text-sm text-[var(--muted)]">
-        Bài này chấm bằng kịch bản đóng vai client/server nên không có input dạng văn bản.
-        Xem phần ví dụ trong đề bài, rồi bấm <b className="text-[var(--title)]">Chạy thử</b> để chạy test mẫu hoặc <b className="text-[var(--title)]">Nộp bài</b> để chạy toàn bộ test.
+      <div className="flex h-full flex-col">
+        <div className="min-h-0 flex-1 overflow-y-auto p-4">
+          {list.length === 0 ? (
+            <div className="text-sm text-[var(--muted)]">
+              Bài này chấm bằng kịch bản đóng vai client/server nên không có input dạng văn bản.
+              Khi một test bị sai, mở nó trong bài nộp rồi bấm <b className="text-[var(--title)]">Use Testcase</b> để thêm vào đây;
+              <b className="text-[var(--title)]"> Chạy thử</b> sẽ chỉ chạy các test này. Chưa chọn test nào thì Chạy thử chạy test mẫu.
+            </div>
+          ) : (
+            <ul className="m-0 list-none divide-y divide-[var(--line)] overflow-hidden rounded-xl border border-[var(--line)] p-0">
+              {list.map((n) => (
+                <li key={n} className="flex items-start gap-2.5 px-3 py-2.5 text-sm">
+                  <SquareCheckBig className="mt-0.5 size-4 shrink-0 text-[var(--muted)]" />
+                  <span className="min-w-0 flex-1 leading-5 text-[var(--title)]">{n}</span>
+                  <button aria-label={`Bỏ test ${n}`} title="Bỏ khỏi danh sách" onClick={() => setPicked(list.filter((x) => x !== n))}
+                    className="mt-0.5 shrink-0 rounded p-0.5 text-[var(--muted)] hover:bg-[var(--fill-3)] hover:text-[var(--title)]"><X className="size-4" /></button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+        <div className="flex h-9 shrink-0 items-center gap-3 px-3 text-xs text-[var(--muted)]">
+          {list.length > 0 && <button onClick={() => setPicked([])} className="hover:text-[var(--title)]">Xoá hết</button>}
+          <span className="flex-1" />
+          <span className="tabular-nums">{list.length}/{max} test</span>
+        </div>
       </div>
     );
+  }
   const changed = JSON.stringify(cases) !== JSON.stringify(defaults);
   const i = Math.min(sel, cases.length - 1);
   const toggleSource = () => {
@@ -389,57 +414,103 @@ function ioOf(t) {
   return m ? { input: m[1], expected: m[2], output: m[3], cut: m[1].length >= 600 } : null;
 }
 
-export function TestBreakdown({ r, onUseCase }) {
-  const tests = r?.tests || [];
-  const firstBad = Math.max(0, tests.findIndex((t) => t.verdict !== "AC"));
-  const [sel, setSel] = useState(firstBad);
-  useEffect(() => setSel(firstBad), [r]); // eslint-disable-line react-hooks/exhaustive-deps
-  if (!tests.length) return null;
-  const t = tests[Math.min(sel, tests.length - 1)];
-  const io = t && ioOf(t);
+// Danh sách test: tóm tắt (thanh đạt/sai + bộ lọc), mỗi test một hàng, bấm để mở chi tiết ngay dưới hàng đó.
+// picked = tên các test đã thêm vào khung Testcase (bài server/client); onPick(t) thêm một test vào đó.
+function TestDetail({ t, onUseCase, onPick, picked }) {
+  const io = ioOf(t);
+  const isPicked = picked?.includes(t.name);
+  const pickBtn = onPick && t.verdict !== "AC" && (
+    <button onClick={() => onPick(t)} disabled={isPicked} title="Thêm test này vào khung Testcase để chạy thử riêng"
+      className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs text-[var(--text2)] hover:bg-[var(--raised)] hover:text-[var(--title)] disabled:cursor-default disabled:opacity-60">
+      {isPicked ? <Check className="size-4 text-[var(--green)]" /> : <ClipboardPlus className="size-4" />}{isPicked ? "Đã thêm" : "Use Testcase"}
+    </button>
+  );
+  if (io)
+    return (
+      <>
+        {t.verdict !== "AC" && t.verdict !== "WA" && <div className={cn("mb-3 text-sm font-medium", vColor(t.verdict))}>{LABEL[t.verdict] || t.verdict}{t.message ? ` — ${t.message}` : ""}</div>}
+        {t.debug_log && <Box label={t.sanitizer ? "Báo cáo Sanitizer (stderr)" : "stderr"} tone={t.sanitizer ? "bad" : undefined}>{t.debug_log}</Box>}
+        <Box label="Input" action={onUseCase && (
+          <button onClick={() => onUseCase(io.input)} disabled={io.cut}
+            title={io.cut ? "Input dài hơn 600 ký tự nên bị cắt, không thể thêm nguyên vẹn" : "Thêm input này vào khung Testcase để chạy thử"}
+            className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs text-[var(--text2)] hover:bg-[var(--raised)] hover:text-[var(--title)] disabled:cursor-not-allowed disabled:opacity-40">
+            <ClipboardPlus className="size-4" />Use Testcase
+          </button>
+        )}>{io.input}</Box>
+        <Box label="Output" tone={t.verdict === "AC" ? "good" : "wrong"}>{io.output || " "}</Box>
+        <Box label="Expected" tone="good">{io.expected || " "}</Box>
+      </>
+    );
   return (
     <>
-      <div className="mb-4 flex flex-wrap gap-2">
-        {tests.map((x, k) => (
-          <button key={k} onClick={() => setSel(k)}
-            className={cn("flex items-center gap-2 rounded-lg px-3 py-1 text-sm font-medium", k === sel ? "bg-[var(--case-sel)] text-[var(--title)]" : "text-[color:var(--text2)] hover:bg-[var(--fill-3)]")}>
-            {x.verdict === "AC" ? <SquareCheckBig className="size-3.5 text-[var(--green)]" /> : <SquareX className="size-3.5 text-[var(--hard)]" />}
-            {x.name}
-          </button>
-        ))}
+      <div className="mb-3 flex items-center gap-3 text-sm">
+        <span className={cn("font-medium", vColor(t.verdict))}>{LABEL[t.verdict] || t.verdict}</span>
+        <span className="text-[var(--muted)]">{t.time_ms} ms</span>
+        <span className="ml-auto">{pickBtn}</span>
       </div>
-      {t && (io ? (
-        <>
-          {t.verdict !== "AC" && t.verdict !== "WA" && <div className={cn("mb-3 text-sm font-medium", vColor(t.verdict))}>{LABEL[t.verdict] || t.verdict}{t.message ? ` — ${t.message}` : ""}</div>}
-          {t.debug_log && <Box label={t.sanitizer ? "Báo cáo Sanitizer (stderr)" : "stderr"} tone={t.sanitizer ? "bad" : undefined}>{t.debug_log}</Box>}
-          <Box label="Input" action={onUseCase && (
-            <button onClick={() => onUseCase(io.input)} disabled={io.cut}
-              title={io.cut ? "Input dài hơn 600 ký tự nên bị cắt, không thể thêm nguyên vẹn" : "Thêm input này vào khung Testcase để chạy thử"}
-              className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs text-[var(--text2)] hover:bg-[var(--fill-3)] hover:text-[var(--title)] disabled:cursor-not-allowed disabled:opacity-40">
-              <ClipboardPlus className="size-4" />Use Testcase
-            </button>
-          )}>{io.input}</Box>
-          <Box label="Output" tone={t.verdict === "AC" ? "good" : "wrong"}>{io.output || " "}</Box>
-          <Box label="Expected" tone="good">{io.expected || " "}</Box>
-        </>
-      ) : (
-        <>
-          <div className="mb-3 flex items-center gap-3 text-sm">
-            <span className={cn("font-medium", vColor(t.verdict))}>{LABEL[t.verdict] || t.verdict}</span>
-            <span className="text-[var(--muted)]">{t.time_ms} ms</span>
-          </div>
-          {t.debug_log && <Box label={t.sanitizer ? "Báo cáo Sanitizer (stderr)" : "Output / stderr của chương trình"} tone={t.sanitizer ? "bad" : undefined}>{t.debug_log}</Box>}
-          {t.message
-            ? <Box label="Chi tiết">{t.message}</Box>
-            : <div className="text-sm text-[var(--muted)]">{t.verdict === "AC" ? "Test này đạt." : "Không có chi tiết (test ẩn)."}</div>}
-        </>
-      ))}
+      {t.debug_log && <Box label={t.sanitizer ? "Báo cáo Sanitizer (stderr)" : "Output / stderr của chương trình"} tone={t.sanitizer ? "bad" : undefined}>{t.debug_log}</Box>}
+      {t.desc && <Box label="Kịch bản của test">{t.desc}</Box>}
+      {t.verdict !== "AC" && t.message && <Box label="Lỗi" tone="bad">{t.message}</Box>}
+      {t.verdict !== "AC" && t.transcript && <Box label="Diễn biến (gửi = test gửi cho chương trình của bạn · nhận = chương trình của bạn trả lời)">{t.transcript}</Box>}
+      {t.verdict === "AC" && <div className="text-sm text-[var(--muted)]">Test này đạt.</div>}
+      {t.verdict !== "AC" && !t.message && !t.transcript && <div className="text-sm text-[var(--muted)]">Không có chi tiết.</div>}
     </>
   );
 }
 
+export function TestBreakdown({ r, onUseCase, onPick, picked }) {
+  const tests = r?.tests || [];
+  const bad = tests.filter((t) => t.verdict !== "AC").length;
+  const firstBad = tests.findIndex((t) => t.verdict !== "AC");
+  const [open, setOpen] = useState(firstBad >= 0 ? firstBad : null);
+  const [filter, setFilter] = useState(bad ? "bad" : "all");
+  useEffect(() => { setOpen(firstBad >= 0 ? firstBad : null); setFilter(bad ? "bad" : "all"); }, [r]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (!tests.length) return null;
+  const ok = tests.length - bad;
+  const rows = tests.map((t, k) => [t, k]).filter(([t]) => filter === "all" || t.verdict !== "AC");
+  const tab = (id, text) => (
+    <button onClick={() => setFilter(id)}
+      className={cn("rounded-md px-2.5 py-1 text-xs font-medium", filter === id ? "bg-[var(--case-sel)] text-[var(--title)]" : "text-[var(--text2)] hover:bg-[var(--fill-3)]")}>{text}</button>
+  );
+  return (
+    <div>
+      <div className="mb-2 flex items-center gap-2">
+        <div className="flex h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-[var(--fill-3)]" role="img" aria-label={`${ok} đạt, ${bad} sai`}>
+          <div className="bg-[var(--green)]" style={{ width: `${(ok / tests.length) * 100}%` }} />
+          <div className="bg-[var(--hard)]" style={{ width: `${(bad / tests.length) * 100}%` }} />
+        </div>
+        <div className="flex shrink-0 gap-0.5">
+          {tab("all", `Tất cả ${tests.length}`)}
+          {bad > 0 && tab("bad", `Sai ${bad}`)}
+        </div>
+      </div>
+      <ul className="m-0 list-none divide-y divide-[var(--line)] overflow-hidden rounded-xl border border-[var(--line)] p-0">
+        {rows.map(([t, k]) => {
+          const isOpen = open === k, fail = t.verdict !== "AC";
+          return (
+            <li key={k}>
+              <button onClick={() => setOpen(isOpen ? null : k)} aria-expanded={isOpen}
+                className={cn("flex w-full items-start gap-2.5 px-3 py-2.5 text-left text-sm hover:bg-[var(--fill-3)]", isOpen && "bg-[var(--fill-3)] shadow-[inset_3px_0_0_var(--accent)]")}>
+                {fail ? <SquareX className="mt-0.5 size-4 shrink-0 text-[var(--hard)]" /> : <SquareCheckBig className="mt-0.5 size-4 shrink-0 text-[var(--green)]" />}
+                <span className="min-w-0 flex-1">
+                  <span className={cn("block leading-5", fail ? "font-medium text-[var(--title)]" : "text-[var(--text2)]")}>{t.name}</span>
+                  {fail && <span className={cn("text-xs", vColor(t.verdict))}>{LABEL[t.verdict] || t.verdict}</span>}
+                </span>
+                {picked?.includes(t.name) && <span className="mt-0.5 shrink-0 rounded bg-[var(--pill)] px-1.5 text-[11px] leading-5 text-[var(--text2)]">trong Testcase</span>}
+                <span className="mt-0.5 shrink-0 text-xs tabular-nums text-[var(--muted)]">{t.time_ms != null ? `${t.time_ms} ms` : ""}</span>
+                <ChevronDown className={cn("mt-0.5 size-4 shrink-0 text-[var(--muted)] transition-transform", isOpen && "rotate-180")} />
+              </button>
+              {isOpen && <div className="px-4 pb-1 pt-3"><TestDetail t={t} onUseCase={onUseCase} onPick={onPick} picked={picked} /></div>}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
 // Chỉ dành cho "Chạy thử" / "Gỡ lỗi". Kết quả "Nộp bài" hiện ở tab bài nộp (SubmissionDetail), không hiện ở đây.
-export function TestResult({ r, error, busy, note }) {
+export function TestResult({ r, error, busy, note, onPick, picked }) {
   const tests = r?.tests || [];
   if (error) return <div className="p-5 text-sm text-[var(--hard)]">{error}</div>;
   if (busy && !r)
@@ -461,7 +532,7 @@ export function TestResult({ r, error, busy, note }) {
 
       {r.verdict === "CE" && <Box tone="bad">{r.compile_log}</Box>}
       {r.message && <Box tone={r.verdict === "AC" ? undefined : "bad"}>{r.message}</Box>}
-      <TestBreakdown r={r} />
+      <TestBreakdown r={r} onPick={onPick} picked={picked} />
 
       {r.compile_log && r.verdict !== "CE" && r.compile_log.trim() && (
         <details className="mt-2 text-sm">

@@ -73,7 +73,7 @@ async function runSubmission(job) {
 
 // "Chạy thử": chỉ chạy test mẫu, không lưu vào Lịch sử nộp. Chờ chỗ trống nếu cần; trả null khi hàng chờ chạy thử đã đầy.
 // cases: mảng input tự nhập (bài stdio/function) — khi có thì chạy "runcustom" thay vì test mẫu.
-export async function runSample(problemId, code, cases = null, debug = false) {
+export async function runSample(problemId, code, cases = null, debug = false, onlyTests = null) {
   if (state.active >= state.workers) {
     if (state.waiters.length >= MAX_SAMPLE_WAIT) return null;
     await new Promise((resolve) => state.waiters.push(resolve)); // pump() đã tăng state.active cho ta
@@ -81,7 +81,7 @@ export async function runSample(problemId, code, cases = null, debug = false) {
     state.active++;
   }
   try {
-    return await runJudge(problemId, code, debug ? "rundebug" : cases ? "runcustom" : "runsample", cases);
+    return await runJudge(problemId, code, onlyTests ? "runonly" : debug ? "rundebug" : cases ? "runcustom" : "runsample", onlyTests || cases);
   } catch (e) {
     return { verdict: "IE", message: String(e), tests: [] };
   } finally {
