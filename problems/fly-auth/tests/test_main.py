@@ -231,7 +231,7 @@ def test_unknown_commands(ctx, line):
 
 
 @group("basic")
-@cases("LOGOUT now", "WHOAMI x", "QUIT now", "LOGOUT ", "WHOAMI  ", title="Lệnh {0!r} kèm tham số → 201")
+@cases("LOGOUT now", "WHOAMI x", "QUIT now", "LOGOUT a b", "WHOAMI 1", title="Lệnh {0!r} kèm tham số → 201")
 def test_args_not_allowed(ctx, line):
     m = Model(initial(ctx))
     c = hello(ctx)
@@ -270,7 +270,7 @@ def test_rejected_register_writes_nothing(ctx):
     before = ctx.read_file("accounts.txt")
     m = Model(initial(ctx))
     c = hello(ctx)
-    for line in ["REGISTER an 9999", "REGISTER", "REGISTER x", "REGISTER x 1", "REGISTER X abcd", "REGISTER x  abcd",
+    for line in ["REGISTER an 9999", "REGISTER", "REGISTER x", "REGISTER x 1", "REGISTER x_y abcd", "REGISTER x  abcd",
                  "REGISTER x abcd y", "register x abcd", "REGISTER " + "a" * 40 + " abcd", "REGISTER binh abcd"]:
         ask(c, m, 1, line)
     if ctx.read_file("accounts.txt") != before:
@@ -279,12 +279,25 @@ def test_rejected_register_writes_nothing(ctx):
 
 @group("edge")
 def test_password_is_case_and_exact(ctx):
-    """Mật khẩu và tên phân biệt hoa thường; không khớp tiền tố/hậu tố"""
+    """Mật khẩu phân biệt hoa thường; không khớp tiền tố/hậu tố"""
     m = Model(initial(ctx))
     c = hello(ctx)
     for line in ["LOGIN an 123", "LOGIN an 12345", "LOGIN an 1234x", "LOGIN a 1234", "LOGIN ann 1234", "LOGIN chi P@ssw0rd",
                  "LOGIN chi p@ssw0rd"]:
         ask(c, m, 1, line)
+
+
+@group("edge")
+def test_username_allows_uppercase_and_is_case_sensitive(ctx):
+    """Tên chứa chữ hoa hợp lệ; An, an, AN là các tài khoản khác nhau; _ [ ` vẫn sai"""
+    m = Model(initial(ctx))
+    c = hello(ctx)
+    for line in ["REGISTER An abcd", "REGISTER an 9999", "REGISTER AN abcd", "REGISTER aN abcd", "REGISTER Z9 abcd",
+                 "REGISTER a_b abcd", "REGISTER a[b abcd", "REGISTER a`b abcd", "REGISTER A-B abcd",
+                 "LOGIN AN 1234", "LOGIN An abcd", "WHOAMI", "LOGOUT", "LOGIN an 1234", "WHOAMI", "LOGOUT",
+                 "LOGIN aN abcd", "WHOAMI", "LOGOUT", "LOGIN Z9 abcd", "WHOAMI"]:
+        ask(c, m, 1, line)
+    check_file(ctx, m)
 
 
 # ---------------- stream ----------------
@@ -506,7 +519,7 @@ def test_random_ops_vs_model(ctx):
         elif r < 0.72:
             line = "LOGOUT"
         elif r < 0.78:
-            line = rng.choice(["PING", "", "LOGIN", "LOGIN a", "REGISTER x", "WHOAMI 1", "login an 1234", "REGISTER  hoa abcd"])
+            line = rng.choice(["PING", "", "LOGIN", "LOGIN a", "REGISTER x", "WHOAMI 1", "login an 1234", "REGISTER hoa"])
         elif r < 0.9:
             ask(c, m, cid, "QUIT")
             c.expect_closed(timeout=1.5)

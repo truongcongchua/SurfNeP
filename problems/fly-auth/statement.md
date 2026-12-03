@@ -20,21 +20,37 @@ tài khoản; có tối đa 1000 tài khoản. Tài khoản mới đăng ký ph�
 ## Lệnh
 
 Mỗi lệnh là một dòng `\n` (bỏ **một** `\r` cuối dòng nếu có, tối đa 1000 byte). Các thành phần cách nhau bởi **đúng một
-dấu cách**. Luật `user`/`pass`: `user` gồm 1–32 ký tự `a-z0-9`; `pass` gồm 4–32 ký tự có mã
+dấu cách**. Luật `user`/`pass`: `user` gồm 1–32 ký tự `a-z`, `A-Z` hoặc `0-9`; `pass` gồm 4–32 ký tự có mã
 `0x21`–`0x7E`.
+
+**Quy ước dòng lệnh:** tên lệnh là từ đầu tiên, các từ còn lại là tham số; số tham số **đếm theo từ**. Bộ chấm
+**không** gửi dòng có dấu cách thừa (đầu, cuối hoặc hai dấu cách liền nhau) nên hành vi với chúng không được kiểm tra;
+bạn có thể dùng `sscanf`/`strtok` để tách. Hệ quả:
+
+- `REGISTER`/`LOGIN` thiếu hoặc thừa từ (`LOGIN a`, `REGISTER x`, `REGISTER hoa`) → `201 INVALID`.
+- Dòng trống hoặc chỉ gồm dấu cách/tab (không có tên lệnh) → `999 UNKNOWN ERROR`. Chú ý `sscanf` trả về ≤ 0 trong
+  trường hợp này: không được đọc biến chưa gán.
+- Tên lệnh **phân biệt hoa thường** và phải khớp **toàn bộ**: `login`, `Whoami`, `LOGOUT2`, `LOGINN` → `999 UNKNOWN ERROR`.
+- Lệnh có byte lạ (`< 0x20`, `0x7F`, `>= 0x80`) trong tham số của `REGISTER`/`LOGIN` → `201 INVALID`; lệnh lạ → `999`.
+  Server **không được** chết hay ghi gì vào `accounts.txt`.
+
+## Phản hồi
 
 | Lệnh | Phản hồi |
 |---|---|
-| `REGISTER <user> <pass>` | sai cú pháp → `201 INVALID`; `user` đã có → `200 USERNAME IN USE`; ngược lại ghi tệp và `100 OK` (không tự đăng nhập) |
+| `REGISTER <user> <pass>` | đúng **2** tham số và `user`/`pass` hợp lệ theo luật trên, nếu không → `201 INVALID`; `user` đã có → `200 USERNAME IN USE`; ngược lại ghi tệp và `100 OK` (không tự đăng nhập) |
 | `LOGIN <user> <pass>` | sai cú pháp → `201 INVALID`; phiên này **đã đăng nhập** → `207 ALREADY LOGGED IN`; sai tên hoặc sai mật khẩu → `203 DENIED`; đúng nhưng tài khoản đang được **một phiên khác** dùng → `207 ALREADY LOGGED IN`; ngược lại `100 OK <user>` |
-| `LOGOUT` | chưa đăng nhập → `204 LOGIN FIRST`; ngược lại `100 OK` |
-| `WHOAMI` | chưa đăng nhập → `204 LOGIN FIRST`; ngược lại `100 OK <user>` |
-| `QUIT` | `100 OK` rồi đóng kết nối |
-| `LOGOUT`, `WHOAMI`, `QUIT` kèm tham số | `201 INVALID` |
+| `LOGOUT` (**không** tham số) | chưa đăng nhập → `204 LOGIN FIRST`; ngược lại `100 OK` |
+| `WHOAMI` (**không** tham số) | chưa đăng nhập → `204 LOGIN FIRST`; ngược lại `100 OK <user>` |
+| `QUIT` | `100 OK` rồi đóng kết nối (đồng thời đăng xuất tài khoản của phiên, trả chỗ) |
+| `LOGOUT`, `WHOAMI`, `QUIT` **có** tham số (`LOGOUT now`, `WHOAMI x`, `QUIT 1`) | `201 INVALID`, bất kể đã đăng nhập hay chưa. Thứ tự: kiểm tra tham số trước, chỉ khi **không** có tham số mới xét `204`/`100` ở các dòng trên |
 | mọi thứ khác (tên lệnh lạ, `login`, dòng trống) | `999 UNKNOWN ERROR` |
 
+`REGISTER` không phụ thuộc trạng thái đăng nhập (đã đăng nhập vẫn đăng ký được tài khoản khác); thứ tự kiểm tra của
+`REGISTER`: cú pháp (`201`) → tên đã tồn tại (`200`) → ghi tệp + `100 OK`. Sau `100 OK` các lệnh dính phía sau `QUIT` bị bỏ.
+
 Thứ tự kiểm tra của `LOGIN`: cú pháp → phiên đã đăng nhập → tên/mật khẩu → tài khoản đang bị dùng. Tên và mật khẩu
-phân biệt hoa thường. Một tài khoản chỉ được đăng nhập ở **một** phiên tại một thời điểm.
+**phân biệt hoa thường**: `An` và `an` là hai tài khoản khác nhau, có thể cùng tồn tại. Một tài khoản chỉ được đăng nhập ở **một** phiên tại một thời điểm.
 
 ## Ví dụ (N = 2, `accounts.txt` có `an 1234`)
 

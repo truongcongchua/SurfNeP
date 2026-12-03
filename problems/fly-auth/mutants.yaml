@@ -65,9 +65,12 @@
 - id: user-max-33
   why: "Tên 33 ký tự hợp lệ (cần buffer lớn hơn 40 để không tràn)"
   replace: [["if (n < 1 || n > 32) return 0;", "if (n < 1 || n > 33) return 0;"]]
-- id: user-uppercase
-  why: "Tên chứa chữ hoa hợp lệ"
-  replace: [["(s[i] >= 'a' && s[i] <= 'z')", "(s[i] >= 'A' && s[i] <= 'z')"]]
+- id: user-between-z-and-a
+  why: "Tên chứa ký tự nằm giữa Z và a (như '_' hoặc '[') hợp lệ"
+  replace: [["(s[i] >= 'A' && s[i] <= 'Z')", "(s[i] >= 'A' && s[i] <= 'z')"]]
+- id: user-no-uppercase
+  why: "Tên chứa chữ hoa bị coi là sai cú pháp (luật cũ)"
+  replace: [["(s[i] >= 'A' && s[i] <= 'Z') || ", ""]]
 - id: user-empty
   why: "Tên rỗng hợp lệ"
   replace: [["if (n < 1 || n > 32) return 0;", "if (n > 32) return 0;"]]

@@ -26,7 +26,7 @@ Một dòng `\n` (bỏ **một** `\r` cuối dòng nếu có, tối đa 1000 byt
 
 | Lệnh | Phản hồi |
 |---|---|
-| `LOGIN <user> <pass>` | `user` gồm 1–32 ký tự `a-z0-9`, `pass` gồm 4–32 ký tự có mã `0x21`–`0x7E`; một tài khoản được đăng nhập ở **nhiều phiên**: sai cú pháp `201 INVALID`, phiên đã đăng nhập `207 ALREADY LOGGED IN`, sai tên/mật khẩu `203 DENIED`, đúng `100 OK <user>` |
+| `LOGIN <user> <pass>` | `user` gồm 1–32 ký tự `a-z`, `A-Z` hoặc `0-9`, `pass` gồm 4–32 ký tự có mã `0x21`–`0x7E`; một tài khoản được đăng nhập ở **nhiều phiên**: sai cú pháp `201 INVALID`, phiên đã đăng nhập `207 ALREADY LOGGED IN`, sai tên/mật khẩu `203 DENIED`, đúng `100 OK <user>` |
 | `SEATS <chuyến> <ngày>` | (không cần đăng nhập) `100 OK <ghế ECO> <ghế BUS>` còn trống ngay lúc này; không có chuyến đó `202 NOT FOUND` |
 | `BALANCE` | `100 OK <số dư>` |
 | `BOOK <chuyến> <ngày> <hạng> <số khách>` | giữ ghế: `100 OK HOLD <PNR> <số tiền> <hạn>` |

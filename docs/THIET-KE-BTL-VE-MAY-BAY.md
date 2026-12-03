@@ -98,7 +98,7 @@ Cột "Test" là số test dự kiến; bài khởi động luôn ít test hơn 
 - Đọc từng dòng lệnh từ stdin, in mã phản hồi cú pháp: `100 OK` hoặc `201 INVALID` / `999 UNKNOWN ERROR`.
   Không có mạng, không có trạng thái.
 - Lệnh kiểm tra: `REGISTER/LOGIN <user> <pass>`, `SEARCH <đi> <đến> <ngày> <số khách> <ECO|BUS> [ngày về]`.
-  Luật: user `[a-z0-9]{1,32}` (giống NICKNAME §4.3), mã sân bay 3 chữ hoa, ngày `YYYY-MM-DD` là
+  Luật: user `[A-Za-z0-9]{1,32}` (khác NICKNAME §4.3 ở chỗ cho phép chữ hoa; tên phân biệt hoa thường), mã sân bay 3 chữ hoa, ngày `YYYY-MM-DD` là
   **ngày có thật** (30/02 sai, năm nhuận đúng), ngày về không trước ngày đi, số khách 1–9,
   đúng số thành phần, đúng một dấu cách.
 - Kỹ năng đơn lẻ: **tách và kiểm tra trường của một thông điệp text** (`strtok_r`, `sscanf`, `strcmp`,

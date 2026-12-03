@@ -53,9 +53,12 @@
 - id: user-empty
   why: "Tên rỗng hợp lệ"
   replace: [["if (n < 1 || n > 32) return 0;", "if (n > 32) return 0;"]]
-- id: user-uppercase
-  why: "Tên chứa chữ hoa hợp lệ"
-  replace: [["(s[i] >= 'a' && s[i] <= 'z')", "(s[i] >= 'A' && s[i] <= 'z')"]]
+- id: user-between-z-and-a
+  why: "Tên chứa ký tự nằm giữa Z và a (như '_' hoặc '[') hợp lệ"
+  replace: [["(s[i] >= 'A' && s[i] <= 'Z')", "(s[i] >= 'A' && s[i] <= 'z')"]]
+- id: user-no-uppercase
+  why: "Tên chứa chữ hoa bị coi là sai cú pháp (luật cũ)"
+  replace: [["(s[i] >= 'A' && s[i] <= 'Z') || ", ""]]
 - id: account-extra-tokens
   why: "LOGIN có thừa thành phần vẫn hợp lệ"
   replace: [["ok = nt == 3 && valid_user", "ok = nt >= 3 && valid_user"]]

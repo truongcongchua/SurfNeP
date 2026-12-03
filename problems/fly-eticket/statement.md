@@ -25,7 +25,7 @@ Server không chào khi client kết nối.
 | `QUIT` | `100 OK` rồi đóng |
 | mọi thứ khác | `999 UNKNOWN ERROR` |
 
-`user` gồm 1–32 ký tự `a-z0-9`, `pass` gồm 4–32 ký tự có mã `0x21`–`0x7E`. Kiểm tra của `ISSUE`: chưa đăng nhập → `204 LOGIN FIRST` (trước cả cú pháp); sai số thành phần
+`user` gồm 1–32 ký tự `a-z`, `A-Z` hoặc `0-9`, `pass` gồm 4–32 ký tự có mã `0x21`–`0x7E`. Kiểm tra của `ISSUE`: chưa đăng nhập → `204 LOGIN FIRST` (trước cả cú pháp); sai số thành phần
 hoặc sai định dạng → `201 INVALID`, gồm: `chuyến` = đúng 2 chữ cái in hoa + 1–4 chữ số; `ngày` = ngày thật `YYYY-MM-DD`; `hạng` =
 `ECO` hoặc `BUS`; `hành khách` = 1–40 ký tự trong `A-Z a-z _`.
 

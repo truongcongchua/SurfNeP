@@ -22,7 +22,7 @@ cuối dòng (nếu có) trước khi xét.
 ## Các lệnh
 
 **`REGISTER <user> <pass>`** và **`LOGIN <user> <pass>`**: đúng 3 thành phần.
-- `user`: 1–32 ký tự, mỗi ký tự là chữ thường `a-z` hoặc chữ số `0-9`.
+- `user`: 1–32 ký tự, mỗi ký tự là chữ cái `a-z`, `A-Z` hoặc chữ số `0-9` (chữ hoa **được** phép; `_`, `-`, `.` thì không).
 - `pass`: 4–32 ký tự, mỗi ký tự có mã từ `0x21` (`!`) đến `0x7E` (`~`).
 
 **`SEARCH <đi> <đến> <ngày đi> <số khách> <hạng> [<ngày về>]`**: đúng 6 hoặc 7 thành phần.
@@ -38,7 +38,7 @@ cuối dòng (nếu có) trước khi xét.
 Đầu vào:
 ```
 LOGIN an 1234
-LOGIN An 1234
+LOGIN a_n 1234
 SEARCH HAN SGN 2026-12-20 2 ECO
 SEARCH HAN HAN 2026-12-20 2 ECO
 

@@ -8,7 +8,7 @@ from datetime import date as _date
 
 AIRPORT_RE = re.compile(r"^[A-Z]{3}$", re.ASCII)
 DATE_RE = re.compile(r"^[0-9]{4}-[0-9]{2}-[0-9]{2}$", re.ASCII)
-USER_RE = re.compile(r"^[a-z0-9]{1,32}$", re.ASCII)
+USER_RE = re.compile(r"^[A-Za-z0-9]{1,32}$", re.ASCII)
 PASS_RE = re.compile(r"^[\x21-\x7e]{4,32}$", re.ASCII)
 CLASSES = ("ECO", "BUS")
 

@@ -54,7 +54,7 @@ static int valid_user(const char *s) {
     size_t n = strlen(s);
     if (n < 1 || n > 32) return 0;
     for (size_t i = 0; i < n; i++)
-        if (!((s[i] >= 'a' && s[i] <= 'z') || is_digit(s[i]))) return 0;
+        if (!((s[i] >= 'a' && s[i] <= 'z') || (s[i] >= 'A' && s[i] <= 'Z') || is_digit(s[i]))) return 0;
     return 1;
 }
 static int valid_pass(const char *s) {
