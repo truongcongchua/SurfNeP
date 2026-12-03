@@ -13,6 +13,7 @@ Biến môi trường NJ_GENOUT=1: in output thực tế của bài stdio/functi
 """
 import glob
 import importlib.util
+import inspect
 import json
 import os
 import resource
@@ -59,6 +60,8 @@ SAN_ENV = {**os.environ, "ASAN_OPTIONS": "detect_leaks=0:abort_on_error=0:color=
            "UBSAN_OPTIONS": "print_stacktrace=1:color=never"}
 # selftest với bản sai/mutant: dừng ở test sai đầu tiên cho nhanh.
 FAIL_FAST = os.environ.get("NJ_FAIL_FAST") == "1"
+# Nút "Use Testcase" của bài server/client: chỉ chạy các test có tên trong danh sách này (kịch bản test_*).
+ONLY_TESTS = json.loads(os.environ.get("NJ_ONLY_TESTS") or "[]")
 SHOW_IO = SAMPLES_ONLY or CUSTOM or DEBUG  # Chạy thử: trả kèm input / output / mong đợi để hiện như LeetCode
 
 
@@ -308,7 +311,9 @@ def run_scripted_tests(meta):
     results = []
     default_timeout = float(meta.get("test_timeout", 5))
     signal.signal(signal.SIGALRM, _alarm)
-    for i, (title, fn, orig) in enumerate(pick_samples(load_tests(), lambda t: getattr(t[2], "nj_sample", False)), 1):
+    tests = load_tests()
+    picked = [t for t in tests if t[0] in ONLY_TESTS] if ONLY_TESTS else pick_samples(tests, lambda t: getattr(t[2], "nj_sample", False))
+    for i, (title, fn, orig) in enumerate(picked, 1):
         per_test = getattr(orig, "nj_timeout", default_timeout)
         wd = prepare_workdir(i)
         procs = []
@@ -327,6 +332,7 @@ def run_scripted_tests(meta):
 
         ctx = njlib.Ctx(port, server, wd, launcher, seed=f"{meta.get('id', '')}/{title}")
         verdict, msg = njlib.AC, ""
+        njlib.trace_reset()
         t0 = time.monotonic()
         signal.setitimer(signal.ITIMER_REAL, per_test)
         try:
@@ -366,6 +372,11 @@ def run_scripted_tests(meta):
             "group": getattr(orig, "nj_group", "basic"),
             "time_ms": int((time.monotonic() - t0) * 1000),
         }
+        doc = inspect.getdoc(orig) or ""
+        if "\n" in doc.strip():  # docstring nhiều dòng = mô tả kịch bản (dòng đầu là tên test)
+            r["desc"] = doc.strip().split("\n", 1)[1].strip()
+        if verdict != njlib.AC and njlib.TRACE:
+            r["transcript"] = njlib.render_trace()
         if DEBUG:
             try:
                 log = open(os.path.join(wd, ".stdout"), "rb").read().decode(errors="replace")
@@ -492,10 +503,7 @@ def main():
         if not ok:
             emit({"verdict": njlib.IE, "message": "Không biên dịch được lời giải mẫu:\n" + ref_log, "tests": []})
     tests = run_stdio_tests(meta) if kind in ("stdio", "function") else run_scripted_tests(meta)
-    if meta.get("hide_details"):  # đề thi: chỉ test mẫu mới hiện chi tiết
-        for t in tests:
-            if not t["sample"] and t["verdict"] != njlib.AC:
-                t["message"] = "(test ẩn — không hiển thị chi tiết)"
+    # hide_details (đề thi thử) không còn ẩn chi tiết: đây là bài luyện tập, người làm cần biết test sai ở đâu để sửa.
     first_bad = next((t for t in tests if t["verdict"] != njlib.AC), None)
     emit({
         "verdict": first_bad["verdict"] if first_bad else njlib.AC,

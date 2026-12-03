@@ -27,6 +27,54 @@ CV = "CV"            # Constraint Violation — dùng sai kỹ thuật đề yê
 IE = "IE"            # Internal Error — lỗi của bộ chấm
 
 
+# ---------- nhật ký "diễn biến" của một test (hiện cho người làm bài khi test sai) ----------
+# Mỗi phần tử: [tên kết nối, "send" | "recv" | "note", text]. run.py gọi trace_reset() trước mỗi test.
+TRACE = []
+TRACE_MAX = 400
+
+
+def trace_reset():
+    TRACE.clear()
+
+
+def trace(name, kind, text):
+    if kind == "send" and TRACE and TRACE[-1][0] == name and TRACE[-1][1] == "send" and not TRACE[-1][2].endswith("\n"):
+        TRACE[-1][2] += text  # gửi từng mẩu nhỏ -> gộp lại thành một dòng
+        return
+    if len(TRACE) < TRACE_MAX:
+        TRACE.append([name, kind, text])
+
+
+def render_trace(limit=70):
+    """Chuỗi hiển thị: 'A  gửi  LOGIN user01' / 'A  nhận  200 OK'. \\r và byte lạ hiện dạng escape."""
+    out = []
+    runs = []  # gộp các dòng liên tiếp giống hệt nhau (32 client cùng gửi/nhận một thứ) thành một dòng "×N"
+    for name, kind, text in TRACE:
+        if runs and runs[-1][1] == kind and runs[-1][2] == text:
+            runs[-1][0].append(name)
+        else:
+            runs.append([[name], kind, text])
+    for names, kind, text in runs:
+        name = names[0] if len(names) == 1 else f"{names[0]}…{names[-1]}"
+        if len(names) > 1:
+            text = text.rstrip("\n") + f"   (×{len(names)})" + ("\n" if text.endswith("\n") else "")
+        arrow = {"send": "gửi", "recv": "nhận", "note": "!!!"}[kind]
+        shown = text
+        if kind != "note":  # làm lộ ký tự điều khiển (\r, \0...) nhưng giữ nguyên tiếng Việt
+            shown = "".join(f"\\r" if ch == "\r" else "⏎" if ch == "\n" else f"\\x{ord(ch):02x}" if ord(ch) < 32 else ch
+                            for ch in text)
+        if len(shown) > 160:
+            shown = shown[:157] + "..."
+        out.append(f"{name:<14} {arrow:<4} {shown}")
+    if len(out) > limit:
+        out = out[:4] + [f"... (bỏ {len(out) - limit} dòng) ..."] + out[-(limit - 4):]
+    return "\n".join(out)
+
+
+def _dec(b):
+    return b.decode(errors="replace") if isinstance(b, (bytes, bytearray)) else str(b)
+
+
 class Fail(Exception):
     def __init__(self, verdict, message):
         super().__init__(message)
@@ -168,6 +216,7 @@ class Conn:
 
     # --- gửi ---
     def send(self, data):
+        trace(self.name, "send", _dec(_b(data)))
         try:
             self.sock.sendall(_b(data))
         except OSError as e:
@@ -213,6 +262,7 @@ class Conn:
                 hint = f"{expecting!r}" if expecting is not None else "một dòng"
                 raise Fail(WA, f"{self.name}: chờ {timeout}s không nhận được {hint}; đã nhận {self.buf!r}")
         line, self.buf = self.buf.split(b"\n", 1)
+        trace(self.name, "recv", line.decode(errors="replace") + "\n")
         return line.rstrip(b"\r").decode(errors="replace")
 
     def recv_exact(self, n, timeout=1.0):
@@ -223,6 +273,7 @@ class Conn:
             if not self._fill(deadline):
                 raise Fail(WA, f"{self.name}: chờ {timeout}s mới nhận {len(self.buf)}/{n} byte")
         data, self.buf = self.buf[:n], self.buf[n:]
+        trace(self.name, "recv", _dec(data[:200]) + ("…" if len(data) > 200 else "") + f"  [{n} byte]\n")
         return data
 
     def expect_bytes(self, expected, timeout=1.0):
@@ -279,6 +330,7 @@ class UdpConn:
         self.sock.bind(("127.0.0.1", 0))
 
     def send(self, data):
+        trace(self.name, "send", _dec(_b(data)[:200]) + "\n")
         self.sock.sendto(_b(data), self.addr)
 
     def recv(self, timeout=1.0, expecting=None):
@@ -287,6 +339,7 @@ class UdpConn:
             hint = f" {expecting!r}" if expecting is not None else " datagram nào"
             raise Fail(WA, f"{self.name}: chờ {timeout}s không nhận được{hint}")
         data, src = self.sock.recvfrom(70000)
+        trace(self.name, "recv", _dec(data[:200]) + "\n")
         if src != self.addr:
             raise Fail(WA, f"{self.name}: nhận datagram từ {src}, không phải từ server")
         return data
@@ -348,6 +401,7 @@ class MockUdpServer:
         if not r:
             raise Fail(WA, f"server giả: chờ {timeout}s không nhận được datagram nào từ client")
         data, self.peer = self.sock.recvfrom(70000)
+        trace("client", "recv", _dec(data[:200]) + "\n")
         return data
 
     def expect(self, expected, timeout=2.0):
@@ -358,6 +412,7 @@ class MockUdpServer:
         return got
 
     def reply(self, data):
+        trace("server", "send", _dec(_b(data)[:200]) + "\n")
         self.sock.sendto(_b(data), self.peer)
 
     def expect_nothing(self, duration=0.3):
@@ -379,6 +434,7 @@ class ClientProc:
         self.workdir = workdir
 
     def write(self, data):
+        trace("stdin", "send", _dec(_b(data)))
         try:
             self.proc.stdin.write(_b(data))
             self.proc.stdin.flush()

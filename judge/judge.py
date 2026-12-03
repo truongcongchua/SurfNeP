@@ -162,7 +162,7 @@ def extra_hosts(problem_dir):
 
 
 def judge(problem_dir, source_path, wall_timeout=180, genout=False, samples_only=False, custom=None, debug=False,
-          fail_fast=False):
+          fail_fast=False, only_tests=None):
     """Chấm `source_path` theo bài `problem_dir`. Trả về dict kết quả.
     samples_only: chỉ chạy test mẫu (nút "Chạy thử" của web).
     custom: danh sách input tự nhập (bài stdio/function); output mong đợi lấy từ solution.c."""
@@ -182,6 +182,7 @@ def judge(problem_dir, source_path, wall_timeout=180, genout=False, samples_only
             "docker", "run", "--rm", "-i", "--name", name, "--label", RUN_LABEL, *extra_hosts(problem_dir),
             *(["-e", "NJ_GENOUT=1"] if genout else []),
             *(["-e", "NJ_SAMPLES_ONLY=1"] if samples_only else []),
+            *(["-e", "NJ_ONLY_TESTS=" + json.dumps(only_tests)] if only_tests else []),
             *(["-e", "NJ_DEBUG=1"] if debug else []),
             *(["-e", "NJ_FAIL_FAST=1"] if fail_fast else []),
             *(["-e", "NJ_CUSTOM=1", "-v", f"{cdir}:/judge/custom:ro"] if custom is not None else []),
@@ -418,6 +419,10 @@ def main():
         print(json.dumps(judge(sys.argv[2], sys.argv[3]), ensure_ascii=False))
     elif cmd == "runsample" and len(sys.argv) == 4:  # như runjson nhưng chỉ chạy test mẫu
         print(json.dumps(judge(sys.argv[2], sys.argv[3], samples_only=True), ensure_ascii=False))
+    elif cmd == "runonly" and len(sys.argv) == 5:  # bài server/client: chỉ chạy các test đã chọn, argv[4] = file JSON mảng tên test
+        with open(sys.argv[4], encoding="utf-8") as fh:
+            names = [str(n) for n in json.load(fh)][:10]
+        print(json.dumps(judge(sys.argv[2], sys.argv[3], only_tests=names), ensure_ascii=False))
     elif cmd == "runcustom" and len(sys.argv) == 5:  # testcase tự nhập: argv[4] = file JSON mảng chuỗi input
         with open(sys.argv[4], encoding="utf-8") as fh:
             cases = [str(c) for c in json.load(fh)][:10]
