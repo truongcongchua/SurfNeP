@@ -13,7 +13,7 @@ Tài liệu này là **chuẩn bắt buộc** khi viết/sửa test của một 
 | Test lớn để bắt thuật toán chậm (TLE) | Nhóm `stress`: MB dữ liệu, hàng nghìn lệnh, hàng chục client cùng lúc |
 | Test đối kháng (anti-hash, worst case) | Nhóm `robust`: cắt vụn từng byte, dính lệnh, RST giữa chừng, client không đọc, dòng siêu dài, rò rỉ fd/zombie |
 | Thêm test từ bài nộp sai mà lọt AC | **Mutation testing**: `mutants.yaml` sinh bản sai từ `solution.c`; selftest đòi mọi mutant phải trượt và in **ma trận bắt lỗi** |
-| "Testcase x / y passed" + hiện input của test sai đầu tiên | Runner trả `passed/total`, thông báo của test sai đầu tiên (đề thi `hide_details` thì ẩn) |
+| "Testcase x / y passed" + hiện input của test sai đầu tiên | Runner trả `passed/total`, thông báo của test sai đầu tiên (giờ hiện cả với đề thi `hide_details`; kèm "diễn biến" gửi/nhận của test sai) |
 
 ## 2. Các nhóm test (`@group`)
 

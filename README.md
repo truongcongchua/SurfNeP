@@ -37,7 +37,7 @@ python judge/judge.py selftest                                # kiểm tra bộ 
 | `function` | Như stdio, nhưng biên dịch kèm `tests/harness.c`; bài nộp chỉ viết hàm, không viết `main` |
 
 Tuỳ chọn khác: `constraints.require_any` / `constraints.forbid` (kiểm tra symbol trong binary),
-`hide_details: true` (đề thi: chỉ test `@sample` hiện chi tiết), `hosts.txt` (tên miền giả cho bài DNS),
+`hide_details: true` (chỉ đánh dấu đề thi thử, không còn ẩn chi tiết), `hosts.txt` (tên miền giả cho bài DNS),
 `files/` (chép vào thư mục chạy của mỗi test).
 
 ## Cấu trúc một bài
