@@ -1,0 +1,37 @@
+200 OK
+200 OK
+B01|Lap_trinh_mang|2
+B05|Lap_trinh_C|2
+END
+200 OK
+B01|Lap_trinh_mang|2
+B05|Lap_trinh_C|2
+END
+200 OK
+B01|Lap_trinh_mang|2
+B02|Mang_may_tinh|1
+END
+200 OK
+B04|Co_so_du_lieu|1
+B06|Cau_truc_du_lieu|1
+END
+200 OK
+B01|Lap_trinh_mang|2
+B02|Mang_may_tinh|1
+B03|He_dieu_hanh|3
+B04|Co_so_du_lieu|1
+B05|Lap_trinh_C|2
+B06|Cau_truc_du_lieu|1
+END
+200 OK
+B05|Lap_trinh_C|2
+END
+404 NOT_FOUND
+200 OK
+B04|Co_so_du_lieu|1
+B05|Lap_trinh_C|2
+B06|Cau_truc_du_lieu|1
+END
+200 OK
+B01|Lap_trinh_mang|2
+END

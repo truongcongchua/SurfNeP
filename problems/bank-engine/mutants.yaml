@@ -1,0 +1,96 @@
+- id: check-login-before-amount
+  why: 401 được kiểm trước 400 (số tiền sai khi chưa đăng nhập phải là 400)
+  replace:
+  - - "            if (amt < 0) puts(\"400 BAD_REQUEST\");\n            else if (me < 0) puts(\"401 NOT_LOGGED_IN\");"
+    - "            if (me < 0) puts(\"401 NOT_LOGGED_IN\");\n            else if (amt < 0) puts(\"400 BAD_REQUEST\");"
+- id: funds-before-same
+  why: Kiểm số dư trước khi kiểm chuyển cho chính mình
+  replace:
+  - - "            else if (to == me) puts(\"409 SAME_ACCOUNT\");\n            else if (amt > bal[me]) puts(\"409 INSUFFICIENT_FUNDS\");"
+    - "            else if (amt > bal[me]) puts(\"409 INSUFFICIENT_FUNDS\");\n            else if (to == me) puts(\"409 SAME_ACCOUNT\");"
+- id: funds-before-404
+  why: Kiểm số dư trước khi kiểm tài khoản nhận có tồn tại
+  replace:
+  - - "            else if (to < 0) puts(\"404 ACCOUNT_NOT_FOUND\");\n            else if (to == me) puts(\"409 SAME_ACCOUNT\");\n            else if (amt > bal[me]) puts(\"409 INSUFFICIENT_FUNDS\");"
+    - "            else if (amt > bal[me]) puts(\"409 INSUFFICIENT_FUNDS\");\n            else if (to < 0) puts(\"404 ACCOUNT_NOT_FOUND\");\n            else if (to == me) puts(\"409 SAME_ACCOUNT\");"
+- id: amount-zero-ok
+  why: Chấp nhận số tiền 0
+  replace:
+  - - 'return v >= 1 ? v : -1;'
+    - 'return v >= 0 ? v : -1;'
+- id: amount-10-digits
+  why: Chấp nhận tới 10 chữ số
+  replace:
+  - - if (n < 1 || n > 9) return -1;
+    - if (n < 1 || n > 10) return -1;
+- id: history-oldest-first
+  why: In lịch sử cũ nhất trước
+  replace:
+  - - for (int i = hcnt[me] - 1; i >= 0; i--) puts(hist[me][i]);  // mới nhất trước
+    - for (int i = 0; i < hcnt[me]; i++) puts(hist[me][i]);
+- id: history-keeps-first-10
+  why: Đầy 10 thì bỏ giao dịch mới thay vì bỏ cũ nhất
+  replace:
+  - - "    if (hcnt[a] == HMAX) {\n        memmove(hist[a][0], hist[a][1], (HMAX - 1) * sizeof hist[a][0]);\n        hcnt[a]--;\n    }"
+    - '    if (hcnt[a] == HMAX) return;'
+- id: recipient-no-history
+  why: Không ghi lịch sử cho người nhận
+  replace:
+  - - "                snprintf(t, sizeof t, \"IN|%s|%ld\", acc_no[me], amt);\n                add_hist(to, t);\n"
+    - ''
+- id: cannot-send-all
+  why: Không cho chuyển đúng bằng số dư (> thành >=)
+  replace:
+  - - amt > bal[me]
+    - amt >= bal[me]
+- id: failed-login-logs-out
+  why: LOGIN sai làm mất đăng nhập hiện có
+  replace:
+  - - '            } else puts("403 INVALID_ACCOUNT");'
+    - "            } else {\n                me = -1;\n                puts(\"403 INVALID_ACCOUNT\");\n            }"
+- id: pin-prefix
+  why: So khớp PIN theo tiền tố 4 ký tự
+  replace:
+  - - '!strcmp(acc_pin[a], w[2])'
+    - '!strncmp(acc_pin[a], w[2], 4)'
+- id: account-prefix
+  why: So khớp số tài khoản theo tiền tố của chuỗi nhập
+  replace:
+  - - if (strcmp(acc_no[i], s) == 0) return i;
+    - if (strncmp(acc_no[i], s, strlen(s)) == 0) return i;
+- id: no-cr-strip
+  why: Không bỏ '\r' cuối dòng
+  replace:
+  - - '        if (L > 0 && line[L - 1] == ''\r'') line[L - 1] = 0;
+
+      '
+    - ''
+- id: extra-tokens-ok-transfer
+  why: TRANSFER chấp nhận thừa thành phần
+  replace:
+  - - '!strcmp(cmd, "TRANSFER") && n == 3'
+    - '!strcmp(cmd, "TRANSFER") && n >= 3'
+- id: quit-continues
+  why: QUIT in 200 OK nhưng vẫn đọc tiếp
+  replace:
+  - - "            puts(\"200 OK\");\n            break;"
+    - '            puts("200 OK");'
+- id: no-debit
+  why: Người gửi không bị trừ tiền
+  replace:
+  - - '        bal[me] -= amt;
+
+      '
+    - ''
+- id: same-account-allowed
+  why: Cho phép chuyển cho chính mình
+  replace:
+  - - '            else if (to == me) puts("409 SAME_ACCOUNT");
+
+      '
+    - ''
+- id: quit-extra-ok
+  why: QUIT chấp nhận thừa thành phần
+  replace:
+  - - '!strcmp(cmd, "QUIT") && n == 1'
+    - '!strcmp(cmd, "QUIT")'

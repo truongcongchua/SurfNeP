@@ -1,0 +1,90 @@
+- id: search-case-sensitive
+  why: SEARCH phân biệt hoa thường
+  replace:
+  - - tolower((unsigned char)text[i + j]) == tolower((unsigned char)kw[j])
+    - text[i + j] == kw[j]
+- id: search-prefix-only
+  why: SEARCH chỉ khớp tiền tố của tên sách
+  replace:
+  - - for (size_t i = 0; i + m <= n; i++) {
+    - for (size_t i = 0; i + m <= n && i < 1; i++) {
+- id: limit-four
+  why: Mỗi bạn đọc được mượn tối đa 4 cuốn
+  replace:
+  - - '#define LIMIT 3'
+    - '#define LIMIT 4'
+- id: return-swaps-last
+  why: 'RETURN đưa cuốn cuối vào chỗ trống: sai thứ tự các cuốn còn lại'
+  replace:
+  - - for (int i = pos; i + 1 < *cnt; i++) mine[i] = mine[i + 1];  // giữ nguyên thứ tự các cuốn còn lại
+    - mine[pos] = mine[*cnt - 1];
+- id: return-no-restock
+  why: RETURN không tăng lại số bản
+  replace:
+  - - '                    left[b]++;
+
+      '
+    - ''
+- id: borrow-no-decrement
+  why: BORROW không giảm số bản
+  replace:
+  - - '                    left[b]--;
+
+      '
+    - ''
+- id: reader-33-ok
+  why: Chấp nhận sv33
+  replace:
+  - - 'return v >= 1 && v <= 32 ? v : 0;'
+    - 'return v >= 1 && v <= 33 ? v : 0;'
+- id: reader-prefix-len
+  why: Chấp nhận tên dài hơn 4 ký tự
+  replace:
+  - - if (strlen(s) != 4 ||
+    - if (strlen(s) < 4 ||
+- id: not-available-before-limit
+  why: Kiểm hết bản trước khi kiểm giới hạn 3 cuốn
+  replace:
+  - - "                else if (*cnt >= LIMIT) puts(\"403 LIMIT_EXCEEDED\");\n                else if (left[b] == 0) puts(\"409 NOT_AVAILABLE\");"
+    - "                else if (left[b] == 0) puts(\"409 NOT_AVAILABLE\");\n                else if (*cnt >= LIMIT) puts(\"403 LIMIT_EXCEEDED\");"
+- id: not-available-before-already
+  why: Kiểm hết bản trước khi kiểm đã mượn
+  replace:
+  - - "                if (pos >= 0) puts(\"409 ALREADY_BORROWED\");\n                else if (*cnt >= LIMIT) puts(\"403 LIMIT_EXCEEDED\");\n                else if (left[b] == 0) puts(\"409 NOT_AVAILABLE\");"
+    - "                if (left[b] == 0) puts(\"409 NOT_AVAILABLE\");\n                else if (pos >= 0) puts(\"409 ALREADY_BORROWED\");\n                else if (*cnt >= LIMIT) puts(\"403 LIMIT_EXCEEDED\");"
+- id: no-cr-strip
+  why: Không bỏ '\r' cuối dòng
+  replace:
+  - - '        if (L > 0 && line[L - 1] == ''\r'') line[L - 1] = 0;
+
+      '
+    - ''
+- id: quit-continues
+  why: QUIT in 200 OK nhưng vẫn đọc tiếp
+  replace:
+  - - "            puts(\"200 OK\");\n            break;"
+    - '            puts("200 OK");'
+- id: shared-loans-all-readers
+  why: Mọi bạn đọc dùng chung một danh sách mượn
+  replace:
+  - - int *mine = loans_of[me], *cnt = &nloans_of[me];
+    - int *mine = loans_of[1], *cnt = &nloans_of[1];
+  - - i < nloans_of[me]; i++) printf("%s|%s\n", code[loans_of[me][i]], title[loans_of[me][i]]);
+    - i < nloans_of[1]; i++) printf("%s|%s\n", code[loans_of[1][i]], title[loans_of[1][i]]);
+- id: search-needs-login
+  why: SEARCH đòi đăng nhập
+  replace:
+  - - '            int hits = 0;
+
+      '
+    - "            if (!me) {\n                puts(\"401 NOT_LOGGED_IN\");\n                continue;\n            }\n            int hits = 0;\n"
+- id: book-prefix-match
+  why: Mã sách khớp theo tiền tố của chuỗi nhập
+  replace:
+  - - if (strcmp(code[i], s) == 0) return i;
+    - if (strncmp(code[i], s, strlen(s)) == 0) return i;
+- id: search-extra-token-ok
+  why: SEARCH chấp nhận thừa thành phần
+  replace:
+  - - '!strcmp(cmd, "SEARCH") && n == 2'
+    - '!strcmp(cmd, "SEARCH") && n >= 2'
