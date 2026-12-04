@@ -1,0 +1,14 @@
+id: acc-select
+title: Máy cộng dồn dùng select
+difficulty: medium
+chapter: 3
+topics: [TCP, select, Client State, Stream Framing]
+prerequisites: [select-echo, select-line-len]
+ref: "Lecture notes §3.5; code mẫu 3-Chap3/L5-Select/select_server.c; bài 1/3 của bộ 'một giao thức, ba kiến trúc'"
+type: server
+args: ["{port}"]
+test_timeout: 10
+constraints:
+  require_any: [select]
+  forbid: [poll, epoll_wait, fork, pthread_create]
+concepts: [select-poll, client-management]

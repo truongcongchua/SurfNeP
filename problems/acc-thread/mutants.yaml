@@ -1,0 +1,107 @@
+- id: address-of-fd
+  why: 'Truyền &fd cho luồng: biến fd bị ghi đè khi client kế tiếp đến'
+  replace:
+  - - "        int *arg = malloc(sizeof(int));\n        *arg = fd;\n        pthread_t tid;\n        if (pthread_create(&tid, NULL, client_thread, arg) != 0) {\n            free(arg);\n            close(fd);\n            continue;\n        }"
+    - "        pthread_t tid;\n        pthread_create(&tid, NULL, client_thread, &fd);"
+  - - "    int fd = *(int *)arg;\n    free(arg);\n"
+    - '    int fd = *(int *)arg;
+
+      '
+- id: global-sum
+  why: 'sum và cnt là biến toàn cục: mọi client dùng chung một tổng'
+  replace:
+  - - "    long long sum = 0;   // mỗi luồng có sum, cnt riêng trên ngăn xếp của nó\n    int cnt = 0;\n"
+    - ''
+  - - '#define BUF_SIZE 1024
+
+      '
+    - '#define BUF_SIZE 1024
+
+      long long sum = 0;
+
+      int cnt = 0;
+
+      '
+- id: join-instead-of-detach
+  why: 'pthread_join ngay sau pthread_create: luồng chính chờ client này xong mới accept tiếp'
+  replace:
+  - - pthread_detach(tid);
+    - pthread_join(tid, NULL);
+- id: thread-no-close
+  why: 'Luồng không close(fd): rò rỉ fd, client không thấy kết nối đóng'
+  replace:
+  - - "    close(fd);\n    return NULL;"
+    - '    return NULL;'
+- id: one-line-per-recv
+  why: Mỗi lần recv chỉ xử lý một dòng đầu tiên
+  replace:
+  - - '        while (!done && (nl = strchr(start, ''\n'')) != NULL) {'
+    - '        if (!done && (nl = strchr(start, ''\n'')) != NULL) {'
+- id: drop-partial-line
+  why: Bỏ phần dòng dở dang thay vì giữ cho lần recv sau
+  replace:
+  - - "        len -= start - buf;\n        memmove(buf, start, len);"
+    - '        len = 0;'
+- id: small-buffer
+  why: 'Bộ đệm dòng 64 byte: dòng dài hơn bị cắt'
+  replace:
+  - - '#define BUF_SIZE 1024'
+    - '#define BUF_SIZE 64'
+- id: quit-keeps-processing
+  why: QUIT không dừng việc xử lý các lệnh dính phía sau
+  replace:
+  - - while (!done && (nl
+    - while ((nl
+- id: int-overflow
+  why: 'In tổng bằng int: sai khi tổng vượt 2^31'
+  replace:
+  - - '        sprintf(out, "OK %lld\n", *sum);'
+    - '        sprintf(out, "OK %d\n", (int)*sum);'
+  - - sprintf(out, "SUM %lld\n", *sum);
+    - sprintf(out, "SUM %d\n", (int)*sum);
+- id: range-off-by-one
+  why: Chặn |n| < 10^9 thay vì <= 10^9
+  replace:
+  - - v <= 1000000000LL
+    - v < 1000000000LL
+- id: digits-limit-9
+  why: 'Chỉ nhận tối đa 9 chữ số: 1000000000 và 0000000007 bị ERR'
+  replace:
+  - - digits > 10
+    - digits > 9
+- id: plus-allowed
+  why: Chấp nhận dấu + đứng trước số
+  replace:
+  - - if (*p == '-') p++;
+    - if (*p == '-' || *p == '+') p++;
+- id: no-cr-strip
+  why: Không bỏ '\r' cuối dòng
+  replace:
+  - - '    if (n > 0 && line[n - 1] == ''\r'') line[--n] = 0;
+
+      '
+    - ''
+- id: quit-prefix
+  why: 'So khớp tiền tố ''QUIT'': ''QUIT now'' cũng thoát'
+  replace:
+  - - '!strcmp(line, "QUIT")'
+    - '!strncmp(line, "QUIT", 4)'
+- id: count-counts-errors
+  why: COUNT đếm cả ADD sai
+  replace:
+  - - '} else strcpy(out, "ERR\n");'
+    - '} else { (*cnt)++; strcpy(out, "ERR\n"); }'
+- id: reset-keeps-count
+  why: RESET chỉ xóa sum, không xóa cnt
+  replace:
+  - - '{ *sum = 0; *cnt = 0; strcpy(out, "OK 0\n"); }'
+    - '{ *sum = 0; strcpy(out, "OK 0\n"); }'
+- id: atoi-no-validation
+  why: 'Dùng atoll không kiểm tra định dạng: ''1x'', ''5 5'' được chấp nhận'
+  replace:
+  - - '    if (*p != 0 || digits < 1 || digits > 10) return 0;
+
+      '
+    - '    if (digits < 1) return 0;
+
+      '
