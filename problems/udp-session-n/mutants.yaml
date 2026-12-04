@@ -1,0 +1,83 @@
+- id: compare-ip-only
+  why: 'Chỉ so sánh IP, bỏ qua cổng: mọi socket cùng máy là một client'
+  replace:
+  - - sessions[i].addr.sin_addr.s_addr == a->sin_addr.s_addr && sessions[i].addr.sin_port == a->sin_port
+    - sessions[i].addr.sin_addr.s_addr == a->sin_addr.s_addr
+- id: limit-off-by-one
+  why: Cho N+1 phiên
+  replace:
+  - - 'count_sessions() < limit ? lowest_free_slot(limit) : 0'
+    - 'count_sessions() <= limit ? lowest_free_slot(limit + 1) : 0'
+- id: highest-free-slot
+  why: Cấp số chỗ lớn nhất còn trống
+  replace:
+  - - "    for (int s = 1; s <= limit; s++) {\n        int taken = 0;"
+    - "    for (int s = limit; s >= 1; s--) {\n        int taken = 0;"
+- id: bye-no-release
+  why: BYE trả GOODBYE nhưng không xóa phiên
+  replace:
+  - - '                me->used = 0;
+
+      '
+    - ''
+- id: hello-twice-registers
+  why: HELLO lần hai tạo thêm một phiên
+  replace:
+  - - "            if (me) {\n                strcpy(out, \"ERR ALREADY\");\n            } else {"
+    - "            if (0) {\n                strcpy(out, \"ERR ALREADY\");\n            } else {"
+- id: full-registers-anyway
+  why: Hết chỗ vẫn tạo phiên rồi mới trả FULL
+  replace:
+  - - "                if (!slot) {\n                    strcpy(out, \"FULL\");"
+    - "                if (!slot) {\n                    for (int i = 0; i < MAX_SESSIONS; i++) {\n                        if (sessions[i].used) continue;\n                        sessions[i].used = 1;\n                        sessions[i].addr = peer;\n                        sessions[i].slot = 99;\n                        break;\n                    }\n                    strcpy(out, \"FULL\");"
+- id: say-unregistered-ok
+  why: SAY không cần đăng ký
+  replace:
+  - - "            if (!me) strcpy(out, \"ERR NOT_REGISTERED\");\n            else sprintf(out, \"ECHO %s\", buf + 4);"
+    - '            sprintf(out, "ECHO %s", buf + 4);'
+- id: count-unregistered-ok
+  why: COUNT không cần đăng ký
+  replace:
+  - - "            if (!me) strcpy(out, \"ERR NOT_REGISTERED\");\n            else sprintf(out, \"COUNT %d\", count_sessions());"
+    - '            sprintf(out, "COUNT %d", count_sessions());'
+- id: say-prefix-no-space
+  why: 'SAY không đòi dấu cách: ''SAYx'' cũng là SAY'
+  replace:
+  - - strncmp(buf, "SAY ", 4) == 0
+    - strncmp(buf, "SAY", 3) == 0
+  - - buf + 4);
+    - buf + 3);
+- id: hello-prefix
+  why: So khớp HELLO theo tiền tố
+  replace:
+  - - strcmp(buf, "HELLO") == 0
+    - strncmp(buf, "HELLO", 5) == 0
+- id: bye-prefix
+  why: So khớp BYE theo tiền tố
+  replace:
+  - - strcmp(buf, "BYE") == 0
+    - strncmp(buf, "BYE", 3) == 0
+- id: keep-newline
+  why: Không bỏ '\n' cuối datagram
+  replace:
+  - - '        if (n > 0 && buf[n - 1] == ''\n'') buf[--n] = 0;   // bỏ đúng một ''\n'' rồi đúng một ''\r'' cuối datagram
+
+      '
+    - ''
+- id: keep-cr
+  why: Không bỏ '\r' cuối datagram
+  replace:
+  - - '        if (n > 0 && buf[n - 1] == ''\r'') buf[--n] = 0;
+
+      '
+    - ''
+- id: small-buffer
+  why: 'Bộ đệm 256 byte: SAY dài bị cắt'
+  replace:
+  - - '#define BUF_SIZE 2048'
+    - '#define BUF_SIZE 256'
+- id: reply-to-first
+  why: Luôn trả lời về địa chỉ của phiên đầu tiên tìm thấy trong bảng thay vì địa chỉ người gửi
+  replace:
+  - - '        sendto(fd, out, strlen(out), 0, (struct sockaddr *)&peer, plen);'
+    - "        struct sockaddr_in dst = peer;\n        for (int i = 0; i < MAX_SESSIONS; i++)\n            if (sessions[i].used) { dst = sessions[i].addr; break; }\n        sendto(fd, out, strlen(out), 0, (struct sockaddr *)&dst, plen);"

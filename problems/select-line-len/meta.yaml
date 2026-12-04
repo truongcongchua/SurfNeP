@@ -1,0 +1,14 @@
+id: select-line-len
+title: Đếm độ dài từng dòng, mỗi client một bộ đệm
+difficulty: easy
+chapter: 3
+topics: [TCP, Stream Framing, select]
+prerequisites: [select-online-count, tcp-recv-line]
+ref: "Lecture notes §3.5 (tr.84), §4.3; khởi động cho fly-auth, chat-select, telnet-select"
+type: server
+args: ["{port}"]
+test_timeout: 8
+constraints:
+  require_any: [select]
+  forbid: [poll, epoll_wait, fork, pthread_create]
+concepts: [select-poll, client-management]

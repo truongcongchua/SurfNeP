@@ -1,0 +1,12 @@
+id: udp-session-n
+title: UDP server quản lý phiên của tối đa N client
+difficulty: medium
+chapter: 2
+topics: [UDP, Client Limit, Client State]
+prerequisites: [udp-calc, slot-server]
+ref: "Lecture notes §2.4 (UDP không kết nối: 'client' là địa chỉ nguồn); khởi động cho mock-clinic-udp"
+type: server
+args: ["{port}", "5"]
+protocol: udp
+test_timeout: 8
+concepts: [client-management]

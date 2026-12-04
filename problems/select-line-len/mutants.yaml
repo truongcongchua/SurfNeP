@@ -1,0 +1,48 @@
+- id: single-line-per-recv
+  why: "Mỗi lần recv chỉ cắt một dòng: nhiều dòng dính nhau chỉ được trả lời dòng đầu"
+  replace: [["            while ((nl = memchr(c->buf + start, '\\n', c->len - start)) != NULL) {", "            if ((nl = memchr(c->buf + start, '\\n', c->len - start)) != NULL) {"]]
+- id: overwrite-from-start
+  why: "recv ghi đè từ đầu buf thay vì nối sau phần dở dang: mất nửa dòng"
+  replace: [["ssize_t n = recv(c->fd, c->buf + c->len, BUF_SIZE - c->len, 0);", "ssize_t n = recv(c->fd, c->buf, BUF_SIZE, 0); c->len = 0;"]]
+- id: drop-tail
+  why: "Sau khi cắt dòng, bỏ luôn phần dở dang (len = 0)"
+  replace: [["            c->len -= start;\n            memmove(c->buf, c->buf + start, c->len);", "            c->len = 0;"]]
+- id: no-memmove
+  why: "Giảm len nhưng không dồn phần còn lại lên đầu buf: dòng sau đọc sai chỗ"
+  replace: [["            memmove(c->buf, c->buf + start, c->len);\n", ""]]
+- id: shared-buffer
+  why: "Một bộ đệm chung cho mọi client: nửa dòng của A lẫn vào B"
+  replace: [["static Client clients[MAX_CLIENTS];", "static Client clients[MAX_CLIENTS];\nstatic char shared_buf[BUF_SIZE];\nstatic size_t shared_len = 0;"], ["    Client *c = &clients[i];", "    Client *c = &clients[i]; c->len = shared_len; memcpy(c->buf, shared_buf, shared_len);"], ["            memmove(c->buf, c->buf + start, c->len);", "            memmove(c->buf, c->buf + start, c->len);\n            shared_len = c->len; memcpy(shared_buf, c->buf, c->len);"]]
+- id: reply-on-recv
+  why: "Trả lời mỗi lần recv (không đợi \\n): nửa dòng cũng bị trả LEN"
+  replace: [["            c->len += n;\n", "            c->len += n;\n            if (!memchr(c->buf, '\\n', c->len)) { char r[32]; int m = sprintf(r, \"LEN %zu\\n\", (size_t)n); send(c->fd, r, m, 0); continue; }\n"]]
+- id: count-lf
+  why: "Tính cả \\n vào độ dài"
+  replace: [["size_t line_len = nl - (c->buf + start);", "size_t line_len = nl - (c->buf + start) + 1;"]]
+- id: no-cr-strip
+  why: "Không bỏ \\r cuối dòng"
+  replace: [["if (line_len > 0 && c->buf[start + line_len - 1] == '\\r') line_len--;", ""]]
+- id: strip-all-cr
+  why: "Bỏ mọi \\r cuối dòng thay vì đúng một"
+  replace: [["if (line_len > 0 && c->buf[start + line_len - 1] == '\\r') line_len--;", "while (line_len > 0 && c->buf[start + line_len - 1] == '\\r') line_len--;"]]
+- id: reply-format
+  why: "Thiếu dấu cách sau LEN"
+  replace: [["\"LEN %zu\\n\"", "\"LEN%zu\\n\""]]
+- id: stale-len-new-client
+  why: "Client mới không đặt len = 0: thừa hưởng phần dở dang của client cũ cùng chỗ trong mảng"
+  replace: [["                clients[number_of_clients].len = 0;\n", ""]]
+- id: never-close
+  why: "Client đóng thì chỉ bỏ khỏi mảng, quên close(): hết fd"
+  replace: [["    close(clients[i].fd);\n", ""]]
+- id: closed-kept
+  why: "Đóng socket nhưng không xoá khỏi mảng: select báo mãi fd đã đóng"
+  replace: [["    clients[i] = clients[number_of_clients - 1];\n    number_of_clients--;\n", ""]]
+- id: maxfd-not-updated
+  why: "Không cập nhật max_fd theo client: client mới nhất không được đọc"
+  replace: [["            if (clients[i].fd > max_fd) max_fd = clients[i].fd;\n", ""]]
+- id: small-buffer
+  why: "Bộ đệm mỗi client chỉ 512 byte: dòng 1000 byte bị cắt/kẹt"
+  replace: [["#define BUF_SIZE 4096", "#define BUF_SIZE 512"]]
+- id: small-client-table
+  why: "Mảng client chỉ 8 phần tử: từ client thứ 9 bị đóng"
+  replace: [["#define MAX_CLIENTS 512", "#define MAX_CLIENTS 8"]]

@@ -1,0 +1,69 @@
+- id: highest-free-slot
+  why: Cấp chỗ trống LỚN nhất thay vì nhỏ nhất
+  replace:
+  - - "                for (int i = 0; i < limit && slot < 0; i++)  // chỗ trống nhỏ nhất trong 0 .. N-1\n                    if (slot_fd[i] < 0) slot = i;"
+    - "                for (int i = 0; i < limit; i++)\n                    if (slot_fd[i] < 0) slot = i;"
+- id: counter-slot
+  why: Cấp chỗ bằng bộ đếm tăng dần theo vòng (không nhỏ nhất)
+  replace:
+  - - "                int slot = -1;\n                for (int i = 0; i < limit && slot < 0; i++)  // chỗ trống nhỏ nhất trong 0 .. N-1\n                    if (slot_fd[i] < 0) slot = i;"
+    - "                static int next = 0;\n                int slot = -1;\n                for (int t = 0; t < limit && slot < 0; t++) {\n                    int i = (next + t) % limit;\n                    if (slot_fd[i] < 0) slot = i;\n                }\n                if (slot >= 0) next = (slot + 1) % limit;"
+- id: zero-based
+  why: Số chỗ đánh từ 0
+  replace:
+  - - sprintf(out, "SLOT %d\n", slot + 1);
+    - sprintf(out, "SLOT %d\n", slot);
+- id: who-zero-based
+  why: WHO trả số bắt đầu từ 0
+  replace:
+  - - sprintf(out, "YOU %d\n", i + 1);
+    - sprintf(out, "YOU %d\n", i);
+- id: limit-off-by-one
+  why: Cho N+1 chỗ
+  replace:
+  - - for (int i = 0; i < limit && slot < 0; i++)
+    - for (int i = 0; i <= limit && slot < 0; i++)
+- id: full-not-closed
+  why: Gửi FULL nhưng quên close()
+  replace:
+  - - "                    send(fd, \"FULL\\n\", 5, 0);\n                    close(fd);"
+    - '                    send(fd, "FULL\n", 5, 0);'
+- id: no-close-on-quit
+  why: 'QUIT trả chỗ nhưng không close(fd): rò rỉ fd và client không thấy đóng'
+  replace:
+  - - "            if (!alive) {  // QUIT, client đóng (recv == 0) hoặc lỗi (-1): trả chỗ\n                close(slot_fd[i]);\n                slot_fd[i] = -1;"
+    - "            if (!alive) {\n                slot_fd[i] = -1;"
+- id: list-unsorted-reverse
+  why: LIST liệt kê giảm dần
+  replace:
+  - - "        for (int k = 0; k < MAX_SLOTS; k++) {\n            if (slot_fd[k] < 0) continue;"
+    - "        for (int k = MAX_SLOTS - 1; k >= 0; k--) {\n            if (slot_fd[k] < 0) continue;"
+- id: one-line-per-recv
+  why: Mỗi lần recv chỉ xử lý một dòng
+  replace:
+  - - while (alive && (nl = strchr(start, '\n')) != NULL) {
+    - if (alive && (nl = strchr(start, '\n')) != NULL) {
+- id: drop-partial-line
+  why: Bỏ phần dòng dở dang
+  replace:
+  - - "                slot_len[i] -= start - buf;\n                memmove(buf, start, slot_len[i]);"
+    - '                slot_len[i] = 0;'
+- id: keep-cr
+  why: Không bỏ '\r' cuối dòng
+  replace:
+  - - '    if (n > 0 && line[n - 1] == ''\r'') line[n - 1] = 0;
+
+      '
+    - ''
+- id: slot-buffer-not-reset
+  why: 'Không đặt lại độ dài bộ đệm khi cấp chỗ mới: phần dòng dở của người trước dính sang người sau'
+  replace:
+  - - '                    slot_len[slot] = 0;
+
+      '
+    - ''
+- id: quit-keeps-open
+  why: QUIT gửi BYE nhưng không trả chỗ
+  replace:
+  - - "        send(slot_fd[i], \"BYE\\n\", 4, 0);\n        return 1;"
+    - "        send(slot_fd[i], \"BYE\\n\", 4, 0);\n        return 0;"
