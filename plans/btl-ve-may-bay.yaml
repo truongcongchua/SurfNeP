@@ -5,7 +5,7 @@ order: 7
 title: "BTL: Đặt vé máy bay online"
 subtitle: "Từng mảnh của bài tập lớn: giao thức, log, tài khoản, tìm kiếm, đặt vé, vé điện tử, quản lý vé, thông báo, giao diện"
 description: >
-  16 bài, 9 chủ đề, mỗi chủ đề ứng với một mục điểm của đề tài. Tất cả dùng chung giao thức FLY theo §4.3 (text một dòng, mã trạng thái, phản hồi
+  17 bài, 9 chủ đề, mỗi chủ đề ứng với một mục điểm của đề tài. Tất cả dùng chung giao thức FLY theo §4.3 (text một dòng, mã trạng thái, phản hồi
   nhiều dòng đếm trước, server chủ động đẩy tin). Lời giải các bài ghép lại gần thành khung server của bài tập lớn. Hàm ngoài code mẫu (SIGPIPE, poll...)
   được giải thích trong thẻ "Hàm mạng ngoài code mẫu". Có bài dùng SMTP (email thật) và HTTP (giao diện web).
 suggested_days: 12
@@ -26,6 +26,7 @@ sections:
   - title: "Tài khoản người dùng (2đ)"
     intro: "Đăng ký, đăng nhập, phiên theo từng kết nối, tối đa N client. (§3.5, §4.3)"
     problems:
+      - {id: select-line-len, title: "Đếm độ dài từng dòng, mỗi client một bộ đệm", difficulty: easy, ready: true}
       - {id: fly-auth, title: "Đăng ký, đăng nhập và tối đa N client", difficulty: medium, ready: true}
 
   - title: "Tìm kiếm và so sánh chuyến bay (2đ + 2đ)"

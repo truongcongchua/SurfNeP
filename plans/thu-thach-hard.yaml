@@ -4,7 +4,7 @@ order: 6
 title: "Thử thách bài khó"
 subtitle: "Chỉ các bài hard và đề thi thử"
 description: >
-  20 bài, 4 chủ đề. Dành cho người đã vững nền: toàn bài hard, từ đóng gói nhị phân đến server đồng thời và đặt vé có giữ chỗ, kết thúc bằng bảy đề thi thử tính giờ.
+  23 bài, 4 chủ đề. Dành cho người đã vững nền: toàn bài hard, từ đóng gói nhị phân đến server đồng thời và đặt vé có giữ chỗ, kết thúc bằng bảy đề thi thử tính giờ.
 suggested_days: 7
 award: "Huy hiệu \"Không ngại bài khó\""
 
@@ -21,11 +21,14 @@ sections:
       - {id: thread-chat, title: "Server chat đa luồng", difficulty: hard, ready: true}
       - {id: telnet-select, title: "Server Telnet đăng nhập và xử lý lệnh", difficulty: hard, ready: true}
       - {id: telnet-fork, title: "Server Telnet đa tiến trình", difficulty: hard, ready: true}
+      - {id: telnet-thread, title: "Server Telnet đa luồng", difficulty: hard, ready: true}
 
   - title: "Tối đa N client"
     intro: "Dạng đề giữa kỳ. (§3.4–3.5)"
     problems:
       - {id: kv-max-n, title: "Key-Value server tối đa N client", difficulty: hard, ready: true}
+      - {id: fork-max-n, title: "Echo server đa tiến trình tối đa N client", difficulty: hard, ready: true}
+      - {id: thread-board, title: "Bảng tin chung đa luồng", difficulty: hard, ready: true}
       - {id: fly-book, title: "Đặt vé và thanh toán", difficulty: hard, ready: true}
       - {id: fly-manage, title: "Quản lý vé đã đặt (xem, hủy, đổi, in)", difficulty: hard, ready: true}
       - {id: fly-notify, title: "Thông báo thay đổi chuyến bay (trễ, đổi lịch, hủy)", difficulty: hard, ready: true}

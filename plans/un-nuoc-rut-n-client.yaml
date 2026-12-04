@@ -4,7 +4,7 @@ order: 5
 title: "Ôn nước rút: tối đa N client"
 subtitle: "Đúng dạng đề giữa kỳ, làm trong 3 ngày"
 description: >
-  15 bài, 4 chủ đề. Plan ngắn cho tuần cuối: từ echo giới hạn N, key-value dùng chung, khởi động cho đề đặt hàng đến sáu đề thi thử. Tính ngày còn lại tới kỳ thi.
+  20 bài, 4 chủ đề. Plan ngắn cho tuần cuối: từ echo giới hạn N, key-value dùng chung, khởi động cho đề đặt hàng đến sáu đề thi thử. Tính ngày còn lại tới kỳ thi.
 exam_date: 2026-12-15
 suggested_days: 3
 award: "Huy hiệu \"Sẵn sàng thi\""
@@ -14,17 +14,22 @@ sections:
     intro: "Bộ đếm theo từng người gửi, nền của đề quiz UDP. (§2.4)"
     problems:
       - {id: udp-calc, title: "Máy tính qua UDP", difficulty: medium, ready: true}
+      - {id: udp-session-n, title: "UDP server quản lý phiên của tối đa N client", difficulty: medium, ready: true}
 
   - title: "Giới hạn N client"
     intro: "WELCOME / FULL và giải phóng chỗ. (§3.4–3.5)"
     problems:
+      - {id: slot-server, title: "Server cấp số chỗ (slot) cho tối đa N client", difficulty: medium, ready: true}
       - {id: echo-max-n, title: "Echo server tối đa N client", difficulty: medium, ready: true}
+      - {id: thread-max-n, title: "Echo server đa luồng tối đa N client", difficulty: medium, ready: true}
       - {id: kv-max-n, title: "Key-Value server tối đa N client", difficulty: hard, ready: true}
 
   - title: "Khởi động đề đặt hàng"
     intro: "Logic giao thức không cần mạng, và đọc phản hồi nhiều dòng tới END. (§4.3)"
     problems:
       - {id: order-engine, title: "Xử lý lệnh đặt hàng (chưa có mạng)", difficulty: easy, ready: true}
+      - {id: bank-engine, title: "Xử lý lệnh ngân hàng (chưa có mạng)", difficulty: easy, ready: true}
+      - {id: library-engine, title: "Xử lý lệnh thư viện (chưa có mạng)", difficulty: easy, ready: true}
       - {id: tcp-read-block, title: "Đọc phản hồi nhiều dòng tới END", difficulty: easy, ready: true}
 
   - title: "Đề thi thử"
