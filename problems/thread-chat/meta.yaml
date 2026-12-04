@@ -3,7 +3,7 @@ title: Server chat đa luồng
 difficulty: hard
 chapter: 3
 topics: [TCP, Stream Framing, Multithreading, Mutex, Broadcast]
-prerequisites: [thread-echo, chat-select]
+prerequisites: [thread-echo, chat-select, acc-thread]
 ref: "Lecture notes §3.4 (tr.71), §3.6 Bài tập 3.5; code mẫu pthread_chatroom.c"
 type: server
 args: ["{port}"]

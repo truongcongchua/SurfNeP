@@ -3,7 +3,7 @@ title: Phòng chat đa client với select
 difficulty: hard
 chapter: 3
 topics: [TCP, Stream Framing, select, Broadcast]
-prerequisites: [select-echo, tcp-recv-line]
+prerequisites: [select-echo, tcp-recv-line, select-line-len]
 ref: "Lecture notes §3.5 (tr.84), §3.6 Bài tập 3.1"
 type: server
 args: ["{port}"]

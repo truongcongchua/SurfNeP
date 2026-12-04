@@ -3,7 +3,7 @@ title: "Thi thử 6: Mượn trả sách qua TCP Socket (server)"
 difficulty: hard
 chapter: 3
 topics: [TCP, Stream Framing, Protocol Design, Client Limit, Shared State]
-prerequisites: [mock-order-tcp]
+prerequisites: [mock-order-tcp, library-engine]
 ref: "Đề thi thử theo format đề thầy (TCP Socket cơ bản) — phần server, 120 phút cho cả server và client, test ẩn"
 type: server
 args: ["{port}"]
