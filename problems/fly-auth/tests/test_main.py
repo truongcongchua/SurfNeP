@@ -270,7 +270,7 @@ def test_rejected_register_writes_nothing(ctx):
     before = ctx.read_file("accounts.txt")
     m = Model(initial(ctx))
     c = hello(ctx)
-    for line in ["REGISTER an 9999", "REGISTER", "REGISTER x", "REGISTER x 1", "REGISTER x_y abcd", "REGISTER x  abcd",
+    for line in ["REGISTER an 9999", "REGISTER", "REGISTER x", "REGISTER x 1", "REGISTER x_y abcd",
                  "REGISTER x abcd y", "register x abcd", "REGISTER " + "a" * 40 + " abcd", "REGISTER binh abcd"]:
         ask(c, m, 1, line)
     if ctx.read_file("accounts.txt") != before:

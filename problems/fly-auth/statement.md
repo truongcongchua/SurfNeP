@@ -25,7 +25,7 @@ dấu cách**. Luật `user`/`pass`: `user` gồm 1–32 ký tự `a-z`, `A-Z` h
 
 **Quy ước dòng lệnh:** tên lệnh là từ đầu tiên, các từ còn lại là tham số; số tham số **đếm theo từ**. Bộ chấm
 **không** gửi dòng có dấu cách thừa (đầu, cuối hoặc hai dấu cách liền nhau) nên hành vi với chúng không được kiểm tra;
-bạn có thể dùng `sscanf`/`strtok` để tách. Hệ quả:
+bạn có thể dùng `sscanf`/`strtok` để tách (bài `fly-parse` mới là bài dạy tách chặt). Hệ quả:
 
 - `REGISTER`/`LOGIN` thiếu hoặc thừa từ (`LOGIN a`, `REGISTER x`, `REGISTER hoa`) → `201 INVALID`.
 - Dòng trống hoặc chỉ gồm dấu cách/tab (không có tên lệnh) → `999 UNKNOWN ERROR`. Chú ý `sscanf` trả về ≤ 0 trong
@@ -76,4 +76,4 @@ B: LOGIN an 1234         ← 100 OK an
 
 ## Kiến thức nền
 §4.3: giao thức **theo phiên** và xác thực người dùng; đọc/ghi tệp `fopen`/`fgets`/`fprintf`/`fflush` (lab07);
-giới hạn số client xem `kv-max-n`.
+giới hạn số client xem `kv-max-n`; ghép dòng riêng cho từng client xem `select-line-len`.
