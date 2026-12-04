@@ -1,0 +1,14 @@
+id: fork-max-n
+title: Echo server đa tiến trình tối đa N client
+difficulty: hard
+chapter: 3
+topics: [TCP, Client Limit, Multiprocessing, Signals]
+prerequisites: [fork-echo, echo-max-n]
+ref: "Lecture notes §3.3; dạng đề giữa kỳ 'tối đa N client' làm bằng fork: cha đếm số con bằng SIGCHLD"
+type: server
+args: ["{port}", "10"]
+test_timeout: 8
+constraints:
+  require_any: [fork]
+  forbid: [select, poll, epoll_wait, pthread_create]
+concepts: [fork-server, client-management]

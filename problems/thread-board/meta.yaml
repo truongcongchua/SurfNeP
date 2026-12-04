@@ -1,0 +1,14 @@
+id: thread-board
+title: Bảng tin chung đa luồng
+difficulty: hard
+chapter: 3
+topics: [TCP, Multithreading, Mutex, Shared State]
+prerequisites: [thread-visit-counter, thread-echo]
+ref: "Lecture notes §3.4; trạng thái dùng chung trong bộ nhớ giữa các luồng (mảng + bộ đếm + mutex), như các đề server có dữ liệu chung"
+type: server
+args: ["{port}"]
+test_timeout: 10
+constraints:
+  require_any: [pthread_create]
+  forbid: [select, poll, epoll_wait, fork]
+concepts: [threads-mutex, client-management]

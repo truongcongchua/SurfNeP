@@ -1,0 +1,62 @@
+- id: no-join
+  why: 'Không join: in kết quả khi các luồng chưa chắc đã xong'
+  replace:
+  - - '        pthread_join(tid[i], NULL);
+
+      '
+    - ''
+- id: join-only-first
+  why: Chỉ join luồng đầu tiên
+  replace:
+  - - '        pthread_join(tid[i], NULL);
+
+      '
+    - '        if (i == 0) pthread_join(tid[0], NULL);
+
+      '
+- id: detach-instead-of-join
+  why: Detach thay cho join
+  replace:
+  - - pthread_join(tid[i], NULL);
+    - pthread_detach(tid[i]);
+- id: shared-task
+  why: Mọi luồng cùng dùng tasks[0]
+  replace:
+  - - pthread_create(&tid[i], NULL, worker, &tasks[i]);
+    - pthread_create(&tid[i], NULL, worker, &tasks[0]);
+- id: ceil-split
+  why: 'Chia đoạn kiểu ceil: mỗi luồng (n + t - 1) / t phần tử, luồng cuối nhận phần còn lại'
+  replace:
+  - - "        tasks[i].lo = (int)((long long)i * n / t);\n        tasks[i].hi = (int)((long long)(i + 1) * n / t);"
+    - "        int sz = (n + t - 1) / t;\n        tasks[i].lo = i * sz > n ? n : i * sz;\n        tasks[i].hi = (i + 1) * sz > n ? n : (i + 1) * sz;"
+- id: last-part-short
+  why: Luồng cuối bỏ sót phần tử cuối
+  replace:
+  - - '        tasks[i].hi = (int)((long long)(i + 1) * n / t);'
+    - '        tasks[i].hi = (int)((long long)(i + 1) * n / t) - (i == t - 1 && n > 0);'
+- id: int-sum
+  why: 'Cộng bằng int: tràn khi tổng vượt 2^31'
+  replace:
+  - - '    long long sum;
+
+      } Task;'
+    - '    int sum;
+
+      } Task;'
+  - - 'printf("part %d: %lld\n", i, tasks[i].sum);'
+    - 'printf("part %d: %lld\n", i, (long long)tasks[i].sum);'
+- id: skip-last-thread
+  why: Chỉ tạo t - 1 luồng
+  replace:
+  - - "    for (int i = 0; i < t; i++) {\n        tasks[i].lo"
+    - "    for (int i = 0; i < t - 1; i++) {\n        tasks[i].lo"
+- id: sum-not-reset-overflow-lo
+  why: Luồng cộng cả a[hi] (lệch một phần tử)
+  replace:
+  - - for (int i = t->lo; i < t->hi; i++)
+    - for (int i = t->lo; i <= t->hi && i < 100000; i++)
+- id: total-excludes-last
+  why: total không cộng phần cuối
+  replace:
+  - - "    for (int i = 0; i < t; i++) {\n        pthread_join(tid[i], NULL);\n        total += tasks[i].sum;"
+    - "    for (int i = 0; i < t; i++) {\n        pthread_join(tid[i], NULL);\n        if (i < t - 1) total += tasks[i].sum;"

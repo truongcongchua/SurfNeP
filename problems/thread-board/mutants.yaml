@@ -1,0 +1,127 @@
+- id: no-mutex-wide-race
+  why: Không khóa và để một khoảng trễ giữa 'ghi mảng' và 'tăng bộ đếm' (cửa sổ chạy đua rộng)
+  replace:
+  - - "        pthread_mutex_lock(&lock);\n        if (nmsg >= MAX_MSG) {\n            pthread_mutex_unlock(&lock);\n            send_str(fd, \"ERR FULL\\n\");\n            return 0;\n        }\n        strcpy(msgs[nmsg], text);\n        int id = ++nmsg;\n        pthread_mutex_unlock(&lock);"
+    - "        if (nmsg >= MAX_MSG) {\n            send_str(fd, \"ERR FULL\\n\");\n            return 0;\n        }\n        int slot = nmsg;\n        strcpy(msgs[slot], text);\n        usleep(1500);\n        nmsg = slot + 1;\n        int id = nmsg;"
+- id: no-mutex
+  why: Không khóa mutex ở POST (không có trễ)
+  replace:
+  - - "        pthread_mutex_lock(&lock);\n        if (nmsg >= MAX_MSG) {\n            pthread_mutex_unlock(&lock);\n            send_str(fd, \"ERR FULL\\n\");\n            return 0;\n        }\n        strcpy(msgs[nmsg], text);\n        int id = ++nmsg;\n        pthread_mutex_unlock(&lock);"
+    - "        if (nmsg >= MAX_MSG) {\n            send_str(fd, \"ERR FULL\\n\");\n            return 0;\n        }\n        strcpy(msgs[nmsg], text);\n        int id = ++nmsg;"
+- id: lock-only-counter
+  why: Khóa chỉ quanh việc tăng bộ đếm, còn ghi mảng ở ngoài vùng khóa và ở vị trí đọc trước đó (hai bước tách rời)
+  replace:
+  - - "        pthread_mutex_lock(&lock);\n        if (nmsg >= MAX_MSG) {\n            pthread_mutex_unlock(&lock);\n            send_str(fd, \"ERR FULL\\n\");\n            return 0;\n        }\n        strcpy(msgs[nmsg], text);\n        int id = ++nmsg;\n        pthread_mutex_unlock(&lock);"
+    - "        int pos = nmsg;\n        if (pos >= MAX_MSG) {\n            send_str(fd, \"ERR FULL\\n\");\n            return 0;\n        }\n        strcpy(msgs[pos], text);\n        usleep(1500);\n        pthread_mutex_lock(&lock);\n        int id = ++nmsg;\n        pthread_mutex_unlock(&lock);"
+- id: send-inside-lock
+  why: 'Gửi khối LAST khi còn đang giữ khóa: client không đọc làm kẹt mọi POST'
+  replace:
+  - - "        pthread_mutex_unlock(&lock);\n        send(fd, block, pos, 0);\n        free(block);"
+    - "        send(fd, block, pos, 0);\n        pthread_mutex_unlock(&lock);\n        free(block);"
+- id: local-mutex
+  why: 'Mutex khai báo trong hàm: mỗi luồng khóa một ổ riêng'
+  replace:
+  - - 'pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
+
+
+      // Số nguyên'
+    - // Số nguyên
+  - - "static int handle_line(int fd, char *line) {\n    size_t n = strlen(line);"
+    - "static int handle_line(int fd, char *line) {\n    pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;\n    size_t n = strlen(line);"
+- id: last-oldest-first
+  why: LAST in cũ nhất trước
+  replace:
+  - - '            int id = nmsg - i;'
+    - '            int id = nmsg - m + 1 + i;'
+- id: last-off-by-one
+  why: LAST trả thiếu một tin
+  replace:
+  - - 'int m = nmsg < k ? nmsg : (int)k;'
+    - 'int m = nmsg < k ? nmsg - (nmsg > 0) : (int)k;'
+- id: get-zero-based
+  why: GET đánh số từ 0
+  replace:
+  - - if (id < 1 || id > nmsg) {
+    - if (id < 0 || id >= nmsg) {
+  - - sprintf(out, "MSG %ld %s\n", id, msgs[id - 1]);
+    - sprintf(out, "MSG %ld %s\n", id, msgs[id]);
+- id: text-limit-101
+  why: Nhận tin dài 101 ký tự
+  replace:
+  - - if (len < 1 || len > MAX_LEN) {
+    - if (len < 1 || len > MAX_LEN + 1) {
+- id: empty-text-ok
+  why: Nhận tin rỗng
+  replace:
+  - - if (len < 1 || len > MAX_LEN) {
+    - if (len > MAX_LEN) {
+- id: full-off-by-one
+  why: Cho phép tin thứ 1001
+  replace:
+  - - "if (nmsg >= MAX_MSG) {\n            pthread_mutex_unlock(&lock);\n            send_str(fd, \"ERR FULL\\n\");"
+    - "if (nmsg > MAX_MSG) {\n            pthread_mutex_unlock(&lock);\n            send_str(fd, \"ERR FULL\\n\");"
+- id: get-7-digits-ok
+  why: GET chấp nhận tới 9 chữ số
+  replace:
+  - - long id = parse_uint(line + 4, 6);
+    - long id = parse_uint(line + 4, 9);
+- id: last-zero-ok
+  why: LAST 0 hợp lệ (trả OK 0)
+  replace:
+  - - "        if (k < 1) {\n            send_str(fd, \"ERR BAD\\n\");\n            return 0;\n        }\n        // Dựng"
+    - "        if (k < 0) {\n            send_str(fd, \"ERR BAD\\n\");\n            return 0;\n        }\n        // Dựng"
+- id: trim-text
+  why: Cắt dấu cách đầu/cuối của tin
+  replace:
+  - - "        const char *text = line + 5;\n        size_t len = strlen(text);"
+    - "        const char *text = line + 5;\n        while (*text == ' ') text++;\n        size_t len = strlen(text);"
+- id: thread-no-close
+  why: Luồng không close(fd)
+  replace:
+  - - "    close(fd);\n    return NULL;"
+    - '    return NULL;'
+- id: address-of-fd
+  why: Truyền &fd cho luồng
+  replace:
+  - - "        int *arg = malloc(sizeof(int));\n        *arg = fd;\n        pthread_t tid;\n        if (pthread_create(&tid, NULL, client_thread, arg) != 0) {\n            free(arg);\n            close(fd);\n            continue;\n        }"
+    - "        pthread_t tid;\n        pthread_create(&tid, NULL, client_thread, &fd);"
+  - - "    int fd = *(int *)arg;\n    free(arg);\n"
+    - '    int fd = *(int *)arg;
+
+      '
+- id: join-instead-of-detach
+  why: pthread_join sau pthread_create
+  replace:
+  - - pthread_detach(tid);
+    - pthread_join(tid, NULL);
+- id: global-line-buffer
+  why: Bộ đệm nhận dòng là biến toàn cục dùng chung mọi luồng
+  replace:
+  - - "void *client_thread(void *arg) {\n    int fd = *(int *)arg;\n    free(arg);\n    char buf[BUF_SIZE];\n    int len = 0, done = 0;"
+    - "char buf[BUF_SIZE];\nint len = 0;\nvoid *client_thread(void *arg) {\n    int fd = *(int *)arg;\n    free(arg);\n    int done = 0;"
+- id: keep-cr
+  why: Không bỏ '\r' cuối dòng
+  replace:
+  - - '    if (n > 0 && line[n - 1] == ''\r'') line[--n] = 0;
+
+      '
+    - ''
+- id: one-line-per-recv
+  why: Mỗi lần recv chỉ xử lý một dòng
+  replace:
+  - - while (!done && (nl = strchr(start, '\n')) != NULL) {
+    - if (!done && (nl = strchr(start, '\n')) != NULL) {
+- id: drop-partial-line
+  why: Bỏ phần dòng dở dang
+  replace:
+  - - "        len -= start - buf;\n        memmove(buf, start, len);"
+    - '        len = 0;'
+- id: count-minus-one
+  why: COUNT trả thiếu một
+  replace:
+  - - '        int c = nmsg;
+
+      '
+    - '        int c = nmsg > 0 ? nmsg - 1 : 0;
+
+      '

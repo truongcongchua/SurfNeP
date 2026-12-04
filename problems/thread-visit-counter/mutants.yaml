@@ -1,0 +1,80 @@
+- id: no-mutex
+  why: 'Không khóa mutex: hai luồng cùng đọc một giá trị rồi cùng ghi, trùng số và mất lượt'
+  replace:
+  - - "    pthread_mutex_lock(&lock);\n    long v = 0;"
+    - '    long v = 0;'
+  - - "    pthread_mutex_unlock(&lock);\n    return v;"
+    - '    return v;'
+- id: unlock-before-write
+  why: 'Mở khóa ngay sau khi đọc: bước ghi nằm ngoài vùng khóa'
+  replace:
+  - - "        fclose(f);\n    }\n    v++;"
+    - "        fclose(f);\n    }\n    pthread_mutex_unlock(&lock);\n    v++;"
+  - - "    pthread_mutex_unlock(&lock);\n    return v;"
+    - '    return v;'
+- id: local-mutex
+  why: 'Mutex khai báo cục bộ trong hàm: mỗi luồng khóa một ổ riêng, không loại trừ được ai'
+  replace:
+  - - 'pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
+
+
+      static long next_visit(void) {
+
+      '
+    - "static long next_visit(void) {\n    pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;\n"
+- id: append-mode
+  why: 'Mở tệp bằng "a": số mới nối thêm vào cuối thay vì ghi đè'
+  replace:
+  - - fopen("counter.txt", "w")
+    - fopen("counter.txt", "a")
+- id: int-counter
+  why: 'Dùng int: tràn khi tệp đã có 2147483647'
+  replace:
+  - - '    long v = 0;'
+    - '    int v = 0;'
+  - - fscanf(f, "%ld", &v)
+    - fscanf(f, "%d", &v)
+  - - fprintf(f, "%ld\n", v);
+    - fprintf(f, "%d\n", v);
+- id: return-old-value
+  why: Trả về giá trị cũ (trước khi cộng)
+  replace:
+  - - '    return v;
+
+      }'
+    - '    return v - 1;
+
+      }'
+- id: no-fclose-read
+  why: 'Quên fclose khi đọc: rò rỉ fd, hết 256 fd ở test 300 lượt'
+  replace:
+  - - "        fclose(f);\n    }\n    v++;"
+    - "    }\n    v++;"
+- id: no-fclose-write
+  why: 'Quên fclose khi ghi: rò rỉ fd và dữ liệu có thể chưa được ghi ra tệp'
+  replace:
+  - - "        fprintf(f, \"%ld\\n\", v);\n        fclose(f);"
+    - '        fprintf(f, "%ld\n", v);'
+- id: no-close-client
+  why: 'Luồng không close(fd): rò rỉ fd, client không thấy kết nối đóng'
+  replace:
+  - - "    send(fd, out, strlen(out), 0);\n    close(fd);"
+    - '    send(fd, out, strlen(out), 0);'
+- id: cache-in-memory
+  why: Cache giá trị trong biến toàn cục thay vì đọc lại tệp (bỏ qua counter.txt có sẵn)
+  replace:
+  - - "    long v = 0;\n    FILE *f = fopen(\"counter.txt\", \"r\");\n    if (f) {"
+    - "    static long cached = 0;\n    long v = cached;\n    FILE *f = NULL;\n    if (f) {"
+  - - '    v++;
+
+      '
+    - "    v++;\n    cached = v;\n"
+- id: address-of-fd
+  why: 'Truyền &fd cho luồng: biến fd bị ghi đè khi client kế tiếp tới'
+  replace:
+  - - "        int *arg = malloc(sizeof(int));\n        *arg = fd;\n        pthread_t tid;\n        if (pthread_create(&tid, NULL, client_thread, arg) != 0) {\n            free(arg);\n            close(fd);\n            continue;\n        }"
+    - "        pthread_t tid;\n        pthread_create(&tid, NULL, client_thread, &fd);"
+  - - "    int fd = *(int *)arg;\n    free(arg);\n"
+    - '    int fd = *(int *)arg;
+
+      '

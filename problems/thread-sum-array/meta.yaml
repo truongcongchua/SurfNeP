@@ -1,0 +1,13 @@
+id: thread-sum-array
+title: Chia mảng cho các luồng cộng
+difficulty: easy
+chapter: 3
+topics: [Multithreading]
+prerequisites: [thread-args]
+ref: "Lecture notes §3.4; làm quen truyền struct cho luồng và gom kết quả bằng pthread_join, trước khi dùng mutex"
+type: stdio
+test_timeout: 10
+constraints:
+  require_any: [pthread_create]
+  forbid: [fork]
+concepts: [threads-mutex]

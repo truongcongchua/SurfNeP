@@ -1,0 +1,76 @@
+- id: address-of-fd
+  why: 'Truyền &fd cho luồng: biến fd bị ghi đè khi client kế tiếp tới'
+  replace:
+  - - "        int *arg = malloc(sizeof(int));\n        *arg = fd;\n        pthread_t tid;\n        if (pthread_create(&tid, NULL, client_thread, arg) != 0) {\n            pthread_mutex_lock(&lock);\n            active--;\n            pthread_mutex_unlock(&lock);\n            free(arg);\n            close(fd);\n            continue;\n        }"
+    - "        pthread_t tid;\n        pthread_create(&tid, NULL, client_thread, &fd);"
+  - - "    int fd = *(int *)arg;\n    free(arg);\n"
+    - '    int fd = *(int *)arg;
+
+      '
+- id: join-instead-of-detach
+  why: 'pthread_join sau pthread_create: luồng chính chờ client này xong mới accept tiếp'
+  replace:
+  - - pthread_detach(tid);
+    - pthread_join(tid, NULL);
+- id: full-not-closed
+  why: 'Gửi FULL nhưng quên close(): client bị từ chối treo, rò rỉ fd'
+  replace:
+  - - "            send(fd, \"FULL\\n\", 5, 0);\n            close(fd);\n            continue;"
+    - "            send(fd, \"FULL\\n\", 5, 0);\n            continue;"
+- id: count-off-by-one
+  why: 'So sánh active > limit thay vì >=: nhận N+1 client'
+  replace:
+  - - int full = active >= limit;
+    - int full = active > limit;
+- id: leak-on-abrupt-close
+  why: Chỉ trả chỗ khi QUIT, quên khi client đóng đột ngột (recv <= 0)
+  replace:
+  - - "    pthread_mutex_lock(&lock);   // trả chỗ TRƯỚC khi close: client thấy đóng thì chỗ đã trống\n    active--;\n    pthread_mutex_unlock(&lock);\n"
+    - "    if (done) {\n        pthread_mutex_lock(&lock);\n        active--;\n        pthread_mutex_unlock(&lock);\n    }\n"
+- id: thread-no-close
+  why: 'Luồng không close(fd): rò rỉ fd, client không thấy server đóng'
+  replace:
+  - - "    pthread_mutex_unlock(&lock);\n    close(fd);\n    return NULL;"
+    - "    pthread_mutex_unlock(&lock);\n    return NULL;"
+- id: quit-keeps-connection
+  why: QUIT gửi BYE nhưng không đóng kết nối
+  replace:
+  - - "        send(fd, \"BYE\\n\", 4, 0);\n        return 1;"
+    - "        send(fd, \"BYE\\n\", 4, 0);\n        return 0;"
+- id: release-after-close
+  why: 'Trả chỗ SAU khi close và chậm 150 ms: client vừa thấy kết nối đóng đã xin vào lại thì bị FULL oan'
+  replace:
+  - - "    pthread_mutex_lock(&lock);   // trả chỗ TRƯỚC khi close: client thấy đóng thì chỗ đã trống\n    active--;\n    pthread_mutex_unlock(&lock);\n    close(fd);"
+    - "    close(fd);\n    usleep(150000);\n    pthread_mutex_lock(&lock);\n    active--;\n    pthread_mutex_unlock(&lock);"
+- id: keep-cr
+  why: 'Không bỏ ''\r'' cuối dòng: ''COUNT\r'' bị coi là dòng thường'
+  replace:
+  - - '    if (n > 0 && line[n - 1] == ''\r'') line[n - 1] = 0;
+
+      '
+    - ''
+- id: one-line-per-recv
+  why: Mỗi lần recv chỉ xử lý dòng đầu tiên
+  replace:
+  - - while (!done && (nl = strchr(start, '\n')) != NULL) {
+    - if (!done && (nl = strchr(start, '\n')) != NULL) {
+- id: drop-partial-line
+  why: Bỏ phần dòng dở dang cuối bộ đệm
+  replace:
+  - - "        len -= start - buf;\n        memmove(buf, start, len);"
+    - '        len = 0;'
+- id: small-buffer
+  why: Bộ đệm dòng 256 byte
+  replace:
+  - - '#define BUF_SIZE 4096'
+    - '#define BUF_SIZE 256'
+- id: count-excludes-self
+  why: COUNT trả active - 1 (không tính chính mình)
+  replace:
+  - - sprintf(out, "COUNT %d\n", count_now());
+    - sprintf(out, "COUNT %d\n", count_now() - 1);
+- id: double-release-on-quit
+  why: QUIT trả chỗ hai lần (một lần ở QUIT, một lần khi luồng kết thúc)
+  replace:
+  - - "        send(fd, \"BYE\\n\", 4, 0);\n        return 1;"
+    - "        send(fd, \"BYE\\n\", 4, 0);\n        pthread_mutex_lock(&lock);\n        active--;\n        pthread_mutex_unlock(&lock);\n        return 1;"

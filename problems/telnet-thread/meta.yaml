@@ -1,0 +1,14 @@
+id: telnet-thread
+title: Server Telnet đa luồng
+difficulty: hard
+chapter: 3
+topics: [TCP, Stream Framing, Multithreading, Authentication]
+prerequisites: [thread-echo, telnet-select]
+ref: "Lecture notes §3.4, §3.6 Bài tập 3.5; code mẫu 2-Chap2/telnet_server.c + 3-Chap3/L4-MultiThreading/pthread_server.c"
+type: server
+args: ["{port}"]
+test_timeout: 8
+constraints:
+  require_any: [pthread_create]
+  forbid: [select, poll, epoll_wait, fork]
+concepts: [threads-mutex, telnet-auth]

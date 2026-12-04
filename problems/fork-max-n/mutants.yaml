@@ -1,0 +1,82 @@
+- id: no-reaper
+  why: 'Không cài handler SIGCHLD: con thành zombie và chỗ không bao giờ được trả'
+  replace:
+  - - '    signal(SIGCHLD, signal_handler);
+
+      '
+    - ''
+- id: reap-only-one
+  why: 'Handler chỉ waitpid một lần: nhiều SIGCHLD gộp làm một để lại zombie và mất chỗ'
+  replace:
+  - - while (waitpid(-1, NULL, WNOHANG) > 0) reaped++;
+    - if (waitpid(-1, NULL, WNOHANG) > 0) reaped++;
+- id: reaped-by-signal-count
+  why: Handler giảm đúng 1 mỗi lần SIGCHLD (không đếm số con thực sự thu dọn) và không waitpid
+  replace:
+  - - '    while (waitpid(-1, NULL, WNOHANG) > 0) reaped++;
+
+      '
+    - '    reaped++;
+
+      '
+- id: parent-keeps-fd
+  why: 'Cha không close(fd) của client: client không thấy kết nối đóng, cha rò rỉ fd'
+  replace:
+  - - "        close(fd);\n        if (pid > 0) started++;"
+    - '        if (pid > 0) started++;'
+- id: limit-off-by-one
+  why: 'So sánh > thay vì >=: nhận N+1 client'
+  replace:
+  - - if (started - reaped >= limit) {
+    - if (started - reaped > limit) {
+- id: child-decrements
+  why: Con tự trừ bộ đếm trong bản sao của nó (cha không thấy) và cha không trừ gì
+  replace:
+  - - '    while (waitpid(-1, NULL, WNOHANG) > 0) reaped++;
+
+      '
+    - '    while (waitpid(-1, NULL, WNOHANG) > 0);
+
+      '
+- id: full-not-closed
+  why: 'Gửi FULL nhưng quên close(): client bị từ chối treo, rò rỉ fd'
+  replace:
+  - - "            send(fd, \"FULL\\n\", 5, 0);\n            close(fd);\n            continue;"
+    - "            send(fd, \"FULL\\n\", 5, 0);\n            continue;"
+- id: quit-keeps-connection
+  why: QUIT gửi BYE nhưng không kết thúc phiên
+  replace:
+  - - "        send(fd, \"BYE\\n\", 4, 0);\n        return 1;"
+    - "        send(fd, \"BYE\\n\", 4, 0);\n        return 0;"
+- id: child-keeps-listening
+  why: Con không thoát sau phiên mà quay lại vòng accept
+  replace:
+  - - "            close(fd);\n            exit(0);"
+    - '            close(fd);'
+- id: keep-cr
+  why: Không bỏ '\r' cuối dòng
+  replace:
+  - - '    if (n > 0 && line[n - 1] == ''\r'') line[n - 1] = 0;
+
+      '
+    - ''
+- id: one-line-per-recv
+  why: Mỗi lần recv chỉ xử lý dòng đầu tiên
+  replace:
+  - - '        while ((nl = strchr(start, ''\n'')) != NULL) {'
+    - '        if ((nl = strchr(start, ''\n'')) != NULL) {'
+- id: drop-partial-line
+  why: Bỏ phần dòng dở dang
+  replace:
+  - - "        len -= start - buf;\n        memmove(buf, start, len);"
+    - '        len = 0;'
+- id: small-buffer
+  why: Bộ đệm dòng 256 byte
+  replace:
+  - - '#define BUF_SIZE 4096'
+    - '#define BUF_SIZE 256'
+- id: parent-waits
+  why: 'Cha wait() con ngay sau fork: chỉ phục vụ được một client mỗi lúc'
+  replace:
+  - - "        close(fd);\n        if (pid > 0) started++;"
+    - "        close(fd);\n        if (pid > 0) { started++; wait(NULL); }"

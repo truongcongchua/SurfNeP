@@ -1,0 +1,14 @@
+id: thread-max-n
+title: Echo server đa luồng tối đa N client
+difficulty: medium
+chapter: 3
+topics: [TCP, Client Limit, Multithreading, Mutex]
+prerequisites: [thread-echo, thread-visit-counter]
+ref: "Lecture notes §3.4; dạng đề giữa kỳ 'tối đa N client' làm bằng pthread; cùng giao thức với echo-max-n"
+type: server
+args: ["{port}", "10"]
+test_timeout: 8
+constraints:
+  require_any: [pthread_create]
+  forbid: [select, poll, epoll_wait, fork]
+concepts: [threads-mutex, client-management]

@@ -1,0 +1,107 @@
+- id: strlen-count
+  why: 'Đếm n bằng strlen: sai khi kết quả có byte 0x00'
+  replace:
+  - - '        len = fread(data, 1, len, f);
+
+      '
+    - "        len = fread(data, 1, len, f);\n        data[len] = 0;\n        len = strlen(data);\n"
+- id: login-prefix-match
+  why: 'So khớp tiền tố: ''admin adm'' cũng đăng nhập được'
+  replace:
+  - - ok = strcmp(row, line) == 0;
+    - ok = strncmp(row, line, strlen(line)) == 0;
+- id: no-fclose-accounts
+  why: 'Quên fclose(accounts.txt): rò rỉ một fd mỗi lần đăng nhập'
+  replace:
+  - - "    fclose(f);\n    return ok;"
+    - '    return ok;'
+- id: exit-case-insensitive
+  why: So 'exit' không phân biệt hoa thường
+  replace:
+  - - '!strcmp(start, "exit")'
+    - '!strcasecmp(start, "exit")'
+  - - '#include <string.h>'
+    - '#include <string.h>
+
+      #include <strings.h>'
+- id: output-capped-4096
+  why: Chỉ gửi tối đa 4096 byte kết quả
+  replace:
+  - - '        data = malloc(len + 1);
+
+      '
+    - "        if (len > 4096) len = 4096;\n        data = malloc(len + 1);\n"
+- id: no-stderr-redirect
+  why: Không chuyển hướng stderr (2>&1)
+  replace:
+  - - snprintf(shell, sizeof shell, "{ %s\n} > %s 2>&1", cmd, out);
+    - snprintf(shell, sizeof shell, "{ %s\n} > %s", cmd, out);
+- id: last-command-only
+  why: 'Không bọc dòng lệnh: chỉ lệnh cuối của ''a; b'' bị chuyển hướng'
+  replace:
+  - - snprintf(shell, sizeof shell, "{ %s\n} > %s 2>&1", cmd, out);
+    - snprintf(shell, sizeof shell, "%s > %s 2>&1", cmd, out);
+- id: small-line-buffer
+  why: 'Bộ đệm dòng 64 byte: dòng đăng nhập + lệnh dính nhau bị cắt'
+  replace:
+  - - '#define BUF_SIZE 4096'
+    - '#define BUF_SIZE 64'
+- id: keep-cr
+  why: Không bỏ '\r' cuối dòng
+  replace:
+  - - '            if (nl > start && nl[-1] == ''\r'') nl[-1] = 0;
+
+      '
+    - ''
+- id: one-line-per-recv
+  why: Mỗi lần recv chỉ xử lý một dòng
+  replace:
+  - - while ((nl = strchr(start, '\n'))) {
+    - if ((nl = strchr(start, '\n'))) {
+- id: exit-prefix
+  why: 'So khớp tiền tố: exit 3, exitnow cũng thoát'
+  replace:
+  - - '!strcmp(start, "exit")'
+    - '!strncmp(start, "exit", 4)'
+- id: relogin-as-command
+  why: Đã đăng nhập mà vẫn coi dòng giống tài khoản là lần đăng nhập
+  replace:
+  - - "if (!logged) {\n                logged = check_login(start);"
+    - "if (!logged || check_login(start)) {\n                logged = check_login(start);"
+- id: exit-keeps-processing
+  why: Sau exit vẫn chạy các lệnh dính phía sau rồi mới đóng
+  replace:
+  - - '    int logged = 0;
+
+      '
+    - '    int logged = 0, quit = 0;
+
+      '
+  - - "                send_str(c, \"BYE\\n\");\n                return;"
+    - "                send_str(c, \"BYE\\n\");\n                quit = 1;"
+  - - '        len -= (size_t)(start - buf);'
+    - "        if (quit) return;\n        len -= (size_t)(start - buf);"
+- id: address-of-fd
+  why: 'Truyền &c cho luồng: biến c bị ghi đè khi client tiếp theo đến, hai luồng cùng phục vụ một fd'
+  replace:
+  - - "        int *arg = malloc(sizeof *arg);\n        *arg = c;\n        pthread_t tid;\n        if (pthread_create(&tid, NULL, client_thread, arg) != 0) {\n            free(arg);\n            close(c);\n            continue;\n        }"
+    - "        pthread_t tid;\n        pthread_create(&tid, NULL, client_thread, &c);"
+  - - "    int c = *(int *)arg;\n    free(arg);\n"
+    - '    int c = *(int *)arg;
+
+      '
+- id: join-instead-of-detach
+  why: 'pthread_join ngay sau khi tạo luồng: luồng chính chờ client này xong mới accept tiếp'
+  replace:
+  - - pthread_detach(tid);
+    - pthread_join(tid, NULL);
+- id: pid-named-output
+  why: 'Tệp kết quả đặt tên theo getpid(): mọi luồng cùng pid nên chép đè tệp của nhau'
+  replace:
+  - - '"out_%d.txt", c);'
+    - '"out_%d.txt", (int)getpid());'
+- id: thread-no-close
+  why: 'Luồng không close(client): rò rỉ fd, client không thấy server đóng'
+  replace:
+  - - "    session(c);\n    close(c);\n    return NULL;"
+    - "    session(c);\n    return NULL;"
