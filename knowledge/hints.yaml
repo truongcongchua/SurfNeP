@@ -194,6 +194,14 @@ select-online-count:
   - |-
     `recv` trả `0` (client đóng) hoặc `-1` (lỗi): `close(fd)` **và** xoá khỏi mảng (đưa phần tử cuối vào chỗ trống, `number_of_clients--`, `i--`). Quên xoá thì `n` không bao giờ giảm; quên `close` thì hết 256 fd. Phải `recv` cả khi client chỉ gửi rác, nếu không không bao giờ thấy nó đóng.
 
+select-line-len:
+  - |-
+    TCP là dòng byte: một lệnh có thể đến thành nhiều mảnh, nhiều lệnh có thể dính nhau. Mỗi client cần **bộ đệm riêng** `buf` và độ dài `len`, vì nửa dòng của A không được lẫn vào B.
+  - |-
+    Khi fd của client có dữ liệu: `recv(c->fd, c->buf + c->len, BUF_SIZE - c->len, 0)`, `c->len += n`. Rồi lặp `memchr(c->buf + start, '\n', c->len - start)`: có thì tính độ dài dòng (trừ một `\r` cuối nếu có), gửi `LEN <n>\n`, đặt `start` ngay sau `\n`.
+  - |-
+    Hết vòng lặp: `c->len -= start; memmove(c->buf, c->buf + start, c->len);` để giữ nửa dòng dở dang lên đầu bộ đệm. Client mới phải bắt đầu với `len = 0`. Dùng `memchr` thay `strchr` vì `buf` không có `\0` kết thúc.
+
 select-echo:
   - |-
     Khi `select` trả về, hệ điều hành đã nói cho bạn biết fd nào **chắc chắn không chặn**. Việc của bạn là quản lý danh sách fd và dựng lại tập mỗi vòng.
@@ -457,3 +465,107 @@ tcp-read-block:
     Khung chương trình: `connect` như `tcp_client.c` → `send(sock, "LIST\n", 5, 0)` → `read_line` lấy dòng đầu và in → nếu `strncmp(line, "200", 3) == 0` thì lặp `read_line`, in từng dòng, dừng sau khi in dòng `END` → `close` → `return 0`.
   - |-
     Bộ đệm dùng chung giữa các lần gọi `read_line` phải là biến `static`/toàn cục (dòng thứ hai thường đã nằm sẵn trong lần `recv` đầu). Dùng `strcmp(line, "END") == 0`, không phải `strncmp`/`strstr`. `recv` trả `<= 0` giữa chừng thì dừng, in những gì đã có, thoát mã 0. Dòng đầu không bắt đầu bằng `200` thì dừng ngay, đừng chờ `END`.
+
+thread-sum-array:
+  - |-
+    Mỗi luồng cần **ba thứ**: đoạn nó phải cộng (`lo`, `hi`) và chỗ để cất kết quả. Gói cả ba vào một `struct`, đừng dùng biến toàn cục để cộng dồn (chưa có mutex).
+  - |-
+    Khai báo `Task tasks[16]`, điền `lo`, `hi` cho từng phần tử rồi `pthread_create(&tid[i], NULL, worker, &tasks[i])`. Truyền `&tasks[i]` an toàn vì mỗi luồng có **một phần tử riêng** (khác với `&i`, dùng chung một biến). Sau khi tạo hết luồng mới `pthread_join` từng luồng rồi đọc `tasks[i].sum`.
+  - |-
+    `lo = (long long)i * n / t`, `hi = (long long)(i + 1) * n / t` (đừng chia kiểu làm tròn lên, kết quả từng phần sẽ lệch). Tổng từng đoạn và tổng chung phải là `long long`. Trường hợp `n < t`: có luồng nhận đoạn rỗng, `sum = 0`.
+
+thread-visit-counter:
+  - |-
+    "Đọc số trong tệp, cộng 1, ghi lại" là **ba bước**. Nếu hai luồng chen nhau giữa chừng thì cả hai cùng đọc `41` và cùng ghi `42`: mất một lượt. Cần một vùng loại trừ lẫn nhau bao trọn cả ba bước.
+  - |-
+    `pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;` là biến **toàn cục** (mọi luồng cùng khóa một ổ). Gom ba bước vào hàm `next_visit()`: `pthread_mutex_lock(&lock)` ở đầu, `pthread_mutex_unlock(&lock)` ở cuối. Gửi `VISIT n` **sau** khi mở khóa.
+  - |-
+    Mở `counter.txt` bằng `"r"` (không có tệp thì `fopen` trả `NULL`: coi giá trị là 0), `fscanf("%ld")` và kiểm tra kết quả bằng 1, rồi `fclose`. Ghi bằng `"w"` (ghi đè, không nối) và `fclose` lại. Dùng `long`: số lượt có thể vượt `2^31`.
+
+thread-board:
+  - |-
+    Dữ liệu chung gồm **mảng tin + bộ đếm `nmsg`**, hai thứ phải đổi cùng nhau: ghi vào `msgs[nmsg]` rồi mới tăng `nmsg`. Mọi lệnh đọc hoặc ghi chúng (`POST`, `GET`, `COUNT`, `LAST`) đều phải nằm trong vùng khóa của **một** mutex toàn cục.
+  - |-
+    `LAST k` đọc nhiều tin một lúc nên cần ảnh chụp nhất quán: khóa, `sprintf` từng dòng vào một bộ đệm lớn (`malloc`), mở khóa, rồi `send` cả bộ đệm. **Không `send` khi đang giữ khóa**: một client không đọc sẽ làm kẹt mọi `POST`.
+  - |-
+    Tin thứ `i` tính từ mới nhất có `id = nmsg - i` và nằm ở `msgs[id - 1]`. `<text>` là phần còn lại của dòng sau đúng một dấu cách (giữ nguyên dấu cách trong tin). Kiểm `<id>`, `<k>` bằng cách duyệt ký tự `0–9` và độ dài; `k = 0` là `ERR BAD`.
+
+acc-select:
+  - |-
+    Mỗi client có **tổng riêng**, nên mọi thứ của client (fd, bộ đệm dòng, `sum`, `cnt`) phải nằm trong **một struct riêng** của client đó, trong một mảng.
+  - |-
+    Dựng lại `fd_set` ở **đầu mỗi vòng** `while`, tìm `max_fd`, `select`. `listener` sẵn sàng thì `accept`, chọn ô trống, **đặt `sum = cnt = len = 0`**, gửi `READY\n`. Client sẵn sàng thì `recv` vào `buf + len`, tách từng dòng bằng `strchr('\n')`, phần dở `memmove` về đầu.
+  - |-
+    Viết một hàm `handle(client, line)` trả về "có phải `QUIT` không". `recv <= 0` hoặc `QUIT`: `close(fd)`, `fd = -1`. Ô được tái sử dụng mà quên reset `sum` thì client mới thừa hưởng tổng của người trước.
+
+acc-fork:
+  - |-
+    Với `fork`, `sum` và `cnt` chỉ là **biến cục bộ trong hàm phục vụ của tiến trình con**: mỗi con một bản riêng, không cần mảng. Việc khó là dọn dẹp tiến trình và fd.
+  - |-
+    `signal(SIGCHLD, handler)` với `handler` gọi `while (waitpid(-1, NULL, WNOHANG) > 0);`. Sau `fork()`: con `close(listener)`, phục vụ, `close(fd)`, `exit(0)`; **cha `close(fd)`** rồi quay lại `accept`. `accept` có thể bị `SIGCHLD` cắt ngang: nếu trả `-1` thì `continue`.
+  - |-
+    Cha giữ lại `fd` của client thì khi con `close`, kết nối **không** thật sự đóng (client không thấy `BYE` rồi EOF). Cha `wait()` ngay sau `fork` thì chỉ phục vụ được một client mỗi lúc.
+
+acc-thread:
+  - |-
+    Mỗi client một luồng, `sum` và `cnt` là **biến cục bộ của hàm luồng** (mỗi luồng có ngăn xếp riêng): không cần mảng, cũng không cần mutex vì giao thức không có dữ liệu chung.
+  - |-
+    `int *p = malloc(sizeof *p); *p = fd; pthread_create(&tid, NULL, client_thread, p); pthread_detach(tid);`. Trong luồng: `int fd = *(int *)arg; free(arg);`. Luồng tự `close(fd)` khi xong. Nếu `pthread_create` trả khác `0` thì `free` và `close` tại chỗ.
+  - |-
+    Hai bẫy: truyền `&fd` của biến vòng lặp `accept`; khai báo `sum`/`cnt` **toàn cục** (mọi client dùng chung một tổng). Test "kết nối dồn dập 40 client" bắt lỗi thứ nhất.
+
+telnet-thread:
+  - |-
+    Giao thức giống `telnet-select` / `telnet-fork`; chỉ khác kiến trúc. Mỗi client một luồng nên một lệnh `sleep 1.5` chạy trong luồng của nó, không chặn ai (khác `select`).
+  - |-
+    Khung như `thread-echo`: `malloc` ô `int` cho `fd`, `pthread_detach`, luồng tự `close`. Hàm phiên giữ nguyên logic của bản `fork`: bộ đệm dòng cục bộ, `logged` cục bộ, `exit` thì trả `BYE` rồi thoát.
+  - |-
+    Tệp tạm cho kết quả lệnh **không** được đặt tên theo `getpid()`: mọi luồng cùng một pid nên chép đè lên nhau. Dùng `fd` của client (duy nhất giữa các client đang sống) hoặc một bộ đếm có mutex.
+
+thread-max-n:
+  - |-
+    Cùng giao thức `echo-max-n`, nhưng bộ đếm `active` giờ là **biến chung của mọi luồng**: mọi lần đọc/ghi đều phải khóa mutex.
+  - |-
+    Luồng **chính** quyết định `WELCOME` hay `FULL`: khóa, kiểm `active >= limit`, nếu còn chỗ thì `active++`, mở khóa; hết chỗ thì `send FULL`, `close`, `continue`. Luồng của client chỉ `active--` đúng một lần khi nó kết thúc, **trước khi** `close(fd)`.
+  - |-
+    Cho `pthread_create` thất bại thì phải `active--` lại. `COUNT` khóa mutex, đọc `active`, mở khóa. Đừng giữ khóa lúc `send`.
+
+fork-max-n:
+  - |-
+    Mỗi con có bản sao `active` riêng nên **con không thể tự trừ** bộ đếm của cha. Cha phải biết con nào đã kết thúc: qua `SIGCHLD`.
+  - |-
+    Hai biến mà mỗi biến chỉ một bên ghi: `started++` ở vòng `accept` (sau mỗi `fork` thành công), `reaped++` trong handler `SIGCHLD` (mỗi lần `waitpid` thành công). Số client đang phục vụ là `started - reaped`. Khai báo `volatile`.
+  - |-
+    Handler: `while (waitpid(-1, NULL, WNOHANG) > 0) reaped++;` (vòng `while`, vì nhiều `SIGCHLD` bị gộp). Hết chỗ thì cha `send FULL`, `close` rồi `continue`, **không `fork`**. Cha luôn `close(fd)` sau khi `fork`.
+
+slot-server:
+  - |-
+    Cần một **bảng chỗ**: mảng `slot_fd[N]` với `-1` là trống. Số chỗ của client là chỉ số trong mảng cộng 1; mảng này cũng chính là danh sách client để dựng `fd_set`.
+  - |-
+    Cấp chỗ: duyệt `i = 0 … N-1`, lấy `i` **đầu tiên** có `slot_fd[i] < 0` (không dùng bộ đếm tăng dần). Hết chỗ thì `send FULL` và `close`. Khi client rời đi (`recv <= 0` hoặc `QUIT`) đặt lại `slot_fd[i] = -1` và `close`.
+  - |-
+    Mỗi ô cần bộ đệm dòng riêng và phải được đặt lại (`len = 0`) khi cấp cho client mới, nếu không phần dòng dở của người trước dính sang người sau. `LIST` duyệt mảng theo thứ tự nên tự tăng dần.
+
+udp-session-n:
+  - |-
+    UDP không có `accept`: một "client" là **địa chỉ nguồn** `(IP, cổng)` mà `recvfrom` trả về. Phiên là một dòng trong bảng bạn tự quản lý.
+  - |-
+    Bảng `Session { struct sockaddr_in addr; int used; int slot; }`. Tra bảng bằng cách so **cả** `sin_addr.s_addr` **và** `sin_port`. `HELLO`: chưa có phiên và còn chỗ thì tạo phiên với số chỗ nhỏ nhất còn trống; hết chỗ thì `FULL` (không tạo phiên).
+  - |-
+    Luôn trả lời bằng `sendto(fd, out, strlen(out), 0, (struct sockaddr *)&peer, plen)` tới **địa chỉ người vừa gửi**. Sau `recvfrom` đặt `buf[n] = 0`, bỏ một `\n` rồi một `\r` ở cuối rồi mới so lệnh.
+
+bank-engine:
+  - |-
+    Giống `order-engine` nhưng có **hai bản ghi đổi cùng lúc** (người gửi và người nhận) và lịch sử là bộ đệm 10 phần tử. Dựng dữ liệu bằng mảng song song: `acc_no[]`, `acc_pin[]`, `bal[]`.
+  - |-
+    Lịch sử mỗi tài khoản: mảng 10 chuỗi và biến đếm. Đầy thì `memmove` dồn lên rồi thêm vào cuối. `HISTORY` in từ phần tử cuối về đầu. Một lệnh `TRANSFER` thành công ghi **hai** dòng (`OUT|…` cho người gửi, `IN|…` cho người nhận).
+  - |-
+    Thứ tự kiểm tra `TRANSFER`: số tiền hợp lệ (400) → đã đăng nhập (401) → tài khoản nhận tồn tại (404) → không phải chính mình (409 SAME) → đủ tiền (409 FUNDS). Số tiền là 1–9 chữ số, giá trị ≥ 1; kiểm từng ký tự rồi mới `atol`.
+
+library-engine:
+  - |-
+    Dữ liệu gồm bảng sách (mã, tên, số bản) và **danh sách đang mượn riêng của từng bạn đọc** `sv01…sv32` (tối đa 3 mã, theo thứ tự mượn). Danh sách thuộc bạn đọc, không thuộc kết nối: `LOGIN` đổi người thì dùng danh sách của người đó.
+  - |-
+    `SEARCH`: tên sách **chứa** từ khóa, không phân biệt hoa thường (hạ chữ thường cả hai rồi `strstr`, hoặc tự duyệt). Không sách nào khớp thì `404 NOT_FOUND`, ngược lại `200 OK`, các dòng `mã|tên|số bản còn`, rồi `END`.
+  - |-
+    Thứ tự kiểm tra `BORROW`: 400 → 401 → 404 (mã sách) → 409 ALREADY → 403 LIMIT → 409 NOT_AVAILABLE. `RETURN` ở giữa danh sách thì dồn các cuốn sau lên để giữ thứ tự.
