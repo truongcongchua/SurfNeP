@@ -6,7 +6,7 @@ order: 0
 title: Giữa kỳ IT4062
 subtitle: Server/client TCP/UDP phục vụ tối đa N client
 description: >
-  67 bài, 10 chủ đề, đi từ địa chỉ socket đến server phục vụ đồng thời tối đa N client,
+  74 bài, 10 chủ đề, đi từ địa chỉ socket đến server phục vụ đồng thời tối đa N client,
   kết thúc bằng 7 đề thi thử tính giờ. Bám lecture notes Chương 2–3.
 exam_date: 2026-12-15
 suggested_days: 16
@@ -36,12 +36,15 @@ sections:
   - title: TCP là luồng byte
     intro: Một send() ≠ một recv(). Ghép dòng, độ dài tiền tố, đóng gói struct. (§2.3–2.4)
     problems:
-      - {id: tcp-recv-line, title: Đọc dữ liệu theo từng dòng qua TCP, difficulty: medium, ready: true}
-      - {id: tcp-read-block, title: Đọc phản hồi nhiều dòng tới END, difficulty: easy, ready: true}
       - {id: tcp-stop-phrase, title: Chuỗi dừng bị phân mảnh, difficulty: medium, ready: true}
+      - {id: tcp-recv-line, title: Đọc dữ liệu theo từng dòng qua TCP, difficulty: medium, ready: true}
+      - {id: tcp-line-server, title: Server trả lời từng dòng lệnh, difficulty: easy, ready: true}
+      - {id: tcp-read-block, title: Đọc phản hồi nhiều dòng tới END, difficulty: easy, ready: true}
+      - {id: tcp-read-count, title: Đọc phản hồi có đếm số dòng, difficulty: easy, ready: true}
       - {id: length-prefix, title: Thông điệp có độ dài tiền tố, difficulty: medium, ready: true}
-      - {id: sv-struct, title: Nhận hồ sơ sinh viên qua dữ liệu nhị phân, difficulty: hard, ready: true}
+      - {id: tcp-put-get, title: Kho dữ liệu PUT/GET (dòng lệnh rồi tới khối byte), difficulty: hard, ready: true}
       - {id: sv-client, title: Gửi hồ sơ sinh viên dạng nhị phân, difficulty: medium, ready: true}
+      - {id: sv-struct, title: Nhận hồ sơ sinh viên qua dữ liệu nhị phân, difficulty: hard, ready: true}
 
   - title: UDP
     intro: Hướng thông điệp, không kết nối, sendto/recvfrom. (§2.4)
@@ -68,9 +71,13 @@ sections:
     problems:
       - {id: thread-args, title: "Mỗi số một luồng", difficulty: easy, ready: true}
       - {id: thread-sum-array, title: "Chia mảng cho các luồng cộng", difficulty: easy, ready: true}
+      - {id: thread-mutex-log, title: "Nhiều luồng cùng ghi nhật ký chung", difficulty: easy, ready: true}
       - {id: thread-slow-hello, title: "Server chào chậm, mỗi client một luồng", difficulty: easy, ready: true}
       - {id: thread-visit-counter, title: "Bộ đếm lượt truy cập đa luồng", difficulty: easy, ready: true}
       - {id: thread-echo, title: Pthread echo server, difficulty: medium, ready: true}
+      - {id: prethread-echo, title: "Echo server tạo sẵn K luồng (prethreading)", difficulty: medium, ready: true}
+      - {id: thread-client, title: "Chat client đa luồng", difficulty: medium, ready: true}
+      - {id: thread-stock, title: "Kho vé dùng chung, bán không quá số vé", difficulty: medium, ready: true}
       - {id: thread-board, title: "Bảng tin chung đa luồng", difficulty: hard, ready: true}
 
   - title: Ghép kênh select

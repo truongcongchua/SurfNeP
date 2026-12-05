@@ -3,7 +3,7 @@ title: Bộ đếm lượt truy cập đa luồng
 difficulty: easy
 chapter: 3
 topics: [TCP, Multithreading, Mutex, File I/O]
-prerequisites: [thread-slow-hello, tcp-append-log]
+prerequisites: [thread-mutex-log, thread-slow-hello, tcp-append-log]
 ref: "Lecture notes §3.4 (trạng thái dùng chung giữa các luồng); khởi động cho thread-max-n và các đề server có trạng thái chung"
 type: server
 args: ["{port}"]

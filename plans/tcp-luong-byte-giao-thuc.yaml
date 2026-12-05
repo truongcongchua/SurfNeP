@@ -4,7 +4,7 @@ order: 2
 title: "TCP là luồng byte và thiết kế giao thức"
 subtitle: "Ghép dòng, độ dài tiền tố, đóng gói nhị phân"
 description: >
-  12 bài, 4 chủ đề. Chủ đề hay mất điểm nhất: một send() không bằng một recv(). Đi từ ghép dòng đến giao thức nhị phân hai phía, rồi so với UDP và HTTP. Nên làm xong "Nhập môn Socket" trước.
+  16 bài, 4 chủ đề. Chủ đề hay mất điểm nhất: một send() không bằng một recv(). Đi từ ghép dòng đến giao thức nhị phân hai phía, rồi so với UDP và HTTP. Nên làm xong "Nhập môn Socket" trước.
 suggested_days: 7
 award: "Huy hiệu \"Bậc thầy framing\""
 
@@ -13,6 +13,9 @@ sections:
     intro: "Đọc từng dòng, chuỗi dừng bị cắt vụn. (§2.3)"
     problems:
       - {id: tcp-recv-line, title: "Đọc dữ liệu theo từng dòng qua TCP", difficulty: medium, ready: true}
+      - {id: tcp-line-server, title: "Server trả lời từng dòng lệnh", difficulty: easy, ready: true}
+      - {id: tcp-read-block, title: "Đọc phản hồi nhiều dòng tới END", difficulty: easy, ready: true}
+      - {id: tcp-read-count, title: "Đọc phản hồi có đếm số dòng", difficulty: easy, ready: true}
       - {id: tcp-stop-phrase, title: "Chuỗi dừng bị phân mảnh", difficulty: medium, ready: true}
       - {id: fly-parse, title: "Kiểm tra cú pháp lệnh FLY", difficulty: easy, ready: true}
 
@@ -20,6 +23,7 @@ sections:
     intro: "Length-prefix, byte order, padding của struct. (§2.3–2.5, §4.3)"
     problems:
       - {id: length-prefix, title: "Thông điệp có độ dài tiền tố", difficulty: medium, ready: true}
+      - {id: tcp-put-get, title: "Kho dữ liệu PUT/GET (dòng lệnh rồi tới khối byte)", difficulty: hard, ready: true}
       - {id: sv-struct, title: "Nhận hồ sơ sinh viên qua dữ liệu nhị phân", difficulty: hard, ready: true}
       - {id: sv-client, title: "Gửi hồ sơ sinh viên dạng nhị phân", difficulty: medium, ready: true}
       - {id: fly-print-client, title: "Client in vé ra tệp", difficulty: medium, ready: true}

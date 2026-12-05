@@ -4,7 +4,7 @@ order: 5
 title: "Ôn nước rút: tối đa N client"
 subtitle: "Đúng dạng đề giữa kỳ, làm trong 3 ngày"
 description: >
-  20 bài, 4 chủ đề. Plan ngắn cho tuần cuối: từ echo giới hạn N, key-value dùng chung, khởi động cho đề đặt hàng đến sáu đề thi thử. Tính ngày còn lại tới kỳ thi.
+  22 bài, 4 chủ đề. Plan ngắn cho tuần cuối: từ echo giới hạn N, key-value dùng chung, khởi động cho đề đặt hàng đến sáu đề thi thử. Tính ngày còn lại tới kỳ thi.
 exam_date: 2026-12-15
 suggested_days: 3
 award: "Huy hiệu \"Sẵn sàng thi\""
@@ -21,7 +21,9 @@ sections:
     problems:
       - {id: slot-server, title: "Server cấp số chỗ (slot) cho tối đa N client", difficulty: medium, ready: true}
       - {id: echo-max-n, title: "Echo server tối đa N client", difficulty: medium, ready: true}
+      - {id: thread-stock, title: "Kho vé dùng chung, bán không quá số vé", difficulty: medium, ready: true}
       - {id: thread-max-n, title: "Echo server đa luồng tối đa N client", difficulty: medium, ready: true}
+      - {id: prethread-echo, title: "Echo server tạo sẵn K luồng (prethreading)", difficulty: medium, ready: true}
       - {id: kv-max-n, title: "Key-Value server tối đa N client", difficulty: hard, ready: true}
 
   - title: "Khởi động đề đặt hàng"

@@ -3,7 +3,7 @@ title: Bảng tin chung đa luồng
 difficulty: hard
 chapter: 3
 topics: [TCP, Multithreading, Mutex, Shared State]
-prerequisites: [thread-visit-counter, thread-echo]
+prerequisites: [thread-stock, thread-echo]
 ref: "Lecture notes §3.4; trạng thái dùng chung trong bộ nhớ giữa các luồng (mảng + bộ đếm + mutex), như các đề server có dữ liệu chung"
 type: server
 args: ["{port}"]

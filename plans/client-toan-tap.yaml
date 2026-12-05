@@ -4,7 +4,7 @@ order: 4
 title: "Client toàn tập"
 subtitle: "Viết client: đọc bàn phím, nhận mạng, đóng gói"
 description: >
-  15 bài, 3 chủ đề. Mười lăm bài client đi từ đơn giản đến vừa đọc bàn phím vừa nhận từ server. Ghép cặp với server của các plan khác để tự kiểm tra chéo.
+  17 bài, 3 chủ đề. Mười bảy bài client đi từ đơn giản đến vừa đọc bàn phím vừa nhận từ server. Ghép cặp với server của các plan khác để tự kiểm tra chéo.
 suggested_days: 3
 award: "Huy hiệu \"Client chuyên nghiệp\""
 
@@ -17,6 +17,7 @@ sections:
       - {id: tcp-client-stdin, title: "Gửi dữ liệu từ bàn phím qua TCP", difficulty: easy, ready: true}
       - {id: tcp-client-print, title: "Client in dữ liệu server gửi ra màn hình", difficulty: easy, ready: true}
       - {id: tcp-read-block, title: "Đọc phản hồi nhiều dòng tới END", difficulty: easy, ready: true}
+      - {id: tcp-read-count, title: "Đọc phản hồi có đếm số dòng", difficulty: easy, ready: true}
       - {id: sv-client, title: "Gửi hồ sơ sinh viên dạng nhị phân", difficulty: medium, ready: true}
       - {id: fly-print-client, title: "Client in vé ra tệp", difficulty: medium, ready: true}
       - {id: mock-order-client, title: "Thi thử 4: Đặt hàng qua TCP Socket (client)", difficulty: hard, exam: true, ready: true}
@@ -34,4 +35,5 @@ sections:
     problems:
       - {id: select-stdin-relay, title: "Vừa gõ vừa nhận tin, dùng select", difficulty: easy, ready: true}
       - {id: chat-client, title: "Chat client dùng poll", difficulty: medium, ready: true}
+      - {id: thread-client, title: "Chat client đa luồng", difficulty: medium, ready: true}
       - {id: fly-client, title: "Client console có menu (giao diện BTL)", difficulty: hard, ready: true}
