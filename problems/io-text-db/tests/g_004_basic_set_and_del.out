@@ -1,0 +1,7 @@
+OK
+ERR NOUSER
+OK
+ERR NOUSER
+ERR NOUSER
+ret=2
+FILE accounts.txt 39: admin secret 5\nsv20201234 matkhau123 0\n

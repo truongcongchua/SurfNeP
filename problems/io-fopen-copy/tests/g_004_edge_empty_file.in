@@ -1,0 +1,4 @@
+W a.txt -
+CALL a.txt b.txt
+CAT b.txt
+EXISTS b.txt

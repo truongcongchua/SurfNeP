@@ -1,0 +1,3 @@
+ret=0
+FILE b.txt 0: 
+EXISTS b.txt 1

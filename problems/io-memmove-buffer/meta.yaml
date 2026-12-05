@@ -1,0 +1,10 @@
+id: io-memmove-buffer
+title: Bộ đệm tích luỹ dòng bằng memchr và memmove
+difficulty: medium
+chapter: 2
+topics: [memchr, memmove, memcpy, Buffers, Stream Framing]
+prerequisites: [io-str-match]
+ref: "Lecture notes §2.3 (ranh giới thông điệp); luyện hàm bộ nhớ: memcpy/memmove/memchr; nền tảng cho select-line-len, chat-select"
+type: function
+test_timeout: 3
+concepts: [tcp-stream, io-functions]

@@ -1,0 +1,10 @@
+id: io-text-db
+title: CSDL tài khoản dạng tệp văn bản
+difficulty: medium
+chapter: 1
+topics: [File I/O, fgets, sscanf, fprintf, Persistence]
+prerequisites: [io-fprintf-fscanf, io-strtok-split]
+ref: "Lab07; BTL đặt vé máy bay (accounts.txt, wallets.txt: nạp tệp, sửa trong bộ nhớ, ghi lại)"
+type: function
+test_timeout: 5
+concepts: [file-io, io-functions]

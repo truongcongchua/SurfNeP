@@ -1,0 +1,11 @@
+OK
+ERR SYNTAX
+OK
+ERR SYNTAX
+OK p 1
+ERR SYNTAX
+ERR SYNTAX
+ERR SYNTAX
+OK secret 1000
+ret=5
+FILE accounts.txt 130: admin secret 1000\nguest nopass 50\nsv20201234 matkhau123 0\nuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu p 1\nu ppppppppppppppppppppppppppppppp 1\n

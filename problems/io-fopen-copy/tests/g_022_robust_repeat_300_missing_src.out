@@ -1,0 +1,2 @@
+REPEAT 300 first=-1 last=-1
+EXISTS out.txt 0

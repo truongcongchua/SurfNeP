@@ -1,0 +1,3 @@
+W cmds.in 4745542061646d696e0a
+REPEAT 300 RUN nofile.txt cmds.in
+CAT nofile.txt

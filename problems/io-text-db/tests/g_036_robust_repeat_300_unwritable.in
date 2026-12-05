@@ -1,0 +1,2 @@
+W cmds.in 4144442061206220310a
+REPEAT 300 RUN nodir/acc.txt cmds.in

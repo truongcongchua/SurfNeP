@@ -1,0 +1,5 @@
+ERR NOUSER
+OK
+OK b 1
+ret=1
+FILE nofile.txt 6: a b 1\n

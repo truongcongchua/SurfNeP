@@ -1,0 +1,6 @@
+OK
+ret=4
+FILE accounts.txt 64: admin secret 1000\nguest nopass 50\nsv20201234 matkhau123 0\nn p 1\n
+OK
+ret=3
+FILE accounts.txt 46: guest nopass 50\nsv20201234 matkhau123 0\nn p 1\n

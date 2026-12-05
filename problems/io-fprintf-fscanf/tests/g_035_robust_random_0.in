@@ -1,0 +1,17 @@
+SAVE r.txt 13
+8twaA9E_d2zj 16 0.125
+o8 24 3.14159
+f -2 0
+xsgqbHBwj0g 17 2.675
+4 101 8.25
+m9CHbhuc 99 10
+kio9f 49 0
+uCB8n1xy5 107 0.125
+o7Fk 6 7.5
+D 1 7.5
+9adrox2fy -4 10
+ys0F4jb86v 28 5.32
+wB8gHB5gfdA 73 10
+APPEND r.txt fgownA 43 10
+CAT r.txt
+LOAD r.txt 37

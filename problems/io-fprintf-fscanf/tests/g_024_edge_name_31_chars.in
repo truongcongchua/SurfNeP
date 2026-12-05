@@ -1,0 +1,4 @@
+SAVE s.txt 1
+nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn 1 2.5
+CAT s.txt
+LOAD s.txt 3

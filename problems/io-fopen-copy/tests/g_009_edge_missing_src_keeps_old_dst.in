@@ -1,0 +1,3 @@
+W out.txt 6f6c6420636f6e74656e740a
+CALL nofile.txt out.txt
+CAT out.txt

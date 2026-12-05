@@ -1,0 +1,3 @@
+W cmds.in 47455420610a4144442061206220310a47455420610a
+RUN nofile.txt cmds.in
+CAT nofile.txt

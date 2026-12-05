@@ -1,0 +1,57 @@
+- id: truncate-before-read
+  why: "Mở \"w\" trước khi nạp: mất toàn bộ dữ liệu cũ"
+  replace: [["    FILE *f = fopen(path, \"r\");\n    if (f) {", "    FILE *t = fopen(path, \"w\");\n    if (t) fclose(t);\n    FILE *f = fopen(path, \"r\");\n    if (f) {"]]
+- id: no-save-at-eof
+  why: "Hết dữ liệu mà không có QUIT thì không ghi lại tệp"
+  replace: [["    FILE *w = fopen(path, \"w\");\n", "    if (feof(in)) return n;\n    FILE *w = fopen(path, \"w\");\n"]]
+- id: crlf-kept
+  why: "Không bỏ '\\r' cuối dòng lệnh"
+  replace: [["strcspn(line, \"\\r\\n\")", "strcspn(line, \"\\n\")"]]
+- id: del-swaps-last
+  why: "DEL thay chỗ bằng phần tử cuối: đổi thứ tự"
+  replace: [["memmove(&db[i], &db[i + 1], (size_t)(n - i - 1) * sizeof db[0]);", "db[i] = db[n - 1];"]]
+- id: add-no-exists-check
+  why: "ADD không kiểm tra trùng"
+  replace: [["if (find_user(db, n, tok[1]) >= 0) fprintf(out, \"ERR EXISTS\\n\");", "if (0) fprintf(out, \"ERR EXISTS\\n\");"]]
+- id: limit-999
+  why: "Giới hạn 999 tài khoản thay vì 1000"
+  replace: [["#define MAXU 1000", "#define MAXU 999"]]
+- id: no-full-check
+  why: "ADD không chặn khi đủ 1000"
+  replace: [["            else if (n >= MAXU) fprintf(out, \"ERR FULL\\n\");\n", ""]]
+- id: balance-int-print
+  why: "In số dư bằng %d: cắt số lớn"
+  replace: [["\"OK %s %lld\\n\", db[i].pass, db[i].bal", "\"OK %s %d\\n\", db[i].pass, (int)db[i].bal"]]
+- id: balance-no-validation
+  why: "parse_ll luôn thành công: '12abc' được nhận"
+  replace: [["    return *end == 0 && (s[0] == '-' || (s[0] >= '0' && s[0] <= '9'));", "    return 1;"]]
+- id: quit-with-args-ok
+  why: "'QUIT x' vẫn thoát"
+  replace: [["if (nt != 1) {", "if (0) {"]]
+- id: quit-keeps-reading
+  why: "Sau QUIT vẫn tiếp tục đọc lệnh"
+  replace: [["            fprintf(out, \"BYE\\n\");\n            break;", "            fprintf(out, \"BYE\\n\");"]]
+- id: load-no-fclose
+  why: "Quên fclose khi nạp tệp: rò fd"
+  replace: [["        fclose(f);\n    }\n\n    char line[512];", "    }\n\n    char line[512];"]]
+- id: save-no-fclose
+  why: "Quên fclose khi ghi tệp: dữ liệu chưa được đẩy ra tệp"
+  replace: [["    fclose(w);\n    return n;", "    return n;"]]
+- id: returns-zero
+  why: "Luôn trả 0 thay vì số tài khoản"
+  replace: [["    fclose(w);\n    return n;", "    fclose(w);\n    return 0;"]]
+- id: write-failure-not-reported
+  why: "Không ghi được tệp vẫn trả n"
+  replace: [["if (!w) return -1;", "if (!w) return n;"]]
+- id: unknown-reported-as-syntax
+  why: "Lệnh lạ trả ERR SYNTAX"
+  replace: [["fprintf(out, \"ERR UNKNOWN\\n\");", "fprintf(out, \"ERR SYNTAX\\n\");"]]
+- id: add-no-length-check
+  why: "ADD không kiểm tra độ dài user/pass"
+  replace: [["strlen(tok[1]) > 31 || strlen(tok[2]) > 31 || ", ""]]
+- id: get-extra-args-ok
+  why: "GET nhận nhiều đối số"
+  replace: [["if (strcmp(tok[0], \"GET\") == 0) {\n            if (nt != 2 ||", "if (strcmp(tok[0], \"GET\") == 0) {\n            if (nt < 2 ||"]]
+- id: load-accepts-4-fields
+  why: "Nạp cả dòng có hơn 3 trường"
+  replace: [["\"%31s %31s %lld %1s\", t.user, t.pass, &t.bal, extra) == 3", "\"%31s %31s %lld\", t.user, t.pass, &t.bal) == 3"]]

@@ -1,0 +1,7 @@
+OK
+OK
+OK
+ERR NOUSER
+OK
+ret=1
+FILE accounts.txt 6: x y 1\n

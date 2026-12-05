@@ -1,0 +1,10 @@
+id: io-fprintf-fscanf
+title: Lưu và đọc danh sách điểm (fprintf, fscanf)
+difficulty: medium
+chapter: 1
+topics: [File I/O, fprintf, fscanf, Append Mode]
+prerequisites: [io-fopen-copy, io-sscanf-parse]
+ref: "Lab07; luyện hàm đọc ghi: fprintf, fscanf (giá trị trả về, EOF), chế độ \"a\" khác \"w\", không dùng feof làm điều kiện lặp"
+type: function
+test_timeout: 4
+concepts: [file-io, io-functions]

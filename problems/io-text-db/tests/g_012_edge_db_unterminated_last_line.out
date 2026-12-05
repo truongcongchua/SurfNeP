@@ -1,0 +1,4 @@
+OK nopass 50
+OK
+ret=3
+FILE accounts.txt 40: admin secret 1000\nguest nopass 50\nn p 1\n

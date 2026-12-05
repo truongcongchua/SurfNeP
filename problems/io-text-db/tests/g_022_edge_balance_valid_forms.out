@@ -1,0 +1,14 @@
+OK
+OK
+OK
+OK
+OK
+OK
+OK b 0
+OK d 0
+OK f 7
+OK h -5
+OK secret -9
+OK nopass 0
+ret=7
+FILE accounts.txt 80: admin secret -9\nguest nopass 0\nsv20201234 matkhau123 0\na b 0\nc d 0\ne f 7\ng h -5\n

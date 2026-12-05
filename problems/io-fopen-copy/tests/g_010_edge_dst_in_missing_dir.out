@@ -1,0 +1,4 @@
+ret=-1
+EXISTS nodir/b.txt 0
+ret=1
+FILE ok.txt 4: ABC\n

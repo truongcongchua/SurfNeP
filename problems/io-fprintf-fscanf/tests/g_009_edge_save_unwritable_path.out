@@ -1,0 +1,2 @@
+ret=-1
+EXISTS nodir/s.txt 0

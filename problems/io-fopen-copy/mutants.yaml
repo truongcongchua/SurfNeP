@@ -1,0 +1,30 @@
+- id: out-not-closed
+  why: "Quên fclose(out): dữ liệu chưa đẩy ra tệp, và rò fd"
+  replace: [["    fclose(in);\n    fclose(out);\n    return lines;", "    fclose(in);\n    return lines;"]]
+- id: in-not-closed
+  why: "Quên fclose(in) ở nhánh thành công: rò fd"
+  replace: [["    fclose(in);\n    fclose(out);\n    return lines;", "    fclose(out);\n    return lines;"]]
+- id: leak-in-on-dst-error
+  why: "Không đóng src khi không tạo được dst: rò fd"
+  replace: [["    if (!out) {\n        fclose(in);\n        return -1;\n    }", "    if (!out) {\n        return -1;\n    }"]]
+- id: append-mode
+  why: "Mở dst bằng \"a\": nội dung cũ của dst không bị thay"
+  replace: [["fopen(dst, \"w\")", "fopen(dst, \"a\")"]]
+- id: lines-by-fgets-calls
+  why: "Đếm dòng theo số lần fgets: dòng dài hơn bộ đệm bị tính nhiều lần"
+  replace: [["        if (buf[n - 1] == '\\n') lines++;\n", "        lines++;\n"]]
+- id: missing-unterminated-line
+  why: "Không cộng dòng cuối thiếu '\\n'"
+  replace: [["    if (last != '\\n') lines++;\n", ""]]
+- id: lowercase
+  why: "Đổi sang chữ thường"
+  replace: [["toupper((unsigned char)buf[i])", "tolower((unsigned char)buf[i])"]]
+- id: dst-created-before-src-check
+  why: "Tạo dst trước khi kiểm tra src: src lỗi vẫn để lại dst rỗng"
+  replace: [["    FILE *in = fopen(src, \"r\");\n    if (!in) return -1;\n    FILE *out = fopen(dst, \"w\");\n    if (!out) {\n        fclose(in);\n        return -1;\n    }\n", "    FILE *out = fopen(dst, \"w\");\n    FILE *in = fopen(src, \"r\");\n    if (!in) {\n        if (out) fclose(out);\n        return -1;\n    }\n    if (!out) {\n        fclose(in);\n        return -1;\n    }\n"]]
+- id: returns-zero-on-missing-src
+  why: "Không mở được src thì trả 0 thay vì -1"
+  replace: [["    if (!in) return -1;", "    if (!in) return 0;"]]
+- id: uppercase-only-first-chunk
+  why: "Chỉ đổi chữ hoa 256 byte đầu của mỗi dòng dài (chỉ xử lý khúc đầu)"
+  replace: [["        for (size_t i = 0; i < n; i++) buf[i] = (char)toupper((unsigned char)buf[i]);", "        for (size_t i = 0; i < n && lines == 0; i++) buf[i] = (char)toupper((unsigned char)buf[i]);"]]

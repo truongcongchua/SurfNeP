@@ -1,0 +1,2 @@
+CALL nofile.txt out.txt
+EXISTS out.txt

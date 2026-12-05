@@ -1,0 +1,5 @@
+W a.txt 73686f72740a
+CALL a.txt b.txt
+CAT b.txt
+CALL b.txt c.txt
+CAT c.txt

@@ -1,0 +1,6 @@
+SAVE s.txt 2
+An 20 8.5
+Binh 21 7.25
+APPEND s.txt Cuc 22 9
+CAT s.txt
+LOAD s.txt 10

@@ -1,0 +1,4 @@
+W a.txt 6162630a
+REPEAT 300 CALL a.txt nodir/b.txt
+CALL a.txt ok.txt
+CAT ok.txt

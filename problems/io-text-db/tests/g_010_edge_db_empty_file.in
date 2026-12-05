@@ -1,0 +1,4 @@
+W accounts.txt -
+W cmds.in 47455420610a4144442078207920330a
+RUN accounts.txt cmds.in
+CAT accounts.txt

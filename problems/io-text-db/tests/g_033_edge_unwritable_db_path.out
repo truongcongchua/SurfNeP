@@ -1,0 +1,4 @@
+OK
+OK b 1
+ret=-1
+EXISTS nodir/acc.txt 0

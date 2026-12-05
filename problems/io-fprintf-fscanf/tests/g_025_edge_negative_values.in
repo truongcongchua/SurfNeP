@@ -1,0 +1,6 @@
+SAVE s.txt 3
+A -5 -3.25
+B 0 0
+C 100 -0.004
+CAT s.txt
+LOAD s.txt 5

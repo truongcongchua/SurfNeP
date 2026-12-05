@@ -1,0 +1,2 @@
+REPEAT 300 APPEND s.txt A 1 1
+LOAD s.txt 1000

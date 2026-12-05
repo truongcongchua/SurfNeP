@@ -1,0 +1,5 @@
+SAVE s.txt 3
+An 20 8.5
+Binh 21 7.25
+Cuc 22 9
+LOAD s.txt 10

@@ -1,0 +1,4 @@
+W a.txt 6e65770a
+W b.txt 4f4c44204f4c44204f4c44204f4c44204f4c440a4f4c440a
+CALL a.txt b.txt
+CAT b.txt

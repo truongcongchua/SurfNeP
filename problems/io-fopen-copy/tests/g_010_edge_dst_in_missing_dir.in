@@ -1,0 +1,5 @@
+W a.txt 6162630a
+CALL a.txt nodir/b.txt
+EXISTS nodir/b.txt
+CALL a.txt ok.txt
+CAT ok.txt

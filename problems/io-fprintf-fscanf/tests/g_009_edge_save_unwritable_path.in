@@ -1,0 +1,3 @@
+SAVE nodir/s.txt 1
+An 20 8.5
+EXISTS nodir/s.txt

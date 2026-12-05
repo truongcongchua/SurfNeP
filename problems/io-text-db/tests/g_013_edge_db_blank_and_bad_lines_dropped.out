@@ -1,0 +1,5 @@
+OK secret 1000
+OK pw -5
+ERR NOUSER
+ret=2
+FILE accounts.txt 27: admin secret 1000\nok pw -5\n

@@ -1,0 +1,3 @@
+W a.txt 71
+CALL a.txt b.txt
+CAT b.txt

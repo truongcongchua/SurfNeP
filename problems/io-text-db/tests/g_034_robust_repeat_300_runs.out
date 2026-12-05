@@ -1,0 +1,5 @@
+REPEAT 300 first=3 last=3
+OK secret 1000
+OK
+ret=3
+FILE accounts.txt 57: admin secret 1000\nguest nopass 5\nsv20201234 matkhau123 0\n

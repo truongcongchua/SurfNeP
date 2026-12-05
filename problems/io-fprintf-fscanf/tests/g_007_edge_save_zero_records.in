@@ -1,0 +1,3 @@
+SAVE s.txt 0
+CAT s.txt
+LOAD s.txt 5

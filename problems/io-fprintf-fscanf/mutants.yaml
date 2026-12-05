@@ -1,0 +1,42 @@
+- id: feof-loop
+  why: "while (!feof): lặp thêm một lần và nạp bản ghi rác"
+  replace: [["    while (n < max && fscanf(f, \"%31s %d %lf\", a[n].name, &a[n].age, &a[n].score) == 3) n++;\n", "    while (!feof(f) && n < max) {\n        fscanf(f, \"%31s %d %lf\", a[n].name, &a[n].age, &a[n].score);\n        n++;\n    }\n"]]
+- id: not-eof-condition
+  why: "Điều kiện != EOF: gặp dòng hỏng thì nạp rác tới max"
+  replace: [["&a[n].score) == 3) n++;", "&a[n].score) != EOF) n++;"]]
+- id: no-max-bound
+  why: "Không chặn bởi max: ghi tràn mảng"
+  replace: [["while (n < max && fscanf", "while (fscanf"]]
+- id: append-uses-w
+  why: "append_score mở bằng \"w\": mất bản ghi cũ"
+  replace: [["fopen(path, \"a\")", "fopen(path, \"w\")"]]
+- id: save-uses-a
+  why: "save_scores mở bằng \"a\": không ghi đè"
+  replace: [["    FILE *f = fopen(path, \"w\");\n    if (!f) return -1;\n    for", "    FILE *f = fopen(path, \"a\");\n    if (!f) return -1;\n    for"]]
+- id: save-no-fclose
+  why: "save_scores quên fclose"
+  replace: [["    fclose(f);\n    return n;\n}\n\nint append_score", "    return n;\n}\n\nint append_score"]]
+- id: append-no-fclose
+  why: "append_score quên fclose"
+  replace: [["    fclose(f);\n    return 0;", "    return 0;"]]
+- id: load-no-fclose
+  why: "load_scores quên fclose: rò fd"
+  replace: [["== 3) n++;\n    fclose(f);\n", "== 3) n++;\n"]]
+- id: score-one-decimal
+  why: "Điểm in bằng %.1f"
+  replace: [["\"%s %d %.2f\\n\", a[i]", "\"%s %d %.1f\\n\", a[i]"]]
+- id: append-score-one-decimal
+  why: "append in điểm bằng %.1f"
+  replace: [["\"%s %d %.2f\\n\", s->name", "\"%s %d %.1f\\n\", s->name"]]
+- id: tab-separator
+  why: "Dùng tab thay vì dấu cách"
+  replace: [["\"%s %d %.2f\\n\", a[i]", "\"%s\\t%d\\t%.2f\\n\", a[i]"]]
+- id: missing-file-ok
+  why: "load tệp không tồn tại trả 0 thay vì -1"
+  replace: [["    FILE *f = fopen(path, \"r\");\n    if (!f) return -1;", "    FILE *f = fopen(path, \"r\");\n    if (!f) return 0;"]]
+- id: save-returns-zero
+  why: "save_scores trả 0 thay vì n"
+  replace: [["    fclose(f);\n    return n;\n}\n\nint append_score", "    fclose(f);\n    return 0;\n}\n\nint append_score"]]
+- id: name-width-too-small
+  why: "%15s: tên 31 ký tự bị cắt và lệch trường"
+  replace: [["\"%31s %d %lf\"", "\"%15s %d %lf\""]]

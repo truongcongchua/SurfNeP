@@ -1,0 +1,27 @@
+SAVE r.txt 23
+utA2jFthHG5 29 10
+jgyvkamm8m 40 8.25
+3e 104 2.675
+wl2eA 100 7.5
+rq 100 3.14159
+o4AE 86 0
+6njrc 41 0
+rzr3E8lncBE 96 7.26
+rbfeh 40 0
+Fi82DGvnDC7p 10 0.70
+5wuHtt1 23 0
+D 53 0.125
+Cx3Gk 26 7.5
+qpjHqG3lEl 2 3.14159
+a1Gh 67 2.675
+z 13 6.14
+keoFtA45bc 40 7.5
+kD9svs1 116 10
+ph 51 0.125
+ty9zgaC72FwB 16 3.14159
+gl 15 3.14159
+tcCtA_6Ahb 15 9.70
+s 59 0.125
+APPEND r.txt h9_t051421w 119 0.125
+CAT r.txt
+LOAD r.txt 2

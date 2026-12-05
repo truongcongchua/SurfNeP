@@ -1,0 +1,30 @@
+- id: strchr-instead-of-memchr
+  why: "Dùng strchr: dữ liệu có byte 0x00 hoặc chưa có '\\n' thì tìm ra ngoài vùng dữ liệu"
+  replace: [["memchr(buf + start, '\\n', (size_t)(*len - start))", "strchr(buf + start, '\\n')"]]
+- id: drop-partial-tail
+  why: "Bỏ luôn phần dòng dở sau '\\n' cuối"
+  replace: [["    memmove(buf, buf + start, (size_t)(*len - start));\n    *len -= start;\n", "    *len = 0;\n"]]
+- id: no-compact
+  why: "Không dời phần dư lên đầu buf (chỉ giảm *len)"
+  replace: [["    memmove(buf, buf + start, (size_t)(*len - start));\n", ""]]
+- id: append-at-start
+  why: "Nối dữ liệu mới vào đầu buf thay vì cuối: ghi đè phần dư"
+  replace: [["memcpy(buf + *len, data, (size_t)n);", "memcpy(buf, data, (size_t)n);"]]
+- id: copy-one-short
+  why: "Chép thiếu 1 byte của mảnh dữ liệu"
+  replace: [["memcpy(buf + *len, data, (size_t)n);", "memcpy(buf + *len, data, (size_t)n - 1);"]]
+- id: return-len
+  why: "Trả về *len thay vì số dòng"
+  replace: [["    return lines;", "    return *len;"]]
+- id: no-terminator
+  why: "Không đặt '\\0' tại vị trí '\\n': line[L] không phải '\\0'"
+  replace: [["        *nl = 0;\n", ""]]
+- id: skip-empty-lines
+  why: "Bỏ qua dòng rỗng (L = 0)"
+  replace: [["        *nl = 0;\n", "        if (L == 0) { start = (int)(nl - buf) + 1; continue; }\n        *nl = 0;\n"]]
+- id: only-first-line-per-call
+  why: "Mỗi lần feed chỉ giao một dòng, các dòng còn lại bị coi là phần dư"
+  replace: [["        lines++;\n", "        lines++;\n        if (lines == 1) { start = (int)(nl - buf) + 1; break; }\n"]]
+- id: line-len-plus-one
+  why: "Độ dài dòng tính cả '\\n'"
+  replace: [["int L = (int)(nl - (buf + start));", "int L = (int)(nl - (buf + start)) + 1;"]]

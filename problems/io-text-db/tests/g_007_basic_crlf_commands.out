@@ -1,0 +1,6 @@
+OK secret 1000
+OK
+OK
+BYE
+ret=3
+FILE accounts.txt 48: admin secret 1000\nsv20201234 matkhau123 0\na b 1\n

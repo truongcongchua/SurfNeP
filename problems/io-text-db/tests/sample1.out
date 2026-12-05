@@ -1,0 +1,9 @@
+OK nopass 50
+OK
+ERR EXISTS
+OK
+OK
+ERR UNKNOWN
+BYE
+ret=2
+FILE accounts.txt 25: guest nopass 99\nsv1 pw 7\n

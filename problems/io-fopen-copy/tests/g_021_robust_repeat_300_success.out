@@ -1,0 +1,2 @@
+REPEAT 300 first=2 last=2
+FILE b.txt 17: SOME TEXT\nLINE 2\n

@@ -1,0 +1,3 @@
+W a.txt 736f6d6520746578740a6c696e6520320a
+REPEAT 300 CALL a.txt b.txt
+CAT b.txt

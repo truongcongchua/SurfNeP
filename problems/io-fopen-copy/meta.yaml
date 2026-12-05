@@ -1,0 +1,10 @@
+id: io-fopen-copy
+title: Chép tệp văn bản và đổi sang chữ hoa (fopen/fclose)
+difficulty: easy
+chapter: 1
+topics: [File I/O, fopen, fclose, fgets, fputs]
+prerequisites: [io-fgets-lines]
+ref: "Lab07 (fopen, fgets, fclose); luyện hàm đọc ghi: chế độ mở tệp, giá trị trả về NULL, đóng tệp ở mọi nhánh"
+type: function
+test_timeout: 4
+concepts: [file-io, io-functions]
