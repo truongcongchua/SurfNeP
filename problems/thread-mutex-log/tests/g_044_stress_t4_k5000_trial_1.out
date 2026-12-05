@@ -1,0 +1,5 @@
+thread 0: 5000
+thread 1: 5000
+thread 2: 5000
+thread 3: 5000
+total: 20000

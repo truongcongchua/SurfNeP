@@ -1,0 +1,91 @@
+- id: check-outside-lock
+  why: "Kiểm tra stock >= k ngoài khóa, chỉ trừ trong khóa: nhiều luồng cùng thấy còn vé rồi cùng trừ, bán lố"
+  replace:
+    - ["    pthread_mutex_lock(&lock);\n    if (stock >= k) {\n        usleep(1000);", "    if (stock >= k) {\n        usleep(1000);\n        pthread_mutex_lock(&lock);"]
+    - ["        stock -= k;\n        ok = 1;\n    }\n    *left = stock;\n    pthread_mutex_unlock(&lock);", "        stock -= k;\n        *left = stock;\n        pthread_mutex_unlock(&lock);\n        ok = 1;\n    }"]
+- id: no-mutex-in-buy
+  why: "BUY không khóa gì cả (mutex chỉ còn ở LEFT): chạy đua kiểm tra-rồi-trừ"
+  replace:
+    - ["    int ok = 0;\n    pthread_mutex_lock(&lock);\n", "    int ok = 0;\n"]
+    - ["    *left = stock;\n    pthread_mutex_unlock(&lock);\n    return ok;", "    *left = stock;\n    return ok;"]
+- id: local-mutex-in-buy
+  why: "Mutex khai báo trong buy(): mỗi lần gọi một ổ khóa riêng nên không ai chặn ai"
+  replace:
+    - ["    int ok = 0;\n    pthread_mutex_lock(&lock);", "    int ok = 0;\n    pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;\n    pthread_mutex_lock(&lock);"]
+- id: read-left-after-unlock
+  why: "Mở khóa rồi mới đọc stock để trả lời OK: có thể báo số của lệnh khác"
+  replace:
+    - ["    *left = stock;\n    pthread_mutex_unlock(&lock);", "    pthread_mutex_unlock(&lock);\n    usleep(300);\n    *left = stock;"]
+- id: big-lock-per-client
+  why: "Một khóa bao quanh cả vòng recv của luồng: client im lặng giữ khóa, client khác bị chặn"
+  replace:
+    - ["pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;\n", "pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;\npthread_mutex_t big = PTHREAD_MUTEX_INITIALIZER;\n"]
+    - ["    int len = 0, done = 0, mine = 0;\n", "    int len = 0, done = 0, mine = 0;\n    pthread_mutex_lock(&big);\n"]
+    - ["    close(fd);\n    return NULL;", "    pthread_mutex_unlock(&big);\n    close(fd);\n    return NULL;"]
+- id: send-under-lock
+  why: "LEFT gửi phản hồi khi đang giữ khóa: client không đọc làm send bị chặn và giữ khóa, mọi BUY khác đứng"
+  replace:
+    - ["sprintf(out, \"LEFT %d\\n\", read_stock());", "pthread_mutex_lock(&lock);\n        sprintf(out, \"LEFT %d\\n\", stock);\n        send(fd, out, strlen(out), 0);\n        pthread_mutex_unlock(&lock);\n        out[0] = 0;"]
+- id: mine-is-global
+  why: "mine là biến toàn cục: mọi client dùng chung một số MINE"
+  replace:
+    - ["int stock;\npthread_mutex_t lock", "int stock;\nint mine = 0;\npthread_mutex_t lock"]
+    - ["    int len = 0, done = 0, mine = 0;\n", "    int len = 0, done = 0;\n"]
+- id: partial-sale
+  why: "BUY k khi kho nhỏ hơn k: bán nốt số còn lại (kho về 0) rồi vẫn báo SOLDOUT"
+  replace:
+    - ["    *left = stock;\n    pthread_mutex_unlock(&lock);\n    return ok;", "    if (!ok && stock > 0) stock = 0;\n    *left = stock;\n    pthread_mutex_unlock(&lock);\n    return ok;"]
+- id: strict-greater
+  why: "So sánh stock > k thay vì >=: không bao giờ bán được vé cuối cùng"
+  replace:
+    - ["if (stock >= k) {", "if (stock > k) {"]
+- id: qty-no-digit-check
+  why: "Gặp ký tự không phải chữ số thì dừng đọc (kiểu atoi): '5x' thành 5"
+  replace:
+    - ["        if (s[i] < '0' || s[i] > '9') return -1;", "        if (s[i] < '0' || s[i] > '9') break;"]
+- id: qty-five-digits
+  why: "Cho phép 5 chữ số: BUY 10000 được chấp nhận"
+  replace:
+    - ["if (n < 1 || n > 4) return -1;", "if (n < 1 || n > 5) return -1;"]
+- id: qty-zero-allowed
+  why: "BUY 0 hợp lệ"
+  replace:
+    - ["return v >= 1 ? v : -1;", "return v >= 0 ? v : -1;"]
+    - ["parse_qty(line + 4) > 0", "parse_qty(line + 4) >= 0"]
+- id: prefix-without-space
+  why: "Chỉ kiểm tra tiền tố 'BUY' (không kiểm tra dấu cách): 'BUY\\t1' được chấp nhận"
+  replace:
+    - ["strncmp(line, \"BUY \", 4) == 0", "strncmp(line, \"BUY\", 3) == 0"]
+- id: case-insensitive-left
+  why: "LEFT không phân biệt hoa thường: 'left' bị coi là lệnh"
+  replace:
+    - ["strcmp(line, \"LEFT\") == 0", "strcasecmp(line, \"LEFT\") == 0"]
+- id: no-cr-strip
+  why: "Không bỏ \\r cuối dòng: lệnh kết thúc bằng \\r\\n bị ERR"
+  replace:
+    - ["    if (n > 0 && line[n - 1] == '\\r') line[n - 1] = 0;\n", ""]
+- id: quit-keeps-connection
+  why: "QUIT gửi BYE nhưng không đóng kết nối"
+  replace:
+    - ["        send(fd, \"BYE\\n\", 4, 0);\n        return 1;", "        send(fd, \"BYE\\n\", 4, 0);\n        return 0;"]
+- id: address-of-fd
+  why: "Truyền &fd (biến của vòng accept) cho luồng: bị ghi đè khi client kế tiếp tới"
+  replace:
+    - ["        int *arg = malloc(sizeof(int));\n        *arg = fd;\n        pthread_t tid;\n        if (pthread_create(&tid, NULL, client_thread, arg) != 0) {\n            free(arg);\n            close(fd);\n            continue;\n        }", "        pthread_t tid;\n        pthread_create(&tid, NULL, client_thread, &fd);"]
+    - ["    int fd = *(int *)arg;\n    free(arg);\n", "    int fd = *(int *)arg;\n"]
+- id: thread-no-close
+  why: "Luồng không close(fd): rò rỉ fd, client không thấy server đóng"
+  replace:
+    - ["    close(fd);\n    return NULL;", "    return NULL;"]
+- id: join-instead-of-detach
+  why: "pthread_join sau pthread_create: luồng chính chờ client này xong mới accept tiếp"
+  replace:
+    - ["pthread_detach(tid);", "pthread_join(tid, NULL);"]
+- id: soldout-counts-in-mine
+  why: "Cộng k vào MINE trước khi biết có bán được hay không"
+  replace:
+    - ["        if (buy(k, &left)) {\n            *mine += k;", "        *mine += k;\n        if (buy(k, &left)) {"]
+- id: ok-reports-before
+  why: "OK báo số vé TRƯỚC khi trừ thay vì sau"
+  replace:
+    - ["sprintf(out, \"OK %d\\n\", left);", "sprintf(out, \"OK %d\\n\", left + k);"]

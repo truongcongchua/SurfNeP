@@ -1,0 +1,61 @@
+- id: thread-returns-instead-of-exit
+  why: "Luồng phụ chỉ kết thúc (không exit) khi server đóng: luồng chính vẫn kẹt ở read(), tiến trình sống mãi (đúng lỗi của pthread_client.c)"
+  replace:
+    - ["exit(0);", ""]
+- id: exit-code-one-on-server-close
+  why: "Server đóng thì thoát bằng mã 1 thay vì 0"
+  replace:
+    - ["exit(0);", "exit(1);"]
+- id: stdout-unflushed
+  why: "Không fflush: phần dòng chưa có '\\n' không hiện ra ngay"
+  replace:
+    - ["fflush(stdout);", ""]
+- id: printf-stdout
+  why: "In bằng printf(\"%s\"): mất byte sau 0x00"
+  replace:
+    - ["fwrite(buf, 1, n, stdout);", "buf[n < 4096 ? n : 4095] = 0;\n        printf(\"%s\", buf);"]
+- id: fgets-stdin
+  why: "Đọc stdin bằng fgets: nửa dòng chưa có '\\n' không được gửi, mất byte sau 0x00"
+  replace:
+    - ["int n = read(STDIN_FILENO, buf, sizeof(buf));", "int n = fgets(buf, sizeof(buf), stdin) ? (int)strlen(buf) : 0;"]
+- id: stdin-eof-ignored
+  why: "stdin EOF (read trả 0) mà vẫn lặp: không bao giờ đóng kết nối, lặp bận 100% CPU"
+  replace:
+    - ["if (n <= 0) break;            // EOF (Ctrl+D)", "if (n <= 0) continue;            // EOF (Ctrl+D)"]
+- id: join-before-reading-stdin
+  why: "pthread_join luồng phụ trước vòng đọc bàn phím: luồng chính chờ mãi, không bao giờ đọc stdin"
+  replace:
+    - ["    pthread_detach(tid);\n", "    pthread_join(tid, NULL);\n"]
+- id: no-second-thread
+  why: "Luồng phụ chỉ là hình thức (tạo rồi join ngay), việc nhận chạy ngay trong main: một luồng vừa nhận mãi vừa không đọc bàn phím"
+  replace:
+    - ["int sock;\n", "int sock;\nvoid *noop_thread(void *a) { (void)a; return NULL; }\n"]
+    - ["    if (pthread_create(&tid, NULL, recv_thread, NULL) != 0) {\n        perror(\"pthread_create\");\n        return 1;\n    }\n    pthread_detach(tid);\n", "    pthread_create(&tid, NULL, noop_thread, NULL);\n    pthread_join(tid, NULL);\n    recv_thread(NULL);\n"]
+- id: three-threads
+  why: "Tạo hai luồng nhận: tiến trình có 3 luồng, dữ liệu server chia cho hai luồng in lộn xộn"
+  replace:
+    - ["    pthread_detach(tid);\n", "    pthread_detach(tid);\n    pthread_t tid2;\n    pthread_create(&tid2, NULL, recv_thread, NULL);\n    pthread_detach(tid2);\n"]
+- id: connect-error-exit-zero
+  why: "Không kết nối được vẫn thoát mã 0"
+  replace:
+    - ["        perror(\"connect\");\n        close(sock);\n        exit(EXIT_FAILURE);", "        perror(\"connect\");\n        close(sock);\n        return 0;"]
+- id: extra-newline-sent
+  why: "Gửi thêm '\\n' sau mỗi lần send: dữ liệu lên server bị chèn byte thừa"
+  replace:
+    - ["        send(sock, buf, n, 0);", "        send(sock, buf, n, 0);\n        send(sock, \"\\n\", 1, 0);"]
+- id: stdout-prefix
+  why: "In tiền tố '> ' trước dữ liệu server"
+  replace:
+    - ["fwrite(buf, 1, n, stdout);", "fwrite(\"> \", 1, 2, stdout);\n        fwrite(buf, 1, n, stdout);"]
+- id: main-returns-after-create
+  why: "main return ngay sau khi tạo luồng phụ: tiến trình thoát trước khi làm được gì"
+  replace:
+    - ["    pthread_detach(tid);\n", "    pthread_detach(tid);\n    return 0;\n"]
+- id: eof-exit-code-one
+  why: "stdin EOF thì thoát bằng mã 1"
+  replace:
+    - ["    close(sock);\n    return 0;", "    close(sock);\n    return 1;"]
+- id: drops-last-byte
+  why: "send thiếu một byte: byte cuối mỗi lần đọc stdin bị mất"
+  replace:
+    - ["        send(sock, buf, n, 0);", "        send(sock, buf, n > 1 ? n - 1 : n, 0);"]

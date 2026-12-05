@@ -1,0 +1,13 @@
+id: thread-mutex-log
+title: Nhiều luồng cùng ghi nhật ký chung
+difficulty: easy
+chapter: 3
+topics: [Multithreading, Mutex]
+prerequisites: [thread-args]
+ref: "Lecture notes §3.4 (ví dụ counter + pthread_mutex_lock/unlock, tr.74-78); code mẫu 3-Chap3/L4-MultiThreading/ex1.c; khởi động cho thread-visit-counter, thread-stock"
+type: stdio
+test_timeout: 10
+constraints:
+  require_any: [pthread_mutex_lock]
+  forbid: [fork]
+concepts: [threads-mutex]

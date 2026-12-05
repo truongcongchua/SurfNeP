@@ -1,0 +1,14 @@
+id: prethread-echo
+title: Echo server tạo sẵn K luồng (prethreading)
+difficulty: medium
+chapter: 3
+topics: [TCP, Multithreading, Prethreading]
+prerequisites: [thread-echo]
+ref: "Lecture notes §3.4, mục 'Kỹ thuật prethreading' (tr.81-83): tạo sẵn luồng, mọi luồng cùng accept(); so với pthread_server.c (mỗi client một luồng); cùng ý với preforking_server.c"
+type: server
+args: ["{port}", "4"]
+test_timeout: 10
+constraints:
+  require_any: [pthread_create]
+  forbid: [select, poll, epoll_wait, fork]
+concepts: [threads-mutex, client-management]

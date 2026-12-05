@@ -1,0 +1,47 @@
+- id: no-mutex
+  why: "Bỏ khóa trong vòng ghi (chỉ còn lock/unlock giả ở main): hai luồng cùng đọc n, cùng ghi một ô, mất một lần ghi"
+  replace:
+    - ["        pthread_mutex_lock(&lock);\n        logbuf[n] = id;", "        logbuf[n] = id;"]
+    - ["        n++;\n        pthread_mutex_unlock(&lock);", "        n++;"]
+    - ["    int count[16] = {0};", "    pthread_mutex_lock(&lock);\n    pthread_mutex_unlock(&lock);\n    int count[16] = {0};"]
+- id: lock-only-increment
+  why: "Chỉ khóa n++ mà ghi logbuf[n] ở ngoài: hai luồng ghi cùng ô rồi n tăng hai lần, để lại ô trống"
+  replace:
+    - ["        pthread_mutex_lock(&lock);\n        logbuf[n] = id;\n        sched_yield();", "        logbuf[n] = id;\n        pthread_mutex_lock(&lock);\n        sched_yield();"]
+- id: lock-only-write
+  why: "Chỉ khóa logbuf[n] = id mà n++ ở ngoài: hai luồng cùng đọc một n rồi cùng tăng, mất bước tăng"
+  replace:
+    - ["        sched_yield();   // nhường CPU giữa hai bước, để lỗi chạy đua hiện ra chắc chắn\n        n++;\n        pthread_mutex_unlock(&lock);", "        sched_yield();   // nhường CPU giữa hai bước, để lỗi chạy đua hiện ra chắc chắn\n        pthread_mutex_unlock(&lock);\n        n++;"]
+- id: local-mutex
+  why: "Mutex khai báo trong hàm luồng: mỗi luồng một ổ khóa riêng nên không ai chặn ai"
+  replace:
+    - ["pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;\nint k;", "int k;"]
+    - ["    int id = *(int *)arg;\n    for", "    int id = *(int *)arg;\n    pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;\n    for"]
+- id: no-unlock
+  why: "Khóa mà không mở: luồng thứ hai bị treo mãi, chương trình quá giờ"
+  replace:
+    - ["        n++;\n        pthread_mutex_unlock(&lock);", "        n++;"]
+- id: no-join
+  why: "Không join: in kết quả khi các luồng chưa chắc đã xong"
+  replace:
+    - ["    for (int i = 0; i < t; i++) pthread_join(tid[i], NULL);\n", ""]
+- id: detach-instead-of-join
+  why: "Detach thay cho join: luồng chạy nền, main in luôn"
+  replace:
+    - ["pthread_join(tid[i], NULL);", "pthread_detach(tid[i]);"]
+- id: shared-id
+  why: "Mọi luồng cùng đọc ids[0] nên chỉ có số 0 được ghi"
+  replace:
+    - ["pthread_create(&tid[i], NULL, worker, &ids[i]);", "pthread_create(&tid[i], NULL, worker, &ids[0]);"]
+- id: write-k-minus-one
+  why: "Mỗi luồng ghi k - 1 lần (lệch một ở vòng lặp)"
+  replace:
+    - ["    for (int j = 0; j < k; j++) {", "    for (int j = 1; j < k; j++) {"]
+- id: address-of-loop-var
+  why: "Truyền &i (biến vòng lặp): luồng đọc id sai"
+  replace:
+    - ["        ids[i] = i;\n        pthread_create(&tid[i], NULL, worker, &ids[i]);", "        pthread_create(&tid[i], NULL, worker, &i);"]
+- id: one-thread-less
+  why: "Chỉ tạo t - 1 luồng"
+  replace:
+    - ["    for (int i = 0; i < t; i++) {\n        ids[i] = i;", "    for (int i = 0; i < t - 1; i++) {\n        ids[i] = i;"]

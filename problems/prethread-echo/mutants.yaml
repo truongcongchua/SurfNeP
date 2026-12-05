@@ -1,0 +1,50 @@
+- id: address-of-i
+  why: "Truyền &i (biến vòng lặp của main) cho luồng: luồng đọc số thứ tự khi i đã bị đổi, nên trùng số hoặc vượt K"
+  replace:
+    - ["        int *p = malloc(sizeof(int));\n        *p = i + 1;\n        pthread_create(&tid[i], NULL, worker, p);", "        pthread_create(&tid[i], NULL, worker, &i);"]
+    - ["    int idx = *(int *)arg;\n    free(arg);\n", "    int idx = *(int *)arg + 1;\n"]
+- id: worker-serves-once
+  why: "Luồng chỉ phục vụ một client rồi thoát: sau K client không còn ai accept"
+  replace:
+    - ["        close(fd);\n    }\n    return NULL;", "        close(fd);\n        break;\n    }\n    return NULL;"]
+- id: no-close
+  why: "Luồng sống mãi nhưng không close(fd) sau mỗi client: rò rỉ fd dần tới 256"
+  replace:
+    - ["        close(fd);\n", ""]
+- id: main-returns-early
+  why: "Luồng chính không pthread_join: main kết thúc thì cả tiến trình (mọi luồng) chết"
+  replace:
+    - ["    for (int i = 0; i < k; i++) pthread_join(tid[i], NULL);\n", ""]
+- id: one-worker-too-few
+  why: "Chỉ tạo K - 1 luồng"
+  replace:
+    - ["    for (int i = 0; i < k; i++) {\n        int *p", "    for (int i = 0; i < k - 1; i++) {\n        int *p"]
+- id: one-worker-too-many
+  why: "Tạo K + 1 luồng: client thứ K + 1 cũng được phục vụ ngay, tiến trình có K + 2 luồng"
+  replace:
+    - ["    pthread_t tid[32];", "    pthread_t tid[40];"]
+    - ["    for (int i = 0; i < k; i++) {\n        int *p", "    for (int i = 0; i < k + 1; i++) {\n        int *p"]
+- id: index-zero-based
+  why: "Số thứ tự luồng tính từ 0: WELCOME 0 nằm ngoài 1..K"
+  replace:
+    - ["        *p = i + 1;", "        *p = i;"]
+- id: index-per-client
+  why: "Số trong WELCOME là số thứ tự client (tăng dần) thay vì số thứ tự luồng"
+  replace:
+    - ["sprintf(hello, \"WELCOME %d\\n\", idx);", "static int nclients = 0;\n        sprintf(hello, \"WELCOME %d\\n\", ++nclients + 0 * idx);"]
+- id: no-welcome
+  why: "Không gửi dòng chào"
+  replace:
+    - ["        send(fd, hello, strlen(hello), 0);\n", ""]
+- id: echo-once
+  why: "Chỉ echo lần recv đầu tiên rồi đóng kết nối"
+  replace:
+    - ["        while ((n = recv(fd, buf, sizeof(buf) - 1, 0)) > 0) {", "        if ((n = recv(fd, buf, sizeof(buf) - 1, 0)) > 0) {"]
+- id: strlen-echo
+  why: "Gửi trả bằng strlen: cắt dữ liệu tại byte 0x00"
+  replace:
+    - ["            send(fd, buf, n, 0);", "            buf[n] = 0;\n            send(fd, buf, strlen(buf), 0);"]
+- id: tiny-backlog
+  why: "listen(listener, 1): hàng đợi quá nhỏ, client chờ thứ ba trở đi bị rớt SYN và không kết nối nổi"
+  replace:
+    - ["listen(listener, 64)", "listen(listener, 1)"]

@@ -1,0 +1,14 @@
+id: thread-stock
+title: Kho vé dùng chung, bán không quá số vé
+difficulty: medium
+chapter: 3
+topics: [TCP, Multithreading, Mutex]
+prerequisites: [thread-mutex-log, thread-visit-counter, thread-echo]
+ref: "Lecture notes §3.4 (mutex bảo vệ tài nguyên dùng chung); dạng đề 'kiểm tra còn hàng rồi trừ kho' (đặt hàng, đặt chỗ, mượn sách); khởi động cho thread-board và các đề thi thử"
+type: server
+args: ["{port}", "100"]
+test_timeout: 8
+constraints:
+  require_any: [pthread_create]
+  forbid: [select, poll, epoll_wait, fork]
+concepts: [threads-mutex, client-management]

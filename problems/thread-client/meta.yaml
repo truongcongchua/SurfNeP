@@ -1,0 +1,13 @@
+id: thread-client
+title: Chat client đa luồng
+difficulty: medium
+chapter: 3
+topics: [TCP, Multithreading, Client, Bidirectional I/O]
+prerequisites: [tcp-client-print, tcp-client-stdin]
+ref: "Lecture notes §3.4, 'Ứng dụng client sử dụng kỹ thuật đa luồng' (tr.77-79); code mẫu 3-Chap3/L4-MultiThreading/pthread_client.c; cùng chức năng với chat-client (select)"
+type: client
+test_timeout: 6
+constraints:
+  require_any: [pthread_create]
+  forbid: [select, poll, epoll_wait, fork]
+concepts: [threads-mutex, tcp-stream]
