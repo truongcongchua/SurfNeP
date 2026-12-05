@@ -1,3 +1,4 @@
+import { formatC, foldRanges } from "./c-format";
 // Gợi ý code cho editor C (Monaco): completion, snippet, signature help, hover, đi tới định nghĩa, kiểm tra ngoặc.
 // Danh sách hàm chỉ gồm những gì xuất hiện trong code mẫu của thầy (IT4062) — khớp quy tắc "teacher toolkit".
 // Provider đăng ký một lần cho cả trang; mỗi lần gọi đều đọc cfg() nên bật/tắt trong Cài đặt có hiệu lực ngay.
@@ -362,6 +363,18 @@ export function setupCAssist(monaco, editor, getCfg) {
         const e = w && lookup(model, w.word);
         if (!e) return null;
         return { range: new monaco.Range(position.lineNumber, w.startColumn, position.lineNumber, w.endColumn), contents: [md(sigDoc(e))] };
+      },
+    }));
+
+    reg.push(monaco.languages.registerFoldingRangeProvider(L, {
+      provideFoldingRanges: (model) => foldRanges(model.getValue()),
+    }));
+
+    // Format code (Shift+Alt+F, Ctrl+Alt+L hoặc nút trên thanh editor): kiểu K&R, else xuống dòng riêng.
+    reg.push(monaco.languages.registerDocumentFormattingEditProvider(L, {
+      provideDocumentFormattingEdits(model, options) {
+        const text = formatC(model.getValue(), { tabSize: options.tabSize, insertSpaces: options.insertSpaces });
+        return text === model.getValue() ? [] : [{ range: model.getFullModelRange(), text }];
       },
     }));
 

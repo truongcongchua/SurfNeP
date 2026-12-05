@@ -13,7 +13,7 @@ import { Panel, PanelGroup, PanelResizeHandle } from "react-resizable-panels";
 import {
   BookOpen, Bookmark, Lightbulb, Braces, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Code2, Expand, FileText, History,
   Loader2, Lock, Maximize, Minimize, NotebookPen, PanelLeftOpen, RotateCcw, Settings, Shrink,
-  SquareCheck, Terminal, X,
+  SquareCheck, Terminal, WandSparkles, X,
 } from "lucide-react";
 import { ProblemDrawer } from "@/components/problem-drawer";
 import { cn } from "@/lib/utils";
@@ -471,7 +471,7 @@ export default function Workspace({ problemId, problem, nav, user, samples, html
       if (e.ctrlKey && e.key === "'" && k.settings.runShortcut) { e.preventDefault(); k.run(); }
       else if (e.ctrlKey && e.key === "Enter" && k.settings.submitShortcut) { e.preventDefault(); k.submit(); }
       else if (e.altKey && (e.key === "=" || e.key === "+")) { e.preventDefault(); k.toggleMax(); }
-      else if (e.altKey && e.code === "KeyF") { e.preventDefault(); k.toggleFullscreen(); }
+      else if (e.altKey && !e.shiftKey && e.code === "KeyF") { e.preventDefault(); k.toggleFullscreen(); }
       else if (e.altKey && e.code === "KeyW") { e.preventDefault(); k.closeActiveTab(); }
     };
     window.addEventListener("keydown", onKey);
@@ -494,6 +494,8 @@ export default function Workspace({ problemId, problem, nav, user, samples, html
     assistRef.current = assist;
     editor.onDidDispose(() => { assist.dispose(); assistRef.current = null; });
     editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Quote, () => keys.current.settings.runShortcut && keys.current.run());
+    const format = () => editor.getAction("editor.action.formatDocument")?.run();
+    editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyMod.Alt | monaco.KeyCode.KeyL, format); // giống CLion / IntelliJ; Shift+Alt+F có sẵn trong Monaco
     editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => keys.current.settings.submitShortcut && keys.current.submit());
   }
   function defineThemes(monaco) {
@@ -567,6 +569,7 @@ export default function Workspace({ problemId, problem, nav, user, samples, html
         <span className="flex-1" />
         <NavIcon label="Ghi chú bài nộp" onClick={toggleNote} className="size-6 rounded-[5px]"><Bookmark /></NavIcon>
         <NavIcon label="Lấy code nộp gần nhất" onClick={retrieveLast} className="size-6 rounded-[5px]"><Braces /></NavIcon>
+        <NavIcon label="Format code (Shift+Alt+F)" onClick={() => editorRef.current?.getAction("editor.action.formatDocument")?.run()} className="size-6 rounded-[5px]"><WandSparkles /></NavIcon>
         <NavIcon label="Đưa về code khung ban đầu" onClick={resetCode} className="size-6 rounded-[5px]"><RotateCcw /></NavIcon>
         <NavIcon label={fullscreen ? "Thoát toàn màn hình (Alt+F)" : "Toàn màn hình (Alt+F)"} onClick={toggleFullscreen} className="size-6 rounded-[5px]">{fullscreen ? <Shrink /> : <Expand />}</NavIcon>
       </div>

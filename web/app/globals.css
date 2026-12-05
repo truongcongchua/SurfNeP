@@ -454,3 +454,7 @@ body:has(.lc-shell) { overflow: hidden; }
 
 /* Monaco giả định box-sizing mặc định (content-box); quy tắc `* { box-sizing: border-box }` ở trên làm vùng chọn/con trỏ lệch khỏi chữ. */
 .monaco-editor, .monaco-editor *, .monaco-editor *::before, .monaco-editor *::after { box-sizing: content-box; }
+
+/* Tooltip nút của Monaco (vd. "Close (Escape)" trên khung tìm kiếm) không được nhận chuột, nếu không nó che nút và nhấp nháy.
+   Không đụng tới hover tài liệu hàm (.monaco-hover thường) vì cần cuộn được. */
+.monaco-hover.workbench-hover, .workbench-hover { pointer-events: none !important; }
