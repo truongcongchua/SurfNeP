@@ -173,6 +173,7 @@ class Conn:
         self.name = name
         self.buf = b""
         self.eof = False
+        self.quickack = sock is None  # chỉ client do bộ chấm chủ động kết nối; socket server giả giữ nguyên
         if sock is not None:  # kết nối do server giả accept()
             self.sock = sock
         else:
@@ -247,6 +248,13 @@ class Conn:
             chunk = self.sock.recv(65536)
         except (ConnectionResetError, OSError):
             chunk = b""
+        if self.quickack:
+            # ACK ngay (không chờ delayed-ACK): bài nộp gọi send() hai lần cho một phản hồi (nội dung rồi dấu xuống dòng)
+            # sẽ bị Nagle giữ gói thứ hai tới khi ta ACK -> mỗi lượt chậm ~5ms. Không phải lỗi của bài nộp.
+            try:
+                self.sock.setsockopt(socket.IPPROTO_TCP, socket.TCP_QUICKACK, 1)
+            except OSError:
+                pass
         if not chunk:
             self.eof = True
         self.buf += chunk

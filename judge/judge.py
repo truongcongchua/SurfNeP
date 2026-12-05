@@ -188,7 +188,7 @@ def judge(problem_dir, source_path, wall_timeout=180, genout=False, samples_only
             *(["-e", "NJ_CUSTOM=1", "-v", f"{cdir}:/judge/custom:ro"] if custom is not None else []),
             "--network", "none",            # không ra Internet, chỉ có loopback
             "--pids-limit", "128",          # chặn fork bomb
-            "--memory", "512m", "--cpus", "1",
+            "--memory", "512m", "--cpus", os.environ.get("NJ_CPUS", "1"),
             "--read-only", "--tmpfs", "/tmp:exec,size=64m",
             "--init",                       # tini làm PID 1: dọn tiến trình mồ côi (zombie) của bài nộp
             # Runner là root nhưng chỉ giữ đủ quyền để hạ bài nộp xuống user sandbox, dọn/giết tiến trình của nó.
