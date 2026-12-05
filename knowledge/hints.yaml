@@ -250,6 +250,38 @@ thread-args:
   - |-
     Đừng truyền `&i`: vòng `for` tăng `i` trước khi luồng mới chạy, nên nhiều luồng cùng đọc một giá trị `i` và các ô còn lại không ai tính. Đừng `join` ngay trong vòng tạo (các luồng chạy lần lượt). Dùng `long long` cho cả mảng và `printf("%lld\n", ...)` vì bình phương tới `10^18`.
 
+thread-mutex-log:
+  - |-
+    "Ghi `logbuf[n]` rồi tăng `n`" là **hai bước phụ thuộc nhau**. Nếu hai luồng chen vào giữa, cả hai cùng thấy `n = 5`, cùng ghi vào ô 5 rồi cùng tăng lên 6: một lần ghi biến mất. Cả hai bước phải nằm trong **một** vùng loại trừ lẫn nhau.
+  - |-
+    `pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;` đặt **ngoài mọi hàm** (mọi luồng cùng khóa một ổ). Trong vòng ghi: `pthread_mutex_lock(&lock); logbuf[n] = id; sched_yield(); n++; pthread_mutex_unlock(&lock);`. Mỗi `lock` có đúng một `unlock`.
+  - |-
+    Luồng `i` nhận `&ids[i]` (mảng `int ids[16]`, mỗi luồng một phần tử), đừng truyền `&i`. Sau vòng tạo luồng là một vòng `pthread_join` riêng, rồi mới đếm `count[i]` và in. Đừng khai báo mutex trong `worker`: mỗi luồng một ổ khóa riêng thì không ai chặn ai.
+
+thread-stock:
+  - |-
+    Hai chuyện cùng lúc: kho `stock` **dùng chung** cho mọi client (một biến toàn cục + một mutex toàn cục), còn `MINE` thuộc về **từng client** (biến cục bộ của hàm luồng). Lệnh `BUY k` là "kiểm tra `stock >= k` rồi trừ": phải làm cả hai trong **một lần khóa**.
+  - |-
+    Hàm `buy(k, &left)`: `lock; if (stock >= k) { usleep(1000); stock -= k; ok = 1; } left = stock; unlock; return ok;`. `usleep(1000)` nằm trong vùng khóa (nó là khoảng hở mà bài cố tình tạo ra). Gửi `OK left` hoặc `SOLDOUT` **sau khi mở khóa**, bằng `left` đã đọc trong vùng khóa.
+  - |-
+    Kiểm tra `<k>` bằng vòng `for` qua từng ký tự `'0'..'9'` (độ dài 1..4, giá trị `>= 1`), không dùng `atoi`. Khung ghép dòng, `malloc` ô `int` cho `fd`, `pthread_detach`, luồng tự `close(fd)`: như `thread-echo`. Lệnh khác nữa là `ERR`, đừng đóng kết nối.
+
+prethread-echo:
+  - |-
+    Khác `thread-echo`: **không tạo luồng khi có client**. Luồng chính tạo sẵn đúng `K` luồng, mỗi luồng lặp `accept` trên **cùng một `listener`** (biến toàn cục). Giới hạn `K` client đồng thời đến từ chính số luồng, không cần bộ đếm.
+  - |-
+    `worker`: `idx = *(int *)arg; free(arg);` rồi `while (1) { fd = accept(listener, NULL, NULL); if (fd < 0) continue; gửi "WELCOME idx\n"; while ((n = recv(fd, buf, sizeof buf, 0)) > 0) send(fd, buf, n, 0); close(fd); }`. Luồng chính tạo `K` luồng (mỗi luồng một ô `malloc` chứa `i + 1`) rồi `pthread_join` để tiến trình không thoát.
+  - |-
+    Lỗi hay gặp: truyền `&i` (số thứ tự sai), quên `while (1)` (luồng chết sau client đầu), quên `close(fd)` (rò rỉ fd vì luồng sống mãi), `main` return sớm. Gửi trả bằng đúng `n` byte, không dùng `strlen`.
+
+thread-client:
+  - |-
+    Mỗi luồng làm một nửa việc, mỗi nửa bạn đã làm ở một bài khởi động: luồng phụ là `tcp-client-print` (`recv` → `fwrite` + `fflush`), luồng chính là `tcp-client-stdin` (`read(STDIN_FILENO)` → `send` đúng `n` byte). Socket là biến toàn cục `sock`.
+  - |-
+    Chỗ khó là **kết thúc**. Server đóng thì luồng phụ ra khỏi vòng `recv`, nhưng luồng chính vẫn đang chờ bàn phím: tiến trình sống mãi. Cuối hàm của luồng phụ gọi `exit(0)` (kết thúc cả tiến trình). Ngược lại stdin EOF: `read` trả 0 thì luồng chính `close(sock)` rồi `return 0`.
+  - |-
+    Dùng `pthread_detach` sau `pthread_create` rồi vào vòng đọc bàn phím ngay. `pthread_join` trước vòng đọc là chặn luồng chính mãi. Đừng `fgets` (dừng ở `0x00`, đợi `\n`) và đừng `printf("%s")`: dùng `read`/`fwrite`.
+
 thread-slow-hello:
   - |-
     Giống `tcp-hello-loop` nhưng mỗi client có một luồng riêng. `sleep(1)` làm cho cả hai lỗi kinh điển (phục vụ lần lượt, truyền `&client`) lộ ra ngay.
@@ -569,3 +601,27 @@ library-engine:
     `SEARCH`: tên sách **chứa** từ khóa, không phân biệt hoa thường (hạ chữ thường cả hai rồi `strstr`, hoặc tự duyệt). Không sách nào khớp thì `404 NOT_FOUND`, ngược lại `200 OK`, các dòng `mã|tên|số bản còn`, rồi `END`.
   - |-
     Thứ tự kiểm tra `BORROW`: 400 → 401 → 404 (mã sách) → 409 ALREADY → 403 LIMIT → 409 NOT_AVAILABLE. `RETURN` ở giữa danh sách thì dồn các cuốn sau lên để giữ thứ tự.
+
+tcp-line-server:
+  - |-
+    Mỗi client cần **một bộ đệm riêng** (biến cục bộ trong hàm phục vụ client, không phải `static`). Hãy nghĩ theo vòng lặp: `recv` thêm vào cuối bộ đệm → cắt mọi dòng hoàn chỉnh đang có → dồn phần dư (chưa có `\n`) về đầu bộ đệm → `recv` tiếp.
+  - |-
+    Dùng `memchr(buf, '\n', buflen)` để tìm cuối dòng; xử lý **hết** các dòng trong bộ đệm rồi mới `recv` lần nữa (một lần `recv` có thể mang hàng chục dòng). Sau mỗi dòng: `memmove(buf, nl + 1, buflen - (n + 1))` và giảm `buflen`. Nếu `recv` trả `<= 0` thì thoát, bỏ phần dư.
+  - |-
+    Bỏ **đúng một** `\r` cuối dòng (`if (len > 0 && line[len-1] == '\r') len--`). `QUIT` so bằng độ dài + `memcmp` (hoặc `strcmp` sau khi kết thúc chuỗi), phân biệt hoa thường. Bộ đếm `k` đặt lại về 0 ở mỗi client, và `QUIT` không tăng `k`. Sau `QUIT` gửi `BYE\n` rồi `return`, bỏ mọi byte còn lại.
+
+tcp-read-count:
+  - |-
+    Khác bài `tcp-read-block`: ở đây không có dòng đánh dấu cuối, mà **dòng đầu cho biết số dòng còn lại**. Cần hàm `read_line` (ghép từ nhiều lần `recv`, giữ phần dư) đã làm ở `tcp-recv-line`.
+  - |-
+    Khung: `connect` → `send(sock, "HISTORY\n", 8, 0)` → `read_line` lấy dòng đầu và in → phân tích dòng đó: `strncmp(line, "200 OK ", 7) == 0`, phần sau là 1–4 chữ số và hết dòng → được `k` → lặp đúng `k` lần `read_line` + in → `close`, `return 0`.
+  - |-
+    Chỉ phân tích `k` **sau khi đã có đủ dòng đầu** (đã gặp `\n`); `200 OK 1` có thể mới là nửa dòng của `200 OK 12`. Tự duyệt từng ký tự số (đừng dùng `atoi` trên `"3 x"`). Dòng đầu không đúng dạng thì dừng ngay, không đọc thêm. Không được đọc tới EOF: server giữ kết nối mở.
+
+tcp-put-get:
+  - |-
+    Hai việc nối nhau trên cùng một bộ đệm: (1) đọc **một dòng** `PUT <tên> <n>`, (2) lấy tiếp **đúng `n` byte** *sau* dòng đó. Phần dư trong bộ đệm sau khi cắt dòng chính là đầu khối dữ liệu (có khi là cả khối và cả lệnh sau).
+  - |-
+    Bộ đệm phải chứa được 65536 byte dữ liệu. Sau khi cắt dòng lệnh (`memchr` tìm `\n`, rồi `memmove` bỏ dòng khỏi đầu bộ đệm), lặp `while (buflen < n) recv(...)` rồi `memcpy` đúng `n` byte sang vùng cấp bằng `malloc` và `memmove` bỏ `n` byte đó khỏi bộ đệm. Dữ liệu chứa byte 0 và `\n`: không dùng `strlen`/`strcpy`/`sscanf` trên nó.
+  - |-
+    Chỉ ghi/ghi đè vào kho **sau khi đủ `n` byte**; client đóng giữa chừng thì giữ nguyên giá trị cũ. Kho đầy với tên mới: vẫn phải bỏ `n` byte rồi mới trả `409`. `PUT` sai cú pháp: trả `400` rồi **đóng** (không biết khối dài bao nhiêu); lệnh sai khác (`GET a b`, dòng trống...) chỉ trả `400` và đọc tiếp. Đặt lại bộ đệm khi sang client mới.
