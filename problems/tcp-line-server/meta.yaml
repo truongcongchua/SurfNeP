@@ -1,0 +1,11 @@
+id: tcp-line-server
+title: Server trả lời từng dòng lệnh
+difficulty: easy
+chapter: 2
+topics: [TCP, Stream Framing, Protocol Design]
+prerequisites: [tcp-recv-line, tcp-echo]
+ref: "Lecture notes §2.3 (recv và ranh giới thông điệp), §4.3 (giao thức theo dòng); khởi động cho select-line-len và các server thi thử"
+type: server
+args: ["{port}"]
+test_timeout: 6
+concepts: [tcp-stream, protocol-design]

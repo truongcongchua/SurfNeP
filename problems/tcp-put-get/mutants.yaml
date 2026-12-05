@@ -1,0 +1,90 @@
+- id: no-409-consume
+  why: "Kho đầy: trả 409 nhưng không tiêu thụ n byte dữ liệu (bị hiểu thành lệnh)"
+  replace: [["                consume(n);  // vẫn phải đọc hết dữ liệu\n", ""]]
+- id: lost-leftover-body
+  why: "Vứt phần dư trong bộ đệm sau dòng PUT (đầu khối dữ liệu đã nằm sẵn trong đó)"
+  replace: [["            while (buflen < n)\n                if (!fill(client)) return;  // chưa đủ: không lưu", "            buflen = 0;\n            while (buflen < n)\n                if (!fill(client)) return;"]]
+- id: body-single-recv
+  why: "Chỉ một lần recv cho khối dữ liệu (không lặp tới đủ n byte)"
+  replace: [["            while (buflen < n)\n                if (!fill(client)) return;  // chưa đủ: không lưu", "            if (buflen < n) fill(client);\n            if (buflen < n) n = buflen;"]]
+- id: max-65535
+  why: "Từ chối n = 65536 (so sánh >=)"
+  replace: [["return v > MAX_BLOB ? -1 : v;", "return v >= MAX_BLOB ? -1 : v;"]]
+- id: max-unbounded
+  why: "Không giới hạn n tối đa 65536"
+  replace: [["return v > MAX_BLOB ? -1 : v;", "return v;"]]
+- id: zero-invalid
+  why: "Từ chối n = 0"
+  replace: [["return v > MAX_BLOB ? -1 : v;", "return (v > MAX_BLOB || v == 0) ? -1 : v;"]]
+- id: len-7-digits
+  why: "Cho phép n tới 7 chữ số (0000005)"
+  replace: [["if (len < 1 || len > 6) return -1;", "if (len < 1 || len > 7) return -1;"]]
+- id: put-no-name-check
+  why: "PUT không kiểm tra tên hợp lệ"
+  replace: [["if (nt == 3 && valid_name(tok[1])) n = parse_len(tok[2]);", "if (nt == 3) n = parse_len(tok[2]);"]]
+- id: put-extra-token
+  why: "PUT chấp nhận thừa thành phần"
+  replace: [["if (nt == 3 && valid_name(tok[1])) n = parse_len(tok[2]);", "if (nt >= 3 && valid_name(tok[1])) n = parse_len(tok[2]);"]]
+- id: name-33
+  why: "Tên tối đa 33 ký tự"
+  replace: [["if (len < 1 || len > 32) return 0;", "if (len < 1 || len > 33) return 0;"]]
+- id: name-no-dot
+  why: "Tên không được chứa dấu chấm"
+  replace: [["c == '.' || c == '_' ||", "c == '_' ||"]]
+- id: name-slash-ok
+  why: "Tên được chứa '/'"
+  replace: [["c == '-';", "c == '-' || c == '/';"]]
+- id: get-no-name-check
+  why: "GET không kiểm tra tên hợp lệ"
+  replace: [["strcmp(tok[0], \"GET\") == 0 && nt == 2 && valid_name(tok[1])", "strcmp(tok[0], \"GET\") == 0 && nt == 2"]]
+- id: get-extra-tokens
+  why: "GET chấp nhận thừa thành phần"
+  replace: [["strcmp(tok[0], \"GET\") == 0 && nt == 2 && valid_name(tok[1])", "strcmp(tok[0], \"GET\") == 0 && nt >= 2 && valid_name(tok[1])"]]
+- id: quit-extra
+  why: "QUIT chấp nhận thừa thành phần"
+  replace: [["strcmp(tok[0], \"QUIT\") == 0 && nt == 1", "strcmp(tok[0], \"QUIT\") == 0"]]
+- id: no-close-after-quit
+  why: "Gửi 200 BYE nhưng không đóng kết nối"
+  replace: [["            reply(client, \"200 BYE\\n\");\n            return;", "            reply(client, \"200 BYE\\n\");"]]
+- id: bad-put-keeps-open
+  why: "PUT sai cú pháp: trả 400 nhưng không đóng, đọc tiếp"
+  replace: [["                return;  // không biết có bao nhiêu byte dữ liệu theo sau: đóng", "                continue;"]]
+- id: bad-cmd-closes
+  why: "Lệnh sai (không phải PUT) cũng đóng kết nối"
+  replace: [["        } else {\n            reply(client, \"400 BAD_REQUEST\\n\");\n        }", "        } else {\n            reply(client, \"400 BAD_REQUEST\\n\");\n            return;\n        }"]]
+- id: no-overwrite
+  why: "PUT tên đã có thì giữ giá trị cũ"
+  replace: [["            free(e->data);\n            e->data = copyd;\n            e->len = n;", "            if (!e->data) {\n                e->data = copyd;\n                e->len = n;\n            }"]]
+- id: incomplete-body-truncates
+  why: "Khối chưa nhận đủ làm hỏng giá trị cũ của tên"
+  replace: [["                if (!fill(client)) return;  // chưa đủ: không lưu", "                if (!fill(client)) {\n                    struct entry *e2 = find(tok[1]);\n                    if (e2) e2->len = 0;\n                    return;\n                }"]]
+- id: limit-99
+  why: "Kho chỉ chứa 99 tên"
+  replace: [["nstore == MAX_NAMES)", "nstore == MAX_NAMES - 1)"]]
+- id: full-blocks-overwrite
+  why: "Kho đầy: từ chối cả PUT ghi đè tên đã có"
+  replace: [["if (!e && nstore == MAX_NAMES) {", "if (nstore == MAX_NAMES) {"]]
+- id: leak-buffer-between-clients
+  why: "Không đặt lại bộ đệm khi sang client mới"
+  replace: [["    buflen = 0;  // dữ liệu thừa của client trước không được lọt sang client này\n", ""]]
+- id: no-cr-strip
+  why: "Không bỏ \\r cuối dòng lệnh"
+  replace: [["        if (l > 0 && line[l - 1] == '\\r') line[l - 1] = 0;\n", ""]]
+- id: body-strncpy
+  why: "Sao chép khối bằng strncpy: mất mọi byte sau byte 0x00"
+  replace: [["            memcpy(copyd, buf, n);", "            strncpy((char *)copyd, (char *)buf, n);"]]
+- id: get-strnlen
+  why: "GET gửi khối theo độ dài chuỗi C: dừng ở byte 0x00"
+  replace: [["if (e->len > 0) send(client, e->data, e->len, 0);", "if (e->len > 0) send(client, e->data, strnlen((char *)e->data, e->len), 0);"]]
+- id: put-prefix-match
+  why: "Nhận mọi lệnh bắt đầu bằng PUT (PUTX)"
+  replace: [["if (strcmp(tok[0], \"PUT\") == 0) {", "if (strncmp(tok[0], \"PUT\", 3) == 0) {"]]
+- id: get-case-insensitive
+  why: "GET không phân biệt hoa thường"
+  replace: [["strcmp(tok[0], \"GET\") == 0 && nt == 2", "strcasecmp(tok[0], \"GET\") == 0 && nt == 2"]]
+- id: no-close
+  why: "Quên close(client) sau khi phục vụ xong"
+  replace: [["        serve(client);\n        close(client);", "        serve(client);"]]
+- id: small-buffer
+  why: "Bộ đệm 8192 byte nhưng vẫn nhận n tới 65536"
+  replace: [["#define BUF_SIZE (MAX_BLOB + 4096)", "#define BUF_SIZE 8192"]]

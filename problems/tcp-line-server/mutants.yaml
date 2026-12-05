@@ -1,0 +1,57 @@
+- id: no-counter-reset-global
+  why: "Bộ đếm k và bộ đệm là biến toàn cục: không đặt lại khi sang client mới"
+  replace: [["void serve(int client) {\n    char buf[BUF_SIZE];  // dữ liệu đã nhận nhưng chưa xử lý; mỗi lần serve có bản riêng\n    int buflen = 0;\n    int k = 0;           // số thứ tự dòng trong kết nối này", "char buf[BUF_SIZE];\nint buflen = 0;\nint k = 0;\nvoid serve(int client) {"]]
+- id: leftover-leaks
+  why: "Bộ đệm static, không xóa khi sang client mới (phần dư của client trước lọt sang)"
+  replace: [["    char buf[BUF_SIZE];  // dữ liệu đã nhận nhưng chưa xử lý; mỗi lần serve có bản riêng\n    int buflen = 0;", "    static char buf[BUF_SIZE];\n    static int buflen = 0;"]]
+- id: counter-not-reset
+  why: "Số thứ tự k là static: không đặt lại về 0 cho kết nối mới"
+  replace: [["    int k = 0;           // số thứ tự dòng trong kết nối này", "    static int k = 0;"]]
+- id: only-first-line
+  why: "Chỉ xử lý dòng đầu tiên của mỗi lần recv, bỏ phần dính phía sau"
+  replace: [["        // Giữ phần dư (dòng chưa đủ) ở đầu bộ đệm\n        memmove(buf, buf + start, buflen - start);\n        buflen -= start;", "        buflen = 0;"]]
+- id: drop-partial
+  why: "Vứt phần dư (dòng chưa đủ) sau mỗi lần recv"
+  replace: [["        memmove(buf, buf + start, buflen - start);\n        buflen -= start;", "        buflen = 0;"]]
+- id: reply-on-partial
+  why: "Trả lời cả dòng chưa có \\n khi hết dữ liệu của lần recv"
+  replace: [["            if (!nl) break;", "            if (!nl) { if (buflen - start > 0) nl = buf + buflen; else break; }"]]
+- id: no-cr-strip
+  why: "Không bỏ \\r cuối dòng"
+  replace: [["            if (len > 0 && line[len - 1] == '\\r') len--;\n", ""]]
+- id: strip-all-cr
+  why: "Bỏ mọi \\r cuối dòng thay vì đúng một"
+  replace: [["            if (len > 0 && line[len - 1] == '\\r') len--;", "            while (len > 0 && line[len - 1] == '\\r') len--;"]]
+- id: quit-prefix
+  why: "Coi mọi dòng bắt đầu bằng QUIT là QUIT"
+  replace: [["if (len == 4 && memcmp(line, \"QUIT\", 4) == 0)", "if (len >= 4 && memcmp(line, \"QUIT\", 4) == 0)"]]
+- id: quit-case-insensitive
+  why: "QUIT không phân biệt hoa thường"
+  replace: [["if (len == 4 && memcmp(line, \"QUIT\", 4) == 0)", "if (len == 4 && strncasecmp(line, \"QUIT\", 4) == 0)"]]
+- id: quit-counted
+  why: "QUIT cũng được đếm vào số thứ tự (không ảnh hưởng nếu đóng ngay, nên đếm trước để sai khi dính phía trước)"
+  replace: [["            if (len == 4 && memcmp(line, \"QUIT\", 4) == 0) {\n                send(client, \"BYE\\n\", 4, 0);\n                return;\n            }\n            k++;", "            k++;\n            if (len == 4 && memcmp(line, \"QUIT\", 4) == 0) {\n                char b[16];\n                int bl = sprintf(b, \"%d BYE\\n\", k);\n                send(client, b, bl, 0);\n                return;\n            }"]]
+- id: k-from-zero
+  why: "Đếm từ 0 thay vì 1"
+  replace: [["            k++;\n            char reply", "            char reply"], ["int r = sprintf(reply, \"%d \", k);", "int r = sprintf(reply, \"%d \", k++);"]]
+- id: no-uppercase
+  why: "Không đổi chữ hoa"
+  replace: [["reply[r++] = (line[i] >= 'a' && line[i] <= 'z') ? line[i] - 'a' + 'A' : line[i];", "reply[r++] = line[i];"]]
+- id: upper-too-wide
+  why: "Đổi cả ký tự ngoài a-z (dải 'a'..'~')"
+  replace: [["line[i] <= 'z') ?", "line[i] <= '~') ?"]]
+- id: no-quit-close
+  why: "Gửi BYE nhưng không đóng kết nối (vẫn đọc tiếp)"
+  replace: [["                send(client, \"BYE\\n\", 4, 0);\n                return;", "                send(client, \"BYE\\n\", 4, 0);\n                continue;"]]
+- id: no-close
+  why: "Quên close(client) sau khi phục vụ xong"
+  replace: [["        serve(client);\n        close(client);", "        serve(client);"]]
+- id: small-buffer
+  why: "Bộ đệm dòng nhỏ (512 byte) khi xử lý dòng dài tới 1000 byte"
+  replace: [["#define BUF_SIZE 4096", "#define BUF_SIZE 512"]]
+- id: no-newline-in-reply
+  why: "Thiếu \\n cuối câu trả lời"
+  replace: [["            reply[r++] = '\\n';\n", ""]]
+- id: blank-no-space
+  why: "Dòng trống trả '<k>' không có dấu cách"
+  replace: [["int r = sprintf(reply, \"%d \", k);", "int r = sprintf(reply, len ? \"%d \" : \"%d\", k);"]]

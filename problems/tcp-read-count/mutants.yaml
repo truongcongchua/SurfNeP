@@ -1,0 +1,48 @@
+- id: reads-until-eof
+  why: "Đọc tới khi server đóng thay vì dừng sau dòng thứ k (treo khi server giữ kết nối)"
+  replace: [["        for (int i = 0; i < count; i++) {", "        for (int i = 0; count >= 0; i++) {"]]
+- id: off-by-one-less
+  why: "Đọc k-1 dòng dữ liệu"
+  replace: [["        for (int i = 0; i < count; i++) {", "        for (int i = 0; i < count - 1; i++) {"]]
+- id: off-by-one-more
+  why: "Đọc k+1 dòng dữ liệu"
+  replace: [["        for (int i = 0; i < count; i++) {", "        for (int i = 0; i <= count && count >= 0; i++) {"]]
+- id: no-first-line-print
+  why: "Không in dòng đầu"
+  replace: [["        puts(line);\n        int count", "        int count"]]
+- id: prefix-only
+  why: "Coi '200 OK <chữ số>...' là đếm dù sau số còn ký tự thừa (200 OK 3 x)"
+  replace: [["if (digits < 1 || digits > 4 || *p != 0) return -1;", "if (digits < 1 || digits > 4) return -1;"]]
+- id: digits-unbounded
+  why: "Không giới hạn số chữ số của k (200 OK 12345 bị coi là đếm)"
+  replace: [["if (digits < 1 || digits > 4 || *p != 0) return -1;", "if (digits < 1 || *p != 0) return -1;"]]
+- id: ok-case-insensitive
+  why: "Không phân biệt hoa thường '200 ok 3'"
+  replace: [["    if (strncmp(line, \"200 OK \", 7) != 0) return -1;", "    if (strncasecmp(line, \"200 OK \", 7) != 0) return -1;"]]
+- id: always-count-line
+  why: "Mọi dòng đầu đều thử đọc thêm 1 dòng (không dừng ở dòng lỗi)"
+  replace: [["        int count = parse_count(line);", "        int count = parse_count(line);\n        if (count < 0) count = 1;"]]
+- id: drops-leftover
+  why: "Vứt phần dư trong bộ đệm sau mỗi dòng"
+  replace: [["            memmove(buf, nl + 1, buflen - (n + 1));\n            buflen -= n + 1;", "            buflen = 0;"]]
+- id: small-line-buffer
+  why: "Bộ đệm dòng chỉ 512 byte"
+  replace: [["    char line[8192];\n    if (read_line", "    char line[512];\n    if (read_line"]]
+- id: small-recv-buffer
+  why: "Bộ đệm nhận 256 byte: dòng dài 1000 byte không bao giờ đủ"
+  replace: [["static char buf[8192];", "static char buf[256];"]]
+- id: send-no-newline
+  why: "Gửi HISTORY không có \\n"
+  replace: [["send(client_socket, \"HISTORY\\n\", 8, 0);", "send(client_socket, \"HISTORY\", 7, 0);"]]
+- id: send-crlf
+  why: "Gửi HISTORY\\r\\n"
+  replace: [["send(client_socket, \"HISTORY\\n\", 8, 0);", "send(client_socket, \"HISTORY\\r\\n\", 9, 0);"]]
+- id: send-twice
+  why: "Gửi HISTORY hai lần"
+  replace: [["    send(client_socket, \"HISTORY\\n\", 8, 0);\n", "    send(client_socket, \"HISTORY\\n\", 8, 0);\n    send(client_socket, \"HISTORY\\n\", 8, 0);\n"]]
+- id: exit-zero-on-refused
+  why: "Không kết nối được vẫn thoát mã 0"
+  replace: [["        perror(\"connect\");\n        close(client_socket);\n        exit(EXIT_FAILURE);", "        perror(\"connect\");\n        close(client_socket);\n        exit(0);"]]
+- id: exit-1-on-close
+  why: "Server đóng giữa chừng thì thoát mã 1"
+  replace: [["            if (!read_line(client_socket, line)) break;", "            if (!read_line(client_socket, line)) { close(client_socket); return 1; }"]]

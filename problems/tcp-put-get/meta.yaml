@@ -1,0 +1,11 @@
+id: tcp-put-get
+title: Kho dữ liệu PUT/GET (dòng lệnh rồi tới khối byte)
+difficulty: hard
+chapter: 2
+topics: [TCP, Stream Framing, Protocol Design, Byte Order]
+prerequisites: [tcp-line-server, length-prefix]
+ref: "Lecture notes §2.3, §4.2.1 (Content-Length trong HTTP), §4.3; nền cho PRINT/120 FILE <n> của BTL và đọc thân POST của fly-web"
+type: server
+args: ["{port}"]
+test_timeout: 8
+concepts: [tcp-stream, length-prefix-struct, protocol-design]
