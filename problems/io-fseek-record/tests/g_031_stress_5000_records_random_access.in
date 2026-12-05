@@ -1,0 +1,11 @@
+MK big.bin 5000
+COUNT big.bin
+GETR big.bin 4999
+GETR big.bin 2500
+GETR big.bin 0
+PUTR big.bin 4999 -1 last 1.5
+PUTR big.bin 2500 -2 mid 2.5
+PUTR big.bin 5000 -3 appended 3.5
+COUNT big.bin
+GETR big.bin 5000
+HASH big.bin

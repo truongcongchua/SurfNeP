@@ -1,0 +1,4 @@
+W a.bin -
+CALL a.bin b.bin
+CAT b.bin
+EXISTS b.bin

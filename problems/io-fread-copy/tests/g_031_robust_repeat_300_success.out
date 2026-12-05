@@ -1,0 +1,2 @@
+REPEAT 300 first=100 last=100
+FILE b.bin 100 hash=5ca7581a242be567

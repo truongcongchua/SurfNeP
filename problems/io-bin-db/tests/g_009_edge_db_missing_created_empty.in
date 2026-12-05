@@ -1,0 +1,4 @@
+W cmds.in -
+RUN nofile.db cmds.in
+DUMP nofile.db
+EXISTS nofile.db.tmp

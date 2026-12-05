@@ -1,0 +1,10 @@
+id: io-open-read-write
+title: Chép tệp bằng open, read, write (file descriptor)
+difficulty: easy
+chapter: 1
+topics: [File I/O, open, read, write, close, File Descriptor]
+prerequisites: [io-fread-copy]
+ref: "Lab08 (open, read, write, close); luyện hàm đọc ghi cấp thấp: cờ O_*, quyền 0644, read trả 0 là hết tệp"
+type: function
+test_timeout: 6
+concepts: [file-io, io-functions]

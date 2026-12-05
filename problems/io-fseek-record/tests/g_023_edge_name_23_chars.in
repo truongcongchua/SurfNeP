@@ -1,0 +1,3 @@
+MK f.bin 2
+PUTR f.bin 1 1 nnnnnnnnnnnnnnnnnnnnnnn 1.5
+GETR f.bin 1

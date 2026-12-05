@@ -1,0 +1,7 @@
+ret=0
+ret=0
+FILE f.bin 160 hash=86c1705a8091b9d2
+ret=0
+rec: 10 first 1.50
+ret=0
+rec: 11 last 2.50

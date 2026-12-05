@@ -1,0 +1,3 @@
+W a.bin 006162630064656600
+CALL a.bin b.bin
+CAT b.bin

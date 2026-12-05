@@ -1,0 +1,7 @@
+OK 1 u0 0.00
+BYE
+ret=2
+SIZE 96
+row 0: 1 u0 0.00 0
+row 1: 2 u1 2.50 0
+EXISTS db.bin.tmp 0

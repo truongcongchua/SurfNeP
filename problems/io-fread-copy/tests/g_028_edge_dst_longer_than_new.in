@@ -1,0 +1,4 @@
+W a.bin 78
+GEN b.bin 20000 5
+CALL a.bin b.bin
+CAT b.bin

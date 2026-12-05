@@ -1,0 +1,3 @@
+GEN a.bin 16811 550055
+CALL a.bin b.bin
+HASH b.bin

@@ -1,0 +1,2 @@
+PUTR nofile.bin 0 1 x 1
+EXISTS nofile.bin

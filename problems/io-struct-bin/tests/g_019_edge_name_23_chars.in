@@ -1,0 +1,4 @@
+SAVE r.bin 1
+1 nnnnnnnnnnnnnnnnnnnnnnn 1.5
+HASH r.bin
+LOAD r.bin 3

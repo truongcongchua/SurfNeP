@@ -1,0 +1,32 @@
+MK f.bin 2
+PUTR f.bin 2 2 r2 2.5
+PUTR f.bin 3 3 r3 3.5
+PUTR f.bin 4 4 r4 4.5
+PUTR f.bin 5 5 r5 5.5
+PUTR f.bin 6 6 r6 6.5
+PUTR f.bin 7 7 r7 7.5
+PUTR f.bin 8 8 r8 8.5
+PUTR f.bin 9 9 r9 9.5
+PUTR f.bin 10 10 r10 10.5
+PUTR f.bin 11 11 r11 11.5
+PUTR f.bin 12 12 r12 12.5
+PUTR f.bin 13 13 r13 13.5
+PUTR f.bin 14 14 r14 14.5
+PUTR f.bin 15 15 r15 15.5
+PUTR f.bin 16 16 r16 16.5
+PUTR f.bin 17 17 r17 17.5
+PUTR f.bin 18 18 r18 18.5
+PUTR f.bin 19 19 r19 19.5
+PUTR f.bin 20 20 r20 20.5
+PUTR f.bin 21 21 r21 21.5
+PUTR f.bin 22 22 r22 22.5
+PUTR f.bin 23 23 r23 23.5
+PUTR f.bin 24 24 r24 24.5
+PUTR f.bin 25 25 r25 25.5
+PUTR f.bin 26 26 r26 26.5
+PUTR f.bin 27 27 r27 27.5
+PUTR f.bin 28 28 r28 28.5
+PUTR f.bin 29 29 r29 29.5
+COUNT f.bin
+GETR f.bin 29
+HASH f.bin

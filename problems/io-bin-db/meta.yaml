@@ -1,0 +1,10 @@
+id: io-bin-db
+title: CSDL bản ghi cố định trong tệp nhị phân
+difficulty: hard
+chapter: 2
+topics: [File I/O, fread, fwrite, fseek, rename, Struct, Persistence]
+prerequisites: [io-fseek-record, io-text-db]
+ref: "Lab08, lab10; tổng hợp nhóm hàm tệp nhị phân: sửa tại chỗ bằng fseek, đánh dấu xoá, dọn bằng tệp tạm và rename; khuôn mẫu cho wallets.txt/bookings của BTL"
+type: function
+test_timeout: 8
+concepts: [file-io, length-prefix-struct, io-functions]

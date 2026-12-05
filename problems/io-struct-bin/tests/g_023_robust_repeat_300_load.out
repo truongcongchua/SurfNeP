@@ -1,0 +1,6 @@
+ret=3
+REPEAT 300 first=3 last=3
+ret=3
+0: 1 An 100.50
+1: 2 Binh -3.00
+2: 3 Cuc 2.75

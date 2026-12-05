@@ -1,0 +1,10 @@
+id: io-fread-copy
+title: Chép tệp nhị phân theo khối (fread, fwrite)
+difficulty: medium
+chapter: 1
+topics: [File I/O, fread, fwrite, Binary]
+prerequisites: [io-fopen-copy]
+ref: "Lab08; luyện hàm đọc ghi: fread/fwrite trả SỐ PHẦN TỬ, dùng fread(buf, 1, n, fp) để đếm byte"
+type: function
+test_timeout: 6
+concepts: [file-io, io-functions]

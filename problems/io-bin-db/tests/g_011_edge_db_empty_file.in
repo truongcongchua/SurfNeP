@@ -1,0 +1,5 @@
+W db.bin -
+W cmds.in 434f554e540a4c4953540a47455420310a434f4d504143540a
+RUN db.bin cmds.in
+DUMP db.bin
+EXISTS db.bin.tmp

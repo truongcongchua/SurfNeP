@@ -1,0 +1,4 @@
+ret=-1
+EXISTS nodir/b.bin 0
+ret=3
+FILE ok.bin 3: abc

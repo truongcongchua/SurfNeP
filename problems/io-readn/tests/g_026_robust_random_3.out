@@ -1,0 +1,6 @@
+want=2 got=2 hash=9bd82b00c680a977 head=l0
+want=2 got=2 hash=9a62a100c5438b97 head=\x02\xbe
+want=1 got=1 hash=44bd3dd473cd162f head=\x16
+want=1645 got=1645 hash=7c094fad84dc7ee1 head=\xa0\x1e\xedw~je\x11\xaa\xe4O\xde\xf1\xdd\x9c\x81
+want=6 got=0
+tail got=0

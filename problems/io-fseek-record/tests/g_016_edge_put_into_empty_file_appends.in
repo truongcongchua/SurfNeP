@@ -1,0 +1,4 @@
+MK f.bin 0
+PUTR f.bin 0 5 only 1.25
+COUNT f.bin
+GETR f.bin 0

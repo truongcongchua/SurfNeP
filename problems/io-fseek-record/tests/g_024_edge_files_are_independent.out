@@ -1,0 +1,5 @@
+ret=0
+FILE a.bin 120 hash=080eb8db5b9b57a5
+FILE b.bin 200 hash=8cdd3cfe19ead3be
+ret=3
+ret=5

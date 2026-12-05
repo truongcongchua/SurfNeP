@@ -1,0 +1,9 @@
+OK
+ERR NOTFOUND
+ERR NOTFOUND
+ret=2
+SIZE 144
+row 0: 1 u0 0.00 0
+row 1: 2 u1 2.50 1
+row 2: 3 u2 5.00 0
+EXISTS db.bin.tmp 0

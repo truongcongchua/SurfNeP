@@ -1,0 +1,5 @@
+want=2 got=2 hash=9bac4b00c65ba4ec head=ab
+want=5 got=2 hash=9ba54500c6557c0c head=cd
+want=5 got=0
+want=5 got=0
+tail got=0

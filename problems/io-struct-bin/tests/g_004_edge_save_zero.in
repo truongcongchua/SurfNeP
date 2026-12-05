@@ -1,0 +1,3 @@
+SAVE r.bin 0
+HASH r.bin
+LOAD r.bin 5

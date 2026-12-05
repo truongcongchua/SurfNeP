@@ -1,0 +1,7 @@
+MK a.bin 3
+MK b.bin 5
+PUTR a.bin 1 1 aa 1
+HASH a.bin
+HASH b.bin
+COUNT a.bin
+COUNT b.bin

@@ -1,0 +1,27 @@
+- id: no-pointer-offset
+  why: "Mỗi lần đọc lại ghi vào đầu buf: các mảnh ghi đè nhau"
+  replace: [["read(fd, (char *)buf + got, n - got)", "read(fd, buf, n - got)"]]
+- id: no-remaining-count
+  why: "Luôn đọc n byte (không trừ phần đã đọc): đọc lấn dữ liệu kế tiếp và tràn buf"
+  replace: [["read(fd, (char *)buf + got, n - got)", "read(fd, (char *)buf + got, n)"]]
+- id: eof-returns-minus-one
+  why: "Hết dữ liệu giữa chừng trả -1 thay vì số byte đã đọc"
+  replace: [["        if (r == 0) break;", "        if (r == 0) return -1;"]]
+- id: eof-not-handled
+  why: "Không xử lý read trả 0: lặp vô hạn khi hết dữ liệu"
+  replace: [["        if (r == 0) break;\n", ""]]
+- id: always-returns-n
+  why: "Luôn trả n dù hết dữ liệu sớm"
+  replace: [["    return (ssize_t)got;", "    return (ssize_t)n;"]]
+- id: got-assigned-not-added
+  why: "got = r thay vì got += r"
+  replace: [["got += (size_t)r;", "got = (size_t)r;"]]
+- id: stops-at-first-short-read
+  why: "Dừng ngay khi một lần read trả ít hơn yêu cầu"
+  replace: [["        got += (size_t)r;", "        got += (size_t)r;\n        if ((size_t)r < n) break;"]]
+- id: off-by-one-need
+  why: "Chỉ đọc n-1 byte khi n > 1"
+  replace: [["    while (got < n) {", "    while (got + (n > 1) < n) {"]]
+- id: single-read
+  why: "Chỉ đọc một lần: dữ liệu đến từng mảnh thì thiếu"
+  replace: [["    while (got < n) {", "    for (int once = 0; got < n && !once; once = 1) {"]]

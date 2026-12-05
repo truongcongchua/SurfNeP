@@ -1,0 +1,5 @@
+W a.bin 616263
+CALL a.bin nodir/b.bin
+EXISTS nodir/b.bin
+CALL a.bin ok.bin
+CAT ok.bin

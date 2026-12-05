@@ -1,0 +1,4 @@
+MKB db.bin 3
+W cmds.in -
+RUN db.bin cmds.in
+DUMP db.bin

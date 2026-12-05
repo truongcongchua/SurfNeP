@@ -1,0 +1,11 @@
+OK
+OK
+OK 1 an 10.50
+OK 2 binh -3.00
+ERR NOTFOUND
+OK 2
+ret=2
+SIZE 96
+row 0: 1 an 10.50 0
+row 1: 2 binh -3.00 0
+EXISTS db.bin.tmp 0

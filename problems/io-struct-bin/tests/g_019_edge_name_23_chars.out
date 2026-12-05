@@ -1,0 +1,4 @@
+ret=1
+FILE r.bin 40 hash=7e6eb854faed8dad
+ret=1
+0: 1 nnnnnnnnnnnnnnnnnnnnnnn 1.50

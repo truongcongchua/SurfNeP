@@ -1,0 +1,5 @@
+ret=2
+FILE r.bin 80 hash=b9bd234400f87851
+ret=2
+0: 1 An 100.50
+1: 2 Binh -3.00

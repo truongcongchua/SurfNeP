@@ -1,0 +1,5 @@
+want=0 got=0
+want=0 got=0
+want=3 got=3 hash=e16801510db89efd head=abc
+want=0 got=0
+tail got=0

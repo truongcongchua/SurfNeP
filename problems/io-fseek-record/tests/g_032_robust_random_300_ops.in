@@ -1,0 +1,301 @@
+MK f.bin 20
+COUNT f.bin
+HASH f.bin
+COUNT f.bin
+PUTR f.bin 22 -2 r8 70.25
+COUNT f.bin
+COUNT f.bin
+PUTR f.bin 20 8 r98 13.25
+HASH f.bin
+HASH f.bin
+PUTR f.bin 12 1 r96 36.25
+GETR f.bin 14
+GETR f.bin 20
+PUTR f.bin 6 5 r49 87.25
+PUTR f.bin 16 5 r46 11.25
+HASH f.bin
+PUTR f.bin 15 -2 r82 30.25
+PUTR f.bin 8 -7 r55 63.25
+HASH f.bin
+HASH f.bin
+GETR f.bin 2
+COUNT f.bin
+GETR f.bin 6
+GETR f.bin 13
+COUNT f.bin
+GETR f.bin 22
+HASH f.bin
+GETR f.bin 23
+HASH f.bin
+COUNT f.bin
+PUTR f.bin 12 0 r45 26.25
+COUNT f.bin
+HASH f.bin
+COUNT f.bin
+HASH f.bin
+COUNT f.bin
+GETR f.bin 3
+HASH f.bin
+GETR f.bin 11
+GETR f.bin 19
+PUTR f.bin 4 -2 r60 73.25
+PUTR f.bin 10 1 r94 59.25
+GETR f.bin 0
+HASH f.bin
+COUNT f.bin
+COUNT f.bin
+PUTR f.bin 17 3 r70 97.25
+HASH f.bin
+HASH f.bin
+COUNT f.bin
+COUNT f.bin
+GETR f.bin 0
+PUTR f.bin 20 -6 r3 5.25
+COUNT f.bin
+HASH f.bin
+HASH f.bin
+HASH f.bin
+COUNT f.bin
+GETR f.bin 23
+COUNT f.bin
+COUNT f.bin
+GETR f.bin 16
+PUTR f.bin 7 -6 r33 79.25
+GETR f.bin 21
+COUNT f.bin
+HASH f.bin
+COUNT f.bin
+GETR f.bin 22
+HASH f.bin
+PUTR f.bin -1 7 r41 21.25
+GETR f.bin 15
+GETR f.bin 14
+PUTR f.bin 3 -7 r10 16.25
+COUNT f.bin
+HASH f.bin
+PUTR f.bin 21 0 r58 47.25
+GETR f.bin 14
+GETR f.bin 3
+COUNT f.bin
+PUTR f.bin 8 -9 r83 62.25
+HASH f.bin
+PUTR f.bin -1 4 r75 39.25
+HASH f.bin
+HASH f.bin
+PUTR f.bin 24 -8 r84 57.25
+GETR f.bin 2
+COUNT f.bin
+HASH f.bin
+PUTR f.bin 0 4 r57 45.25
+HASH f.bin
+GETR f.bin 9
+GETR f.bin 22
+HASH f.bin
+PUTR f.bin 6 -7 r73 69.25
+GETR f.bin 23
+HASH f.bin
+PUTR f.bin 5 -3 r14 96.25
+HASH f.bin
+HASH f.bin
+GETR f.bin 19
+COUNT f.bin
+PUTR f.bin 5 7 r85 58.25
+PUTR f.bin 18 -9 r40 14.25
+PUTR f.bin 2 -3 r24 58.25
+PUTR f.bin 8 8 r99 62.25
+GETR f.bin 23
+PUTR f.bin 24 -1 r98 4.25
+PUTR f.bin 24 -1 r57 36.25
+COUNT f.bin
+COUNT f.bin
+GETR f.bin 9
+COUNT f.bin
+PUTR f.bin 22 -8 r77 47.25
+GETR f.bin 8
+GETR f.bin 2
+GETR f.bin 11
+COUNT f.bin
+GETR f.bin 14
+GETR f.bin 5
+HASH f.bin
+HASH f.bin
+GETR f.bin 6
+PUTR f.bin 6 3 r45 92.25
+PUTR f.bin 22 3 r47 45.25
+PUTR f.bin 2 4 r90 63.25
+PUTR f.bin 21 7 r73 76.25
+GETR f.bin 16
+GETR f.bin 17
+COUNT f.bin
+HASH f.bin
+COUNT f.bin
+GETR f.bin 23
+HASH f.bin
+HASH f.bin
+PUTR f.bin -1 -7 r40 90.25
+HASH f.bin
+PUTR f.bin 4 4 r32 45.25
+GETR f.bin -1
+HASH f.bin
+GETR f.bin -1
+PUTR f.bin 13 -1 r48 69.25
+HASH f.bin
+PUTR f.bin 21 -5 r48 51.25
+HASH f.bin
+GETR f.bin -1
+PUTR f.bin 8 -7 r7 89.25
+COUNT f.bin
+GETR f.bin 15
+HASH f.bin
+HASH f.bin
+GETR f.bin 0
+COUNT f.bin
+GETR f.bin 14
+HASH f.bin
+HASH f.bin
+COUNT f.bin
+PUTR f.bin 19 -8 r66 52.25
+COUNT f.bin
+HASH f.bin
+COUNT f.bin
+PUTR f.bin -2 3 r60 99.25
+COUNT f.bin
+HASH f.bin
+HASH f.bin
+COUNT f.bin
+PUTR f.bin -1 -8 r96 16.25
+COUNT f.bin
+HASH f.bin
+GETR f.bin 13
+PUTR f.bin 11 4 r9 14.25
+PUTR f.bin 17 -7 r16 52.25
+HASH f.bin
+PUTR f.bin -2 -8 r7 78.25
+GETR f.bin 15
+GETR f.bin 15
+COUNT f.bin
+PUTR f.bin 8 1 r20 91.25
+COUNT f.bin
+COUNT f.bin
+COUNT f.bin
+COUNT f.bin
+HASH f.bin
+GETR f.bin 4
+PUTR f.bin 17 4 r47 55.25
+GETR f.bin 18
+PUTR f.bin 9 1 r57 14.25
+COUNT f.bin
+COUNT f.bin
+PUTR f.bin 22 -9 r39 85.25
+HASH f.bin
+PUTR f.bin 5 1 r47 19.25
+COUNT f.bin
+PUTR f.bin 23 -8 r47 42.25
+HASH f.bin
+GETR f.bin 20
+COUNT f.bin
+HASH f.bin
+HASH f.bin
+HASH f.bin
+HASH f.bin
+PUTR f.bin 3 2 r53 84.25
+PUTR f.bin 6 9 r53 9.25
+PUTR f.bin 23 -5 r99 81.25
+COUNT f.bin
+HASH f.bin
+GETR f.bin 8
+COUNT f.bin
+PUTR f.bin 4 5 r92 41.25
+PUTR f.bin 23 -5 r22 18.25
+HASH f.bin
+GETR f.bin 8
+GETR f.bin 6
+PUTR f.bin 14 -1 r52 32.25
+GETR f.bin 3
+COUNT f.bin
+COUNT f.bin
+HASH f.bin
+GETR f.bin 16
+HASH f.bin
+HASH f.bin
+PUTR f.bin 11 7 r50 67.25
+COUNT f.bin
+GETR f.bin 16
+PUTR f.bin -1 9 r73 23.25
+HASH f.bin
+GETR f.bin 2
+COUNT f.bin
+HASH f.bin
+HASH f.bin
+PUTR f.bin 16 -9 r49 44.25
+COUNT f.bin
+COUNT f.bin
+COUNT f.bin
+GETR f.bin -1
+PUTR f.bin 21 -7 r49 73.25
+HASH f.bin
+HASH f.bin
+COUNT f.bin
+PUTR f.bin 20 6 r26 71.25
+COUNT f.bin
+COUNT f.bin
+PUTR f.bin 12 -7 r52 8.25
+COUNT f.bin
+HASH f.bin
+COUNT f.bin
+GETR f.bin 1
+GETR f.bin 3
+HASH f.bin
+GETR f.bin 10
+GETR f.bin 22
+GETR f.bin 7
+COUNT f.bin
+COUNT f.bin
+COUNT f.bin
+PUTR f.bin 17 6 r44 52.25
+PUTR f.bin 25 9 r13 57.25
+PUTR f.bin 2 1 r38 32.25
+GETR f.bin 18
+PUTR f.bin 1 -6 r92 88.25
+PUTR f.bin 18 -4 r47 75.25
+HASH f.bin
+GETR f.bin 11
+HASH f.bin
+PUTR f.bin 16 1 r88 74.25
+HASH f.bin
+COUNT f.bin
+PUTR f.bin 3 3 r44 23.25
+HASH f.bin
+GETR f.bin 10
+GETR f.bin 16
+PUTR f.bin 19 -3 r26 27.25
+COUNT f.bin
+PUTR f.bin 9 -9 r82 55.25
+GETR f.bin 7
+HASH f.bin
+PUTR f.bin 26 1 r5 85.25
+COUNT f.bin
+GETR f.bin 4
+COUNT f.bin
+PUTR f.bin 14 1 r62 15.25
+PUTR f.bin 2 5 r17 25.25
+GETR f.bin 22
+PUTR f.bin -1 7 r32 37.25
+GETR f.bin 10
+COUNT f.bin
+GETR f.bin 9
+COUNT f.bin
+COUNT f.bin
+COUNT f.bin
+GETR f.bin 10
+HASH f.bin
+COUNT f.bin
+GETR f.bin 7
+GETR f.bin 18
+GETR f.bin -2
+COUNT f.bin
+HASH f.bin
+PUTR f.bin 3 -7 r55 30.25
+HASH f.bin
+COUNT f.bin
+HASH f.bin

@@ -1,0 +1,60 @@
+- id: get-sees-deleted
+  why: "Tìm cả hàng đã xoá"
+  replace: [["if (!r.deleted && r.id == id) {", "if (r.id == id) {"]]
+- id: add-allows-duplicate
+  why: "ADD không kiểm tra id đã có"
+  replace: [["} else if (find_live(f, id, NULL) >= 0) {", "} else if (0) {"]]
+- id: upd-appends-instead
+  why: "UPD ghi vào cuối tệp thay vì đè tại chỗ"
+  replace: [["                r.balance = bal;\n                fseek(f, pos, SEEK_SET);", "                r.balance = bal;\n                fseek(f, 0, SEEK_END);"]]
+- id: del-appends-instead
+  why: "DEL ghi hàng đã đánh dấu vào cuối tệp thay vì đè tại chỗ"
+  replace: [["                r.deleted = 1;\n                fseek(f, pos, SEEK_SET);", "                r.deleted = 1;\n                fseek(f, 0, SEEK_END);"]]
+- id: compact-no-rename
+  why: "COMPACT không rename: để lại tệp tạm, tệp thật không đổi"
+  replace: [["                rename(tmp, path);\n", ""]]
+- id: compact-keeps-deleted
+  why: "COMPACT chép cả hàng đã xoá"
+  replace: [["                    if (r.deleted) removed++;\n                    else fwrite(&r, sizeof r, 1, t);", "                    if (r.deleted) removed++;\n                    fwrite(&r, sizeof r, 1, t);"]]
+- id: compact-count-wrong
+  why: "COMPACT báo số hàng bỏ sai"
+  replace: [["if (r.deleted) removed++;\n                    else", "if (r.deleted) removed += 2;\n                    else"]]
+- id: count-includes-deleted
+  why: "COUNT đếm cả hàng đã xoá"
+  replace: [["    while (fread(&r, sizeof r, 1, f) == 1) {\n        if (!r.deleted) k++;\n    }", "    while (fread(&r, sizeof r, 1, f) == 1) {\n        k++;\n    }"]]
+- id: list-includes-deleted
+  why: "LIST in cả hàng đã xoá"
+  replace: [["                    if (!r.deleted) fprintf(out, \"%d %s %.2f\\n\", r.id, r.name, r.balance);", "                    fprintf(out, \"%d %s %.2f\\n\", r.id, r.name, r.balance);"]]
+- id: name-limit-24
+  why: "Cho phép tên 24 ký tự (không còn chỗ cho '\\0')"
+  replace: [["strlen(tok[2]) > 23", "strlen(tok[2]) > 24"]]
+- id: id-10-digits
+  why: "Cho phép id 10 chữ số"
+  replace: [["strlen(s) > 9", "strlen(s) > 10"]]
+- id: balance-not-validated
+  why: "Số dư luôn hợp lệ: '12abc' được nhận"
+  replace: [["    *v = strtod(s, &end);\n    return *end == 0;", "    *v = strtod(s, &end);\n    return 1;"]]
+- id: quit-keeps-reading
+  why: "Sau QUIT vẫn đọc tiếp"
+  replace: [["                fprintf(out, \"BYE\\n\");\n                break;", "                fprintf(out, \"BYE\\n\");"]]
+- id: unknown-as-syntax
+  why: "Lệnh lạ trả ERR SYNTAX"
+  replace: [["fprintf(out, \"ERR UNKNOWN\\n\");", "fprintf(out, \"ERR SYNTAX\\n\");"]]
+- id: crlf-kept
+  why: "Không bỏ '\\r'"
+  replace: [["strcspn(line, \"\\r\\n\")", "strcspn(line, \"\\n\")"]]
+- id: returns-zero
+  why: "Luôn trả 0"
+  replace: [["    fclose(f);\n    return live;", "    fclose(f);\n    return 0;"]]
+- id: unopenable-returns-zero
+  why: "Không mở/tạo được tệp vẫn trả 0"
+  replace: [["    if (!f) f = fopen(path, \"w+b\");\n    if (!f) return -1;", "    if (!f) f = fopen(path, \"w+b\");\n    if (!f) return 0;"]]
+- id: no-final-fclose
+  why: "Quên fclose cuối hàm: rò fd"
+  replace: [["    fclose(f);\n    return live;", "    return live;"]]
+- id: get-raw-float
+  why: "GET in số dư bằng %f"
+  replace: [["\"OK %d %s %.2f\\n\", r.id", "\"OK %d %s %f\\n\", r.id"]]
+- id: truncate-existing
+  why: "Mở bằng \"w+b\" ngay: xoá dữ liệu cũ"
+  replace: [["    FILE *f = fopen(path, \"r+b\");\n    if (!f) f = fopen(path, \"w+b\");", "    FILE *f = fopen(path, \"w+b\");\n    if (!f) f = fopen(path, \"w+b\");"]]

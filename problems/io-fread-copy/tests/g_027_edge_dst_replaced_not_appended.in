@@ -1,0 +1,4 @@
+W a.bin 4e4557
+W b.bin 4f4c444f4c444f4c444f4c44
+CALL a.bin b.bin
+CAT b.bin

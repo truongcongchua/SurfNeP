@@ -1,0 +1,7 @@
+MK f.bin 3
+PUTR f.bin 4 1 x 1
+PUTR f.bin 5 1 x 1
+PUTR f.bin -1 1 x 1
+PUTR f.bin 100 1 x 1
+COUNT f.bin
+HASH f.bin

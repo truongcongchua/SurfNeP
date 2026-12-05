@@ -1,0 +1,10 @@
+OK 0
+OK 0
+OK 4
+ret=4
+SIZE 192
+row 0: 1 u0 0.00 0
+row 1: 2 u1 2.50 0
+row 2: 3 u2 5.00 0
+row 3: 4 u3 7.50 0
+EXISTS db.bin.tmp 0

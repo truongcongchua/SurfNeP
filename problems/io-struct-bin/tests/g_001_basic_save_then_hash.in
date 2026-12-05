@@ -1,0 +1,5 @@
+SAVE r.bin 3
+1 An 100.5
+2 Binh -3
+3 Cuc 2.75
+HASH r.bin

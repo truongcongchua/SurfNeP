@@ -1,0 +1,4 @@
+ret=0
+FILE f.bin 400 hash=ecf26575935ec64f
+ret=0
+FILE f.bin 400 hash=2a25cade3342bf48

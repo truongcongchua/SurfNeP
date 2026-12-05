@@ -1,0 +1,2 @@
+CALL nofile.bin out.bin
+EXISTS out.bin

@@ -1,0 +1,13 @@
+OK 1 u0 0.00
+OK
+OK
+OK 3
+1 u0 0.00
+2 u1 5.50
+7 seven 7.00
+ret=3
+SIZE 144
+row 0: 1 u0 0.00 0
+row 1: 2 u1 5.50 0
+row 2: 7 seven 7.00 0
+EXISTS db.bin.tmp 0

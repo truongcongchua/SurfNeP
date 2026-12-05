@@ -1,0 +1,8 @@
+MK f.bin 1
+COUNT f.bin
+MK f.bin 2
+COUNT f.bin
+MK f.bin 7
+COUNT f.bin
+MK f.bin 100
+COUNT f.bin

@@ -1,0 +1,4 @@
+W a.bin -
+CALL a.bin new.bin
+MODE new.bin
+EXISTS new.bin

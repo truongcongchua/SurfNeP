@@ -1,0 +1,3 @@
+W out.bin 6f6c642064617461
+CALL nofile.bin out.bin
+CAT out.bin

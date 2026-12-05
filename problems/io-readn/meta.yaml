@@ -1,0 +1,10 @@
+id: io-readn
+title: Đọc đủ n byte bằng read (readn)
+difficulty: medium
+chapter: 2
+topics: [read, File Descriptor, Stream Framing, Pipe]
+prerequisites: [io-open-read-write]
+ref: "Lecture notes §2.3 (recv không đảm bảo đủ byte); luyện hàm đọc ghi: read trả ít hơn yêu cầu, vòng lặp cộng dồn; nền tảng cho length-prefix, sv-struct, tcp-put-get"
+type: function
+test_timeout: 6
+concepts: [tcp-stream, io-functions]

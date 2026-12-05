@@ -1,0 +1,9 @@
+ret=0
+ret=0
+rec: 99 zed 7.25
+ret=0
+rec: 1 n1 1.50
+ret=0
+rec: 3 n3 4.50
+ret=5
+FILE f.bin 200 hash=dfeb4a6382f61b6f

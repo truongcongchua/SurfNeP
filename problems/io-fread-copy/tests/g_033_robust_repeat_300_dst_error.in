@@ -1,0 +1,4 @@
+W a.bin 616263
+REPEAT 300 CALL a.bin nodir/b.bin
+CALL a.bin ok.bin
+CAT ok.bin

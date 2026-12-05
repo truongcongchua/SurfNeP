@@ -1,0 +1,10 @@
+id: io-fseek-record
+title: Truy cập ngẫu nhiên bản ghi bằng fseek và ftell
+difficulty: medium
+chapter: 2
+topics: [File I/O, fseek, ftell, Random Access, Struct]
+prerequisites: [io-struct-bin]
+ref: "Lab08; luyện hàm đọc ghi: fseek (SEEK_SET/SEEK_END), ftell, chế độ \"r+b\" (sửa tại chỗ, không xoá tệp)"
+type: function
+test_timeout: 5
+concepts: [file-io, io-functions]

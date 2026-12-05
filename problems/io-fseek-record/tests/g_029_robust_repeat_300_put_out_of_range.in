@@ -1,0 +1,4 @@
+MK f.bin 3
+REPEAT 300 PUTR f.bin 9 5 x 1
+PUTR f.bin 1 6 y 2
+GETR f.bin 1

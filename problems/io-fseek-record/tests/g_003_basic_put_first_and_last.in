@@ -1,0 +1,6 @@
+MK f.bin 4
+PUTR f.bin 0 10 first 1.5
+PUTR f.bin 3 11 last 2.5
+HASH f.bin
+GETR f.bin 0
+GETR f.bin 3

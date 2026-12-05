@@ -1,0 +1,33 @@
+- id: fwrite-swapped-args
+  why: "fwrite(a, n, sizeof): giá trị trả về là sizeof(Rec) nên so với n sai"
+  replace: [["fwrite(a, sizeof(Rec), (size_t)n, f)", "fwrite(a, (size_t)n, sizeof(Rec), f)"]]
+- id: fread-one-big-item
+  why: "fread(a, max*sizeof, 1): trả 0 hoặc 1"
+  replace: [["fread(a, sizeof(Rec), (size_t)max, f)", "fread(a, (size_t)max * sizeof(Rec), 1, f)"]]
+- id: fread-returns-bytes
+  why: "fread(a, 1, max*sizeof): trả số byte thay vì số bản ghi"
+  replace: [["fread(a, sizeof(Rec), (size_t)max, f)", "fread(a, 1, (size_t)max * sizeof(Rec), f)"]]
+- id: fread-ignores-max
+  why: "Đọc tối đa 1000 bản ghi bất kể max: ghi tràn mảng"
+  replace: [["fread(a, sizeof(Rec), (size_t)max, f)", "fread(a, sizeof(Rec), 1000, f)"]]
+- id: save-append
+  why: "save_bin mở \"ab\": không ghi đè"
+  replace: [["fopen(path, \"wb\")", "fopen(path, \"ab\")"]]
+- id: save-skips-padding
+  why: "Ghi thiếu 4 byte đệm của mỗi bản ghi"
+  replace: [["fwrite(a, sizeof(Rec), (size_t)n, f)", "fwrite(a, sizeof(Rec) - 4, (size_t)n, f)"]]
+- id: save-no-fclose
+  why: "save_bin quên fclose: dữ liệu chưa đẩy ra tệp, rò fd"
+  replace: [["    fclose(f);\n    return k == (size_t)n ? n : -1;", "    return k == (size_t)n ? n : -1;"]]
+- id: load-no-fclose
+  why: "load_bin quên fclose: rò fd"
+  replace: [["    fclose(f);\n    return (int)k;", "    return (int)k;"]]
+- id: save-returns-zero
+  why: "save_bin trả 0 thay vì n"
+  replace: [["return k == (size_t)n ? n : -1;", "return k == (size_t)n ? 0 : -1;"]]
+- id: load-missing-file-zero
+  why: "load_bin tệp không có trả 0"
+  replace: [["    FILE *f = fopen(path, \"rb\");\n    if (!f) return -1;", "    FILE *f = fopen(path, \"rb\");\n    if (!f) return 0;"]]
+- id: load-rounds-partial-up
+  why: "Tính cả bản ghi đọc dở ở cuối tệp (làm tròn lên theo vị trí ftell)"
+  replace: [["    fclose(f);\n    return (int)k;", "    long pos = ftell(f);\n    fclose(f);\n    return (int)((pos + (long)sizeof(Rec) - 1) / (long)sizeof(Rec));"]]

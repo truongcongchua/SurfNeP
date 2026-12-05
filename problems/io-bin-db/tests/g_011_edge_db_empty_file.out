@@ -1,0 +1,7 @@
+OK 0
+OK 0
+ERR NOTFOUND
+OK 0
+ret=0
+SIZE 0
+EXISTS db.bin.tmp 0

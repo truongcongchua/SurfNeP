@@ -1,0 +1,20 @@
+OK
+OK
+OK
+OK
+OK
+OK 3
+50 a 1.00
+30 c 3.00
+5 d 4.00
+OK 1
+OK 3
+50 a 1.00
+30 c 3.00
+5 d 4.00
+ret=3
+SIZE 144
+row 0: 50 a 1.00 0
+row 1: 30 c 3.00 0
+row 2: 5 d 4.00 0
+EXISTS db.bin.tmp 0

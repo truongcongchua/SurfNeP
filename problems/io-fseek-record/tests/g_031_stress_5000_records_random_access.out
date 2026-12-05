@@ -1,0 +1,14 @@
+ret=5000
+ret=0
+rec: 4999 n4999 7498.50
+ret=0
+rec: 2500 n2500 3750.00
+ret=0
+rec: 0 n0 0.00
+ret=0
+ret=0
+ret=0
+ret=5001
+ret=0
+rec: -3 appended 3.50
+FILE big.bin 200040 hash=7ff4e0dbb335c788

@@ -1,0 +1,2 @@
+ret=9
+FILE b.bin 9: \0abc\0def\0

@@ -1,0 +1,5 @@
+SAVE r.bin 2
+1 An 100.5
+2 Binh -3
+HASH r.bin
+LOAD r.bin 10

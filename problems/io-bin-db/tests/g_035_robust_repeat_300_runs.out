@@ -1,0 +1,8 @@
+REPEAT 300 first=3 last=3
+OK 2 u1 2.50
+OK
+ret=3
+SIZE 144
+row 0: 1 u0 0.00 0
+row 1: 2 u1 2.50 0
+row 2: 3 u2 7.00 0

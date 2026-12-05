@@ -1,0 +1,3 @@
+want=6 got=6 hash=3bf7d931988fe4b2 head=a\nb\r\nc
+want=6 got=5 hash=d47db09a23c81864 head=\n\r\n\n\n
+tail got=0

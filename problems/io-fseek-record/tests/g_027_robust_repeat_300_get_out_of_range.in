@@ -1,0 +1,3 @@
+MK f.bin 3
+REPEAT 300 GETR f.bin 9
+GETR f.bin 2

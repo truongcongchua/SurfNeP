@@ -1,0 +1,7 @@
+SAVE r.bin 4
+-1 neg -1000.25
+2147483647 max 99999999.99
+-2147483648 min -0.5
+0 z 0
+HASH r.bin
+LOAD r.bin 10

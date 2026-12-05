@@ -1,0 +1,3 @@
+ret=0
+FILE b.bin 0: 
+EXISTS b.bin 1

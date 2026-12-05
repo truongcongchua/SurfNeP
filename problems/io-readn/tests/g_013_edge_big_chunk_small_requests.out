@@ -1,0 +1,8 @@
+want=1 got=1 hash=44bda3d473cdc381 head=x
+want=2 got=2 hash=9c015b00c6a4001b head=xx
+want=3 got=3 hash=ba4e055188aca839 head=xxx
+want=4 got=4 hash=3f3b4a8b3d61e673 head=xxxx
+want=5 got=5 hash=d3a5b5994d59e4b1 head=xxxxx
+want=6 got=6 hash=fc785c7e6fbfc18b head=xxxxxx
+want=7 got=7 hash=c0471dd7e2d68fe9 head=xxxxxxx
+tail got=0

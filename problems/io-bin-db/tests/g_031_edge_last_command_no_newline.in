@@ -1,0 +1,4 @@
+MKB db.bin 3
+W cmds.in 44454c20310a4745542032
+RUN db.bin cmds.in
+DUMP db.bin

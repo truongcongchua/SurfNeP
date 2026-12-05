@@ -1,0 +1,5 @@
+MK f.bin 3
+PUTR f.bin 3 77 newrec 9.5
+COUNT f.bin
+GETR f.bin 3
+HASH f.bin

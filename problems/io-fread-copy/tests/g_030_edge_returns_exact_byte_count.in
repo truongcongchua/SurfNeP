@@ -1,0 +1,14 @@
+GEN a.bin 1 7
+CALL a.bin b.bin
+GEN a.bin 2 7
+CALL a.bin b.bin
+GEN a.bin 3 7
+CALL a.bin b.bin
+GEN a.bin 4095 7
+CALL a.bin b.bin
+GEN a.bin 4096 7
+CALL a.bin b.bin
+GEN a.bin 4097 7
+CALL a.bin b.bin
+GEN a.bin 9000 7
+CALL a.bin b.bin

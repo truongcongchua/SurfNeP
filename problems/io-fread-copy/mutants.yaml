@@ -1,0 +1,33 @@
+- id: write-whole-buffer
+  why: "fwrite sizeof buf thay vì n: khối cuối làm dst dài hơn"
+  replace: [["fwrite(buf, 1, n, out) != n", "fwrite(buf, 1, sizeof buf, out) != sizeof buf"]]
+- id: fread-one-block
+  why: "fread(buf, sizeof buf, 1, ...): chỉ trả 1 khi đọc đủ khối nên mất khối cuối"
+  replace: [["(n = fread(buf, 1, sizeof buf, in)) > 0", "(n = fread(buf, sizeof buf, 1, in)) > 0"], ["fwrite(buf, 1, n, out) != n", "fwrite(buf, sizeof buf, n, out) != n"], ["total += (long)n;", "total += (long)(n * sizeof buf);"]]
+- id: only-full-blocks
+  why: "Dừng khi đọc được ít hơn một khối: mất khối cuối"
+  replace: [["(n = fread(buf, 1, sizeof buf, in)) > 0", "(n = fread(buf, 1, sizeof buf, in)) == sizeof buf"]]
+- id: count-blocks-not-bytes
+  why: "Trả số khối thay vì số byte"
+  replace: [["total += (long)n;", "total += 1;"]]
+- id: out-not-closed
+  why: "Quên fclose(out): dữ liệu chưa đẩy ra tệp, rò fd"
+  replace: [["    fclose(in);\n    fclose(out);\n    return total;", "    fclose(in);\n    return total;"]]
+- id: in-not-closed
+  why: "Quên fclose(in) ở nhánh thành công: rò fd"
+  replace: [["    fclose(in);\n    fclose(out);\n    return total;", "    fclose(out);\n    return total;"]]
+- id: leak-in-on-dst-error
+  why: "Không đóng src khi tạo dst lỗi: rò fd"
+  replace: [["    if (!out) {\n        fclose(in);\n        return -1;\n    }", "    if (!out) {\n        return -1;\n    }"]]
+- id: append-mode
+  why: "Mở dst bằng \"ab\": nội dung cũ của dst còn nguyên"
+  replace: [["fopen(dst, \"wb\")", "fopen(dst, \"ab\")"]]
+- id: dst-before-src
+  why: "Tạo dst trước khi kiểm tra src: src lỗi vẫn để lại dst rỗng"
+  replace: [["    FILE *in = fopen(src, \"rb\");\n    if (!in) return -1;\n    FILE *out = fopen(dst, \"wb\");\n    if (!out) {\n        fclose(in);\n        return -1;\n    }\n", "    FILE *out = fopen(dst, \"wb\");\n    FILE *in = fopen(src, \"rb\");\n    if (!in) {\n        if (out) fclose(out);\n        return -1;\n    }\n    if (!out) {\n        fclose(in);\n        return -1;\n    }\n"]]
+- id: missing-src-returns-zero
+  why: "src không mở được trả 0"
+  replace: [["    if (!in) return -1;", "    if (!in) return 0;"]]
+- id: small-buffer-loses-tail
+  why: "Bỏ byte cuối của mỗi khối đọc đủ"
+  replace: [["total += (long)n;", "total += (long)n; if (n == sizeof buf) total--;"]]

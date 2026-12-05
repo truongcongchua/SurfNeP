@@ -1,0 +1,4 @@
+ret=0
+FILE f.bin 120 hash=0a84f8bfb6cbe893
+ret=0
+FILE f.bin 160 hash=7ccf808fdecfa29c

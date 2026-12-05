@@ -1,0 +1,10 @@
+OK
+ERR SYNTAX
+OK 1 nnnnnnnnnnnnnnnnnnnnnnn 5.00
+ERR NOTFOUND
+OK 1
+1 nnnnnnnnnnnnnnnnnnnnnnn 5.00
+ret=1
+SIZE 48
+row 0: 1 nnnnnnnnnnnnnnnnnnnnnnn 5.00 0
+EXISTS db.bin.tmp 0

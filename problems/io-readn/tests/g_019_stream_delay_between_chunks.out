@@ -1,0 +1,3 @@
+want=12 got=12 hash=da32205bbe49d20b head=0123456789ab
+want=4 got=4 hash=8875c1a889d36817 head=cdef
+tail got=0

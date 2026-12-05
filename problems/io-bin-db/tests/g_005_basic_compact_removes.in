@@ -1,0 +1,5 @@
+MKB db.bin 6
+W cmds.in 44454c20310a44454c20340a44454c20360a434f4d504143540a434f554e540a4c4953540a
+RUN db.bin cmds.in
+DUMP db.bin
+EXISTS db.bin.tmp

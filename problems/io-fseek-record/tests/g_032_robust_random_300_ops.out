@@ -1,0 +1,360 @@
+ret=20
+FILE f.bin 800 hash=c76a33cdc874af12
+ret=20
+ret=-1
+ret=20
+ret=20
+ret=0
+FILE f.bin 840 hash=f271236d58d070a9
+FILE f.bin 840 hash=f271236d58d070a9
+ret=0
+ret=0
+rec: 14 n14 21.00
+ret=0
+rec: 8 r98 13.25
+ret=0
+ret=0
+FILE f.bin 840 hash=cacae6cabf0c560b
+ret=0
+ret=0
+FILE f.bin 840 hash=86567b376df653b2
+FILE f.bin 840 hash=86567b376df653b2
+ret=0
+rec: 2 n2 3.00
+ret=21
+ret=0
+rec: 5 r49 87.25
+ret=0
+rec: 13 n13 19.50
+ret=21
+ret=-1
+FILE f.bin 840 hash=86567b376df653b2
+ret=-1
+FILE f.bin 840 hash=86567b376df653b2
+ret=21
+ret=0
+ret=21
+FILE f.bin 840 hash=62962b58299da4a3
+ret=21
+FILE f.bin 840 hash=62962b58299da4a3
+ret=21
+ret=0
+rec: 3 n3 4.50
+FILE f.bin 840 hash=62962b58299da4a3
+ret=0
+rec: 11 n11 16.50
+ret=0
+rec: 19 n19 28.50
+ret=0
+ret=0
+ret=0
+rec: 0 n0 0.00
+FILE f.bin 840 hash=73efb656323e5a2a
+ret=21
+ret=21
+ret=0
+FILE f.bin 840 hash=0708c535270997c8
+FILE f.bin 840 hash=0708c535270997c8
+ret=21
+ret=21
+ret=0
+rec: 0 n0 0.00
+ret=0
+ret=21
+FILE f.bin 840 hash=e4e2a38f08daf950
+FILE f.bin 840 hash=e4e2a38f08daf950
+FILE f.bin 840 hash=e4e2a38f08daf950
+ret=21
+ret=-1
+ret=21
+ret=21
+ret=0
+rec: 5 r46 11.25
+ret=0
+ret=-1
+ret=21
+FILE f.bin 840 hash=42d8e8a920d7df87
+ret=21
+ret=-1
+FILE f.bin 840 hash=42d8e8a920d7df87
+ret=-1
+ret=0
+rec: -2 r82 30.25
+ret=0
+rec: 14 n14 21.00
+ret=0
+ret=21
+FILE f.bin 840 hash=97168bca770731fa
+ret=0
+ret=0
+rec: 14 n14 21.00
+ret=0
+rec: -7 r10 16.25
+ret=22
+ret=0
+FILE f.bin 880 hash=daa85ee1c89ba0a3
+ret=-1
+FILE f.bin 880 hash=daa85ee1c89ba0a3
+FILE f.bin 880 hash=daa85ee1c89ba0a3
+ret=-1
+ret=0
+rec: 2 n2 3.00
+ret=22
+FILE f.bin 880 hash=daa85ee1c89ba0a3
+ret=0
+FILE f.bin 880 hash=65a5de143e1c4615
+ret=0
+rec: 9 n9 13.50
+ret=-1
+FILE f.bin 880 hash=65a5de143e1c4615
+ret=0
+ret=-1
+FILE f.bin 880 hash=8313094740149179
+ret=0
+FILE f.bin 880 hash=5fbb81bcd6d6e1f0
+FILE f.bin 880 hash=5fbb81bcd6d6e1f0
+ret=0
+rec: 19 n19 28.50
+ret=22
+ret=0
+ret=0
+ret=0
+ret=0
+ret=-1
+ret=-1
+ret=-1
+ret=22
+ret=22
+ret=0
+rec: 9 n9 13.50
+ret=22
+ret=0
+ret=0
+rec: 8 r99 62.25
+ret=0
+rec: -3 r24 58.25
+ret=0
+rec: 11 n11 16.50
+ret=23
+ret=0
+rec: 14 n14 21.00
+ret=0
+rec: 7 r85 58.25
+FILE f.bin 920 hash=63225e2ffad09a78
+FILE f.bin 920 hash=63225e2ffad09a78
+ret=0
+rec: -7 r73 69.25
+ret=0
+ret=0
+ret=0
+ret=0
+ret=0
+rec: 5 r46 11.25
+ret=0
+rec: 3 r70 97.25
+ret=23
+FILE f.bin 920 hash=2028c9baba74aa33
+ret=23
+ret=-1
+FILE f.bin 920 hash=2028c9baba74aa33
+FILE f.bin 920 hash=2028c9baba74aa33
+ret=-1
+FILE f.bin 920 hash=2028c9baba74aa33
+ret=0
+ret=-1
+FILE f.bin 920 hash=3166e246100237d7
+ret=-1
+ret=0
+FILE f.bin 920 hash=d6b2440f136512e8
+ret=0
+FILE f.bin 920 hash=03b71023afcfcdbf
+ret=-1
+ret=0
+ret=23
+ret=0
+rec: -2 r82 30.25
+FILE f.bin 920 hash=a617ed542609b5ff
+FILE f.bin 920 hash=a617ed542609b5ff
+ret=0
+rec: 4 r57 45.25
+ret=23
+ret=0
+rec: 14 n14 21.00
+FILE f.bin 920 hash=a617ed542609b5ff
+FILE f.bin 920 hash=a617ed542609b5ff
+ret=23
+ret=0
+ret=23
+FILE f.bin 920 hash=2cc12d94d76eb80b
+ret=23
+ret=-1
+ret=23
+FILE f.bin 920 hash=2cc12d94d76eb80b
+FILE f.bin 920 hash=2cc12d94d76eb80b
+ret=23
+ret=-1
+ret=23
+FILE f.bin 920 hash=2cc12d94d76eb80b
+ret=0
+rec: -1 r48 69.25
+ret=0
+ret=0
+FILE f.bin 920 hash=6ffa81d81b27c8b2
+ret=-1
+ret=0
+rec: -2 r82 30.25
+ret=0
+rec: -2 r82 30.25
+ret=23
+ret=0
+ret=23
+ret=23
+ret=23
+ret=23
+FILE f.bin 920 hash=92796605ae619e9e
+ret=0
+rec: 4 r32 45.25
+ret=0
+ret=0
+rec: -9 r40 14.25
+ret=0
+ret=23
+ret=23
+ret=0
+FILE f.bin 920 hash=854a7fa6a4433dcc
+ret=0
+ret=23
+ret=0
+FILE f.bin 960 hash=941a2d1937b74b71
+ret=0
+rec: -6 r3 5.25
+ret=24
+FILE f.bin 960 hash=941a2d1937b74b71
+FILE f.bin 960 hash=941a2d1937b74b71
+FILE f.bin 960 hash=941a2d1937b74b71
+FILE f.bin 960 hash=941a2d1937b74b71
+ret=0
+ret=0
+ret=0
+ret=24
+FILE f.bin 960 hash=5cbac9eac39f699a
+ret=0
+rec: 1 r20 91.25
+ret=24
+ret=0
+ret=0
+FILE f.bin 960 hash=d3f5676a8190d69b
+ret=0
+rec: 1 r20 91.25
+ret=0
+rec: 9 r53 9.25
+ret=0
+ret=0
+rec: 2 r53 84.25
+ret=24
+ret=24
+FILE f.bin 960 hash=b85c4f7cfc9cd536
+ret=0
+rec: 5 r46 11.25
+FILE f.bin 960 hash=b85c4f7cfc9cd536
+FILE f.bin 960 hash=b85c4f7cfc9cd536
+ret=0
+ret=24
+ret=0
+rec: 5 r46 11.25
+ret=-1
+FILE f.bin 960 hash=cc4e3bb4352febd5
+ret=0
+rec: 4 r90 63.25
+ret=24
+FILE f.bin 960 hash=cc4e3bb4352febd5
+FILE f.bin 960 hash=cc4e3bb4352febd5
+ret=0
+ret=24
+ret=24
+ret=24
+ret=-1
+ret=0
+FILE f.bin 960 hash=0a773bb610e0a1ab
+FILE f.bin 960 hash=0a773bb610e0a1ab
+ret=24
+ret=0
+ret=24
+ret=24
+ret=0
+ret=24
+FILE f.bin 960 hash=38dbff52bae3e175
+ret=24
+ret=0
+rec: 1 n1 1.50
+ret=0
+rec: 2 r53 84.25
+FILE f.bin 960 hash=38dbff52bae3e175
+ret=0
+rec: 1 r94 59.25
+ret=0
+rec: -9 r39 85.25
+ret=0
+rec: -6 r33 79.25
+ret=24
+ret=24
+ret=24
+ret=0
+ret=-1
+ret=0
+ret=0
+rec: -9 r40 14.25
+ret=0
+ret=0
+FILE f.bin 960 hash=66329e7f99c701e2
+ret=0
+rec: 7 r50 67.25
+FILE f.bin 960 hash=66329e7f99c701e2
+ret=0
+FILE f.bin 960 hash=90cb6e5214144c96
+ret=24
+ret=0
+FILE f.bin 960 hash=09005793529c2f6d
+ret=0
+rec: 1 r94 59.25
+ret=0
+rec: 1 r88 74.25
+ret=0
+ret=24
+ret=0
+ret=0
+rec: -6 r33 79.25
+FILE f.bin 960 hash=fd57b138dbf6227d
+ret=-1
+ret=24
+ret=0
+rec: 5 r92 41.25
+ret=24
+ret=0
+ret=0
+ret=0
+rec: -9 r39 85.25
+ret=-1
+ret=0
+rec: 1 r94 59.25
+ret=24
+ret=0
+rec: -9 r82 55.25
+ret=24
+ret=24
+ret=24
+ret=0
+rec: 1 r94 59.25
+FILE f.bin 960 hash=4e9ffe4adb6128b7
+ret=24
+ret=0
+rec: -6 r33 79.25
+ret=0
+rec: -4 r47 75.25
+ret=-1
+ret=24
+FILE f.bin 960 hash=4e9ffe4adb6128b7
+ret=0
+FILE f.bin 960 hash=b0cc53b417a8afed
+ret=24
+FILE f.bin 960 hash=b0cc53b417a8afed

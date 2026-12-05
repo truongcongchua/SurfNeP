@@ -1,0 +1,3 @@
+W cmds.in 434f554e540a
+REPEAT 300 RUN nofile.db cmds.in
+DUMP nofile.db

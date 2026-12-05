@@ -1,0 +1,6 @@
+MK f.bin 3
+GETR f.bin 3
+GETR f.bin 4
+GETR f.bin 100
+GETR f.bin -1
+GETR f.bin -100

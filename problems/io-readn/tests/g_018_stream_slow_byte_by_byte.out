@@ -1,0 +1,3 @@
+want=8 got=8 hash=9a720758469a2fa3 head=slow dat
+want=8 got=8 hash=2b949d1736b2da0a head=a stream
+tail got=0

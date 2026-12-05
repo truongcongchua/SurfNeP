@@ -1,0 +1,3 @@
+W cmds.in 4144442031206120310a47455420310a
+RUN nodir/x.db cmds.in
+EXISTS nodir/x.db

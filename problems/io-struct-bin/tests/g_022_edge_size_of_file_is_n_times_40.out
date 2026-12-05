@@ -1,0 +1,8 @@
+ret=1
+FILE r1.bin 40 hash=5bd4b80c667a2a22
+ret=2
+FILE r2.bin 80 hash=8c9b1960b6507e82
+ret=5
+FILE r5.bin 200 hash=0025f199f6d5b0fa
+ret=33
+FILE r33.bin 1320 hash=a484dad632b056c2

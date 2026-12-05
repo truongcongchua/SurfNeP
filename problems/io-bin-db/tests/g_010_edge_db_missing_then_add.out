@@ -1,0 +1,7 @@
+OK 0
+OK
+OK 1 a 1.00
+ret=1
+SIZE 48
+row 0: 1 a 1.00 0
+EXISTS nofile.db.tmp 0

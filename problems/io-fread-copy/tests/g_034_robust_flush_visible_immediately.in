@@ -1,0 +1,3 @@
+W a.bin 73686f7274
+CALL a.bin b.bin
+CAT b.bin

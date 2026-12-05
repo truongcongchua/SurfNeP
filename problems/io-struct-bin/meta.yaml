@@ -1,0 +1,10 @@
+id: io-struct-bin
+title: Lưu và nạp mảng struct dạng nhị phân
+difficulty: medium
+chapter: 2
+topics: [File I/O, fwrite, fread, Struct, Binary]
+prerequisites: [io-fread-copy]
+ref: "Lecture notes §2.5 (struct nhị phân); lab10 (struct, padding); luyện hàm đọc ghi: fread/fwrite với size và nmemb"
+type: function
+test_timeout: 5
+concepts: [length-prefix-struct, file-io, io-functions]

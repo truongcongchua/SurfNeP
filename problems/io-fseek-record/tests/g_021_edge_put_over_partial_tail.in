@@ -1,0 +1,4 @@
+GEN f.bin 100 3
+PUTR f.bin 2 1 tail 1.5
+COUNT f.bin
+HASH f.bin

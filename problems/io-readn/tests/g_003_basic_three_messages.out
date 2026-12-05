@@ -1,0 +1,4 @@
+want=4 got=4 hash=bc58d5ba50b57dfb head=abcd
+want=6 got=6 hash=c458c1ff86c6c524 head=efghij
+want=2 got=2 hash=9bc06d00c66c87bc head=kl
+tail got=0

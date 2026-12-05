@@ -1,0 +1,7 @@
+MK f.bin 5
+PUTR f.bin 2 99 zed 7.25
+GETR f.bin 2
+GETR f.bin 1
+GETR f.bin 3
+COUNT f.bin
+HASH f.bin

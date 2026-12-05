@@ -1,0 +1,5 @@
+MKB db.bin 3
+W cmds.in 47455420320a555044203320370a
+REPEAT 300 RUN db.bin cmds.in
+RUN db.bin cmds.in
+DUMP db.bin

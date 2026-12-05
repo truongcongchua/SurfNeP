@@ -1,0 +1,5 @@
+MK f.bin 5
+COUNT f.bin
+GETR f.bin 0
+GETR f.bin 2
+GETR f.bin 4

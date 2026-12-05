@@ -1,0 +1,39 @@
+- id: put-truncates
+  why: "rec_put mở \"w+b\": xoá sạch tệp"
+  replace: [["fopen(path, \"r+b\")", "fopen(path, \"w+b\")"]]
+- id: put-append-mode
+  why: "rec_put mở \"a+b\": luôn ghi vào cuối, bỏ qua fseek"
+  replace: [["fopen(path, \"r+b\")", "fopen(path, \"a+b\")"]]
+- id: put-offset-idx
+  why: "rec_put dịch idx byte thay vì idx*sizeof(Rec)"
+  replace: [["    fseek(f, (long)idx * (long)sizeof(Rec), SEEK_SET);\n    size_t k = fwrite", "    fseek(f, (long)idx, SEEK_SET);\n    size_t k = fwrite"]]
+- id: get-offset-idx
+  why: "rec_get dịch idx byte thay vì idx*sizeof(Rec)"
+  replace: [["    fseek(f, (long)idx * (long)sizeof(Rec), SEEK_SET);\n    size_t k = fread", "    fseek(f, (long)idx, SEEK_SET);\n    size_t k = fread"]]
+- id: put-cannot-append
+  why: "rec_put không cho idx == count (không nối thêm được)"
+  replace: [["if ((long)idx > file_size(f) / (long)sizeof(Rec)) {", "if ((long)idx >= file_size(f) / (long)sizeof(Rec)) {"]]
+- id: put-bound-too-loose
+  why: "rec_put cho phép idx > count (tạo lỗ hổng trong tệp)"
+  replace: [["if ((long)idx > file_size(f) / (long)sizeof(Rec)) {", "if ((long)idx > file_size(f) / (long)sizeof(Rec) + 3) {"]]
+- id: count-bytes
+  why: "rec_count trả kích thước tính bằng byte"
+  replace: [["    return (int)(size / (long)sizeof(Rec));", "    return (int)size;"]]
+- id: count-rounds-up
+  why: "rec_count làm tròn lên khi tệp có phần dư"
+  replace: [["    return (int)(size / (long)sizeof(Rec));", "    return (int)((size + (long)sizeof(Rec) - 1) / (long)sizeof(Rec));"]]
+- id: put-negative-ok
+  why: "rec_put không loại idx âm"
+  replace: [["int rec_put(const char *path, int idx, const Rec *r) {\n    if (idx < 0) return -1;", "int rec_put(const char *path, int idx, const Rec *r) {"]]
+- id: put-no-fclose
+  why: "rec_put quên fclose: dữ liệu chưa được đẩy ra tệp, rò fd"
+  replace: [["    size_t k = fwrite(r, sizeof(Rec), 1, f);\n    fclose(f);", "    size_t k = fwrite(r, sizeof(Rec), 1, f);"]]
+- id: get-no-fclose
+  why: "rec_get quên fclose: rò fd"
+  replace: [["    size_t k = fread(out, sizeof(Rec), 1, f);\n    fclose(f);", "    size_t k = fread(out, sizeof(Rec), 1, f);"]]
+- id: count-no-fclose
+  why: "rec_count quên fclose: rò fd"
+  replace: [["    long size = file_size(f);\n    fclose(f);\n    return (int)", "    long size = file_size(f);\n    return (int)"]]
+- id: put-creates-missing-file
+  why: "rec_put tạo tệp nếu chưa có thay vì trả -1"
+  replace: [["    FILE *f = fopen(path, \"r+b\");\n    if (!f) return -1;", "    FILE *f = fopen(path, \"r+b\");\n    if (!f) f = fopen(path, \"w+b\");\n    if (!f) return -1;"]]

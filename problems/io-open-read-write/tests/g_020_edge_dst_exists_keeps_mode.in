@@ -1,0 +1,4 @@
+W a.bin 78
+W b.bin 6f6c64
+CALL a.bin b.bin
+MODE b.bin

@@ -1,0 +1,5 @@
+MK f.bin 6
+PUTR f.bin 3 -5 mid -2.5
+GETR f.bin 2
+GETR f.bin 3
+GETR f.bin 4

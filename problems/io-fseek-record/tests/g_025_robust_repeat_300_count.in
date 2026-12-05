@@ -1,0 +1,3 @@
+MK f.bin 3
+REPEAT 300 COUNT f.bin
+COUNT f.bin
