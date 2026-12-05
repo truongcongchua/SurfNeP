@@ -1,0 +1,60 @@
+# Study plan "Luyện hàm đọc ghi trong C"; bài lấy từ problems/, sắp theo bài tiên quyết.
+id: luyen-doc-ghi
+order: 8
+title: "Luyện hàm đọc ghi trong C"
+subtitle: "fgets, sscanf, fread, open/read... từ bàn phím tới tệp, rồi tới socket"
+description: >
+  26 bài, 6 chủ đề. Mỗi bài luyện một nhóm hàm: tham số, giá trị trả về, cách báo hết dữ liệu và những bẫy hay gặp. Đi từ stdin/stdout, chuỗi, tệp văn bản, tệp nhị phân, tới file descriptor, rồi áp dụng lên socket. Nên làm trước khi vào các plan có mạng; xem thẻ kiến thức "Hàm đọc/ghi trong C" khi cần tra nhanh.
+suggested_days: 7
+award: "Huy hiệu \"Thuộc lòng đọc ghi\""
+
+sections:
+  - title: "stdin/stdout"
+    intro: "fgets, fgetc, sscanf, printf. Hàm nào trả gì khi hết dữ liệu?"
+    problems:
+      - {id: io-fgets-lines, title: "Đánh số dòng bằng fgets", difficulty: easy, ready: true}
+      - {id: io-fgetc-wc, title: "Tự viết wc bằng fgetc", difficulty: easy, ready: true}
+      - {id: io-sscanf-parse, title: "Kiểm tra bản ghi bằng sscanf", difficulty: easy, ready: true}
+      - {id: io-printf-format, title: "In bảng căn lề bằng printf và snprintf", difficulty: easy, ready: true}
+
+  - title: "Chuỗi và bộ đệm trong bộ nhớ"
+    intro: "Tách lệnh, đổi số, so khớp, dựng phản hồi, bộ đệm dòng: việc của mọi server."
+    problems:
+      - {id: io-str-match, title: "So khớp lệnh và tìm trong chuỗi", difficulty: easy, ready: true}
+      - {id: io-strtok-split, title: "Tách bản ghi và trường bằng strtok", difficulty: easy, ready: true}
+      - {id: io-strtol-check, title: "Đổi chuỗi sang số có kiểm tra bằng strtol", difficulty: easy, ready: true}
+      - {id: io-snprintf-build, title: "Dựng thông điệp vào bộ đệm cố định bằng snprintf", difficulty: easy, ready: true}
+      - {id: io-sscanf-fields, title: "Tách trường lệnh bằng sscanf nâng cao", difficulty: medium, ready: true}
+      - {id: io-memmove-buffer, title: "Bộ đệm tích luỹ dòng bằng memchr và memmove", difficulty: medium, ready: true}
+
+  - title: "Tệp văn bản"
+    intro: "fopen, fclose, fprintf, fscanf, chế độ w/a, đóng tệp ở mọi nhánh."
+    problems:
+      - {id: io-fopen-copy, title: "Chép tệp văn bản và đổi sang chữ hoa (fopen/fclose)", difficulty: easy, ready: true}
+      - {id: io-fprintf-fscanf, title: "Lưu và đọc danh sách điểm (fprintf, fscanf)", difficulty: medium, ready: true}
+      - {id: io-text-db, title: "CSDL tài khoản dạng tệp văn bản", difficulty: medium, ready: true}
+
+  - title: "Tệp nhị phân"
+    intro: "fread/fwrite trả số phần tử, fseek/ftell, sửa tại chỗ bằng r+b."
+    problems:
+      - {id: io-fread-copy, title: "Chép tệp nhị phân theo khối (fread, fwrite)", difficulty: medium, ready: true}
+      - {id: io-struct-bin, title: "Lưu và nạp mảng struct dạng nhị phân", difficulty: medium, ready: true}
+      - {id: io-fseek-record, title: "Truy cập ngẫu nhiên bản ghi bằng fseek và ftell", difficulty: medium, ready: true}
+      - {id: io-bin-db, title: "CSDL bản ghi cố định trong tệp nhị phân", difficulty: hard, ready: true}
+
+  - title: "File descriptor"
+    intro: "open/read/write/close, và hàm đọc đủ n byte: nền tảng của socket."
+    problems:
+      - {id: stdin-forward, title: "Chuyển tiếp stdin ra stdout bằng read/write", difficulty: easy, ready: true}
+      - {id: io-open-read-write, title: "Chép tệp bằng open, read, write (file descriptor)", difficulty: easy, ready: true}
+      - {id: io-readn, title: "Đọc đủ n byte bằng read (readn)", difficulty: medium, ready: true}
+
+  - title: "Áp dụng lên socket"
+    intro: "Cùng các hàm trên, nhưng dữ liệu đến từ mạng."
+    problems:
+      - {id: tcp-recv-line, title: "Đọc dữ liệu theo từng dòng qua TCP", difficulty: medium, ready: true}
+      - {id: tcp-read-block, title: "Đọc phản hồi nhiều dòng tới END", difficulty: easy, ready: true}
+      - {id: tcp-append-log, title: "Server ghi nối tiếp dữ liệu client vào tệp", difficulty: easy, ready: true}
+      - {id: tcp-send-file, title: "Server gửi tệp cho từng client", difficulty: easy, ready: true}
+      - {id: length-prefix, title: "Thông điệp có độ dài tiền tố", difficulty: medium, ready: true}
+      - {id: sv-struct, title: "Nhận hồ sơ sinh viên qua dữ liệu nhị phân", difficulty: hard, ready: true}
