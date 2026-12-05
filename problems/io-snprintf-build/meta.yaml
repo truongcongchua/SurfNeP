@@ -1,0 +1,10 @@
+id: io-snprintf-build
+title: Dựng thông điệp vào bộ đệm cố định bằng snprintf
+difficulty: easy
+chapter: 1
+topics: [snprintf, Buffers, Strings]
+prerequisites: [io-printf-format]
+ref: "Lab07; luyện hàm đọc ghi: snprintf trả độ dài đáng lẽ ghi; dựng phản hồi nhiều phần (BTL)"
+type: stdio
+test_timeout: 2
+concepts: [file-io, io-functions]

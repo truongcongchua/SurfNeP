@@ -1,0 +1,10 @@
+id: io-strtol-check
+title: Đổi chuỗi sang số có kiểm tra bằng strtol
+difficulty: easy
+chapter: 1
+topics: [strtol, atoi, Parsing]
+prerequisites: [io-sscanf-parse]
+ref: "Lab07; luyện hàm đọc ghi: atoi không báo lỗi, strtol với con trỏ kết thúc"
+type: stdio
+test_timeout: 2
+concepts: [file-io, io-functions]

@@ -1,0 +1,6 @@
+L1 R1: 2 [a] [b]
+L1 R2: 2 [c] [d]
+L1 src=a,b;c,d
+L2 R1: 1 [e]
+L2 R2: 1 [f]
+L2 src=e;f

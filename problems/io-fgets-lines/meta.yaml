@@ -1,0 +1,10 @@
+id: io-fgets-lines
+title: Đánh số dòng bằng fgets
+difficulty: easy
+chapter: 1
+topics: [File I/O, fgets, Strings]
+prerequisites: []
+ref: "Lab07 (đọc tệp theo dòng); luyện hàm đọc ghi: fgets"
+type: stdio
+test_timeout: 2
+concepts: [file-io, io-functions]

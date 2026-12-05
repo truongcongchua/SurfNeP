@@ -1,0 +1,39 @@
+- id: ret-not-eof
+  why: "Chỉ kiểm tra khác EOF thay vì đúng 3 trường"
+  replace: [["if (r == 3 && ", "if (r != EOF && "]]
+- id: ret-at-least-3
+  why: "Chấp nhận có trường thừa (r >= 3)"
+  replace: [["if (r == 3 && ", "if (r >= 3 && "]]
+- id: no-extra-probe
+  why: "Không có trường thử %1s nên 'Nam 7 thua' vẫn hợp lệ"
+  replace: [["\"%d %19s %lf %1s\", &id, name, &score, extra)", "\"%d %19s %lf\", &id, name, &score)"]]
+- id: name-width-too-big
+  why: "Cho phép tên tới 24 ký tự"
+  replace: [["char name[20], extra[2];", "char name[32], extra[2];"], ["%19s", "%24s"]]
+- id: name-width-18
+  why: "Tên tối đa 18 ký tự thay vì 19"
+  replace: [["%19s", "%18s"]]
+- id: score-upper-exclusive
+  why: "Điểm 10 bị loại"
+  replace: [["score <= 10)", "score < 10)"]]
+- id: score-lower-missing
+  why: "Điểm âm vẫn hợp lệ"
+  replace: [[" && score >= 0", ""]]
+- id: score-upper-missing
+  why: "Điểm lớn hơn 10 vẫn hợp lệ"
+  replace: [[" && score <= 10", ""]]
+- id: id-zero-ok
+  why: "mssv = 0 hợp lệ"
+  replace: [["id >= 1", "id >= 0"]]
+- id: id-negative-ok
+  why: "Không kiểm tra mssv dương"
+  replace: [[" && id >= 1", ""]]
+- id: id-upper-missing
+  why: "mssv 9 chữ số vẫn hợp lệ"
+  replace: [[" && id <= 99999999", ""]]
+- id: score-one-decimal
+  why: "In điểm bằng %.1f"
+  replace: [["OK %s %.2f", "OK %s %.1f"]]
+- id: blank-line-skipped
+  why: "Dòng rỗng không in gì"
+  replace: [["        int id;\n", "        if (line[strspn(line, \" \\t\\r\\n\")] == 0) continue;\n        int id;\n"]]

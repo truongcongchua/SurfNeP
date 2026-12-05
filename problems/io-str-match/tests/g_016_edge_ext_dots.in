@@ -1,0 +1,8 @@
+EXT ..
+EXT a..b
+EXT .
+EXT a.b.
+EXT .a
+EXT a.b.c.d.e
+EXT file.TXT
+EXT x. y

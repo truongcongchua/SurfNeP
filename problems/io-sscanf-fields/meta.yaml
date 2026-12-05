@@ -1,0 +1,10 @@
+id: io-sscanf-fields
+title: Tách trường lệnh bằng sscanf nâng cao
+difficulty: medium
+chapter: 1
+topics: [sscanf, Parsing, Protocol Design]
+prerequisites: [io-sscanf-parse]
+ref: "Lab07; BTL đặt vé máy bay (tách lệnh SEARCH, LOGIN); luyện hàm đọc ghi: %[^...], %n, %lld"
+type: stdio
+test_timeout: 2
+concepts: [protocol-design, io-functions]

@@ -1,0 +1,10 @@
+id: io-strtok-split
+title: Tách bản ghi và trường bằng strtok
+difficulty: easy
+chapter: 1
+topics: [strtok, Strings, Parsing]
+prerequisites: [io-fgets-lines]
+ref: "Lab07; luyện hàm đọc ghi: strtok / strtok_r (nạp tệp dữ liệu, tách thông điệp)"
+type: stdio
+test_timeout: 2
+concepts: [file-io, io-functions]

@@ -1,0 +1,24 @@
+- id: len-counts-newline
+  why: "Đo độ dài trước khi bỏ '\\n' nên lệch 1"
+  replace: [["        buf[strcspn(buf, \"\\n\")] = 0;\n        i++;\n        printf(\"%d %zu: %s\\n\", i, strlen(buf), buf);", "        i++;\n        size_t L = strlen(buf);\n        buf[strcspn(buf, \"\\n\")] = 0;\n        printf(\"%d %zu: %s\\n\", i, L, buf);"]]
+- id: newline-kept
+  why: "Không bỏ '\\n' nên mỗi dòng in thêm một dòng trống"
+  replace: [["        buf[strcspn(buf, \"\\n\")] = 0;\n", ""]]
+- id: buf-exact-1001
+  why: "Bộ đệm 1001 byte chỉ đủ 1000 ký tự + '\\0', thiếu chỗ cho '\\n': dòng dài 1000 bị cắt làm hai"
+  replace: [["char buf[1100];", "char buf[1001];"]]
+- id: buf-small
+  why: "Bộ đệm 256 byte: dòng dài bị cắt"
+  replace: [["char buf[1100];", "char buf[256];"]]
+- id: index-from-zero
+  why: "Đếm dòng từ 0"
+  replace: [["        i++;\n        printf", "        printf"], ["printf(\"%d %zu: %s\\n\", i, strlen(buf), buf);", "printf(\"%d %zu: %s\\n\", i++, strlen(buf), buf);"]]
+- id: skip-empty-lines
+  why: "Bỏ qua dòng rỗng (không đếm, không in)"
+  replace: [["        i++;\n", "        if (!buf[0]) continue;\n        i++;\n"]]
+- id: skip-last-without-newline
+  why: "Bỏ dòng cuối nếu không có '\\n'"
+  replace: [["        buf[strcspn(buf, \"\\n\")] = 0;\n", "        if (!strchr(buf, '\\n')) continue;\n        buf[strcspn(buf, \"\\n\")] = 0;\n"]]
+- id: strip-trailing-space
+  why: "Cắt luôn dấu cách/tab ở cuối dòng nên độ dài sai"
+  replace: [["        i++;\n", "        for (size_t q = strlen(buf); q && (buf[q - 1] == ' ' || buf[q - 1] == '\\t'); q--) buf[q - 1] = 0;\n        i++;\n"]]

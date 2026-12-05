@@ -1,0 +1,9 @@
+BAD
+BAD
+BAD
+BAD
+USER a HOST b
+USER ab HOST cd
+BAD
+BAD
+USER a b HOST c d

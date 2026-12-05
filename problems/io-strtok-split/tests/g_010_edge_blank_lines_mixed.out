@@ -1,0 +1,13 @@
+L1 R1: 1 [a]
+L1 src=a
+L2 none
+L2 src=
+L3 R1: 1 [b]
+L3 R2: 1 [c]
+L3 src=b;c
+L4 none
+L4 src=
+L5 none
+L5 src=
+L6 R1: 2 [d] [e]
+L6 src=d,e

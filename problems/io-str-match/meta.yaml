@@ -1,0 +1,10 @@
+id: io-str-match
+title: So khớp lệnh và tìm trong chuỗi
+difficulty: easy
+chapter: 1
+topics: [strcmp, strncmp, strchr, strrchr, strstr]
+prerequisites: [io-fgets-lines]
+ref: "Lab07; luyện hàm chuỗi: strcmp/strncmp/strchr/strrchr/strstr (nhận lệnh giao thức)"
+type: stdio
+test_timeout: 2
+concepts: [protocol-design, io-functions]

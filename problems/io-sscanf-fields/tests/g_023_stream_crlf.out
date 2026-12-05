@@ -1,0 +1,5 @@
+SEARCH [A] [B] [C]
+LOGIN [u] [p w]
+PRICE total=6
+ERR
+ERR

@@ -1,0 +1,39 @@
+- id: search-fields-as-s
+  why: "Dùng %15s cho trường SEARCH: trường có dấu cách bị cắt"
+  replace: [["\"%15[^|]|%15[^|]|%15[^|]%n\"", "\"%15s|%15s|%15s%n\""]]
+- id: search-no-tail-check
+  why: "Không kiểm tra còn dư sau trường cuối (dư '|' hoặc dài hơn 15)"
+  replace: [[" && line[7 + n] == 0", ""]]
+- id: search-no-space-prefix
+  why: "Nhận 'SEARCHA|B|C' (thiếu dấu cách sau lệnh)"
+  replace: [["\"SEARCH \", 7", "\"SEARCH\", 6"], ["line + 7,", "line + 6,"], ["line[7 + n]", "line[6 + n]"]]
+- id: login-s-skips-blanks
+  why: "%31s bỏ qua dấu cách đầu nên 'user= x pass=y' vẫn hợp lệ"
+  replace: [["%31[^ ] pass=%n", "%31s pass=%n"]]
+- id: login-no-n-check
+  why: "Không kiểm tra n > 0: thiếu 'pass=' vẫn in"
+  replace: [[" && n > 0", ""]]
+- id: login-empty-pass-ok
+  why: "Mật khẩu rỗng vẫn hợp lệ"
+  replace: [[" && strlen(p) >= 1", ""]]
+- id: login-pass-64
+  why: "Cho phép mật khẩu dài 64"
+  replace: [["strlen(p) <= 63", "strlen(p) <= 64"]]
+- id: price-no-extra-probe
+  why: "Không có %1s dò phần dư: 'PRICE 5 6 x' hợp lệ"
+  replace: [["\"%lld %lld %1s\", &q, &u, x)", "\"%lld %lld\", &q, &u)"]]
+- id: price-upper-too-big
+  why: "Số lượng tối đa 2 tỷ thay vì 1 tỷ"
+  replace: [["q <= 1000000000", "q <= 2000000000"]]
+- id: price-negative-ok
+  why: "Không loại số lượng âm"
+  replace: [["q >= 0 && ", ""]]
+- id: price-int-product
+  why: "Tích tính bằng int rồi mới mở rộng"
+  replace: [["q * u);", "(long long)(int)(q * u));"]]
+- id: price-no-space-prefix
+  why: "Nhận 'PRICE5 6'"
+  replace: [["\"PRICE \", 6", "\"PRICE\", 5"], ["line + 6,", "line + 5,"]]
+- id: crlf-not-stripped
+  why: "Không bỏ '\\r' cuối dòng"
+  replace: [["        line[strcspn(line, \"\\r\\n\")] = 0;\n", "        line[strcspn(line, \"\\n\")] = 0;\n"]]

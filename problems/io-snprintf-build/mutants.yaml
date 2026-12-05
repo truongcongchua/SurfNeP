@@ -1,0 +1,27 @@
+- id: print-truncated
+  why: "Không có nhánh 413: in bộ đệm bị cắt"
+  replace: [["        if (len < CAP)\n            fputs(buf, stdout);\n        else\n            printf(\"413 TOO LARGE %zu\\n\", len);", "        fputs(buf, stdout);"]]
+- id: threshold-one-low
+  why: "L = 127 bị coi là không vừa"
+  replace: [["if (len < CAP)\n            fputs", "if (len < CAP - 1)\n            fputs"]]
+- id: threshold-one-high
+  why: "L = 128 bị coi là vừa (in bộ đệm đã bị cắt)"
+  replace: [["if (len < CAP)\n            fputs", "if (len <= CAP)\n            fputs"]]
+- id: report-truncated-length
+  why: "413 báo độ dài đã bị cắt (strlen) thay vì độ dài thật"
+  replace: [["printf(\"413 TOO LARGE %zu\\n\", len);", "printf(\"413 TOO LARGE %zu\\n\", strlen(buf));"]]
+- id: index-from-zero
+  why: "Đánh số từ 0"
+  replace: [["            i++;\n            add(buf, &len, \"%d. %s\\n\", i, w);", "            add(buf, &len, \"%d. %s\\n\", i++, w);"]]
+- id: no-trailing-newline
+  why: "Dòng tiêu đề thiếu '\\n'"
+  replace: [["\"200 OK %d\\n\"", "\"200 OK %d\""]]
+- id: count-off-by-one
+  why: "k đếm thừa một từ"
+  replace: [["for (char *w = strtok(tmp, \" \"); w; w = strtok(NULL, \" \")) k++;", "for (char *w = strtok(tmp, \" \"); w; w = strtok(NULL, \" \")) k++;\n        if (k) k++;"]]
+- id: crlf-kept
+  why: "Không bỏ '\\r' cuối dòng nên từ cuối dài thêm 1"
+  replace: [["strcspn(line, \"\\r\\n\")", "strcspn(line, \"\\n\")"]]
+- id: word-cut-at-59
+  why: "Từ dài 60 ký tự bị cắt còn 59 khi in"
+  replace: [["strcpy(tmp, line);\n        for (char *w = strtok(tmp, \" \"); w; w = strtok(NULL, \" \")) {", "strcpy(tmp, line);\n        for (char *w = strtok(tmp, \" \"); w; w = strtok(NULL, \" \")) {\n            if (strlen(w) > 59) w[59] = 0;"]]

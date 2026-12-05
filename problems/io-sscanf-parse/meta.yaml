@@ -1,0 +1,10 @@
+id: io-sscanf-parse
+title: Kiểm tra bản ghi bằng sscanf
+difficulty: easy
+chapter: 1
+topics: [sscanf, Parsing, Strings]
+prerequisites: [io-fgets-lines]
+ref: "Lab07 (fgets + sscanf); luyện hàm đọc ghi: giá trị trả về của sscanf"
+type: stdio
+test_timeout: 2
+concepts: [file-io, io-functions]

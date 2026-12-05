@@ -1,0 +1,8 @@
+L1 R1: 2 [x] [y]
+L1 R2: 1 [z]
+L1 src=x,y;z
+L2 R1: 1 [m]
+L2 R2: 2 [n] [o]
+L2 src=m;n,o
+L3 R1: 1 [p]
+L3 src=p

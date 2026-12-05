@@ -1,0 +1,45 @@
+- id: quit-prefix
+  why: "QUIT so tiền tố: 'QUIT now' vẫn thoát"
+  replace: [["strcmp(line, \"QUIT\") == 0", "strncmp(line, \"QUIT\", 4) == 0"]]
+- id: list-prefix
+  why: "LIST so tiền tố: 'LISTX' vẫn là LIST"
+  replace: [["strcmp(line, \"LIST\") == 0", "strncmp(line, \"LIST\", 4) == 0"]]
+- id: quit-keeps-reading
+  why: "Sau QUIT vẫn xử lý các dòng tiếp theo"
+  replace: [["            puts(\"BYE\");\n            break;\n", "            puts(\"BYE\");\n"]]
+- id: get-no-space
+  why: "'GETX apple' được coi là GET"
+  replace: [["strncmp(line, \"GET \", 4) == 0 && line[4]", "strncmp(line, \"GET\", 3) == 0 && line[4]"]]
+- id: get-allows-empty-arg
+  why: "'GET ' (không tham số) không phải UNKNOWN"
+  replace: [["strncmp(line, \"GET \", 4) == 0 && line[4]", "strncmp(line, \"GET \", 4) == 0"]]
+- id: get-substring
+  why: "GET khớp chuỗi con thay vì trùng hoàn toàn"
+  replace: [["if (strcmp(T[i], s) == 0) {", "if (strstr(T[i], s)) {"]]
+- id: find-prefix-only
+  why: "FIND chỉ khớp ở đầu mục"
+  replace: [["if (strstr(T[i], s)) hits[k++] = i;", "if (strncmp(T[i], s, strlen(s)) == 0) hits[k++] = i;"]]
+- id: find-first-only
+  why: "FIND chỉ báo mục đầu tiên"
+  replace: [["if (strstr(T[i], s)) hits[k++] = i;", "if (strstr(T[i], s) && !k) hits[k++] = i;"]]
+- id: ext-first-dot
+  why: "EXT lấy sau dấu chấm đầu tiên"
+  replace: [["strrchr(line + 4, '.')", "strchr(line + 4, '.')"]]
+- id: ext-trailing-dot
+  why: "EXT cho phép phần mở rộng rỗng"
+  replace: [["if (dot && dot[1])", "if (dot)"]]
+- id: host-two-at-ok
+  why: "HOST nhận nhiều dấu @"
+  replace: [[" && at == strrchr(s, '@')", ""]]
+- id: host-empty-user
+  why: "HOST nhận phần trước rỗng"
+  replace: [[" && at != s", ""]]
+- id: host-empty-host
+  why: "HOST nhận phần sau rỗng"
+  replace: [[" && at[1])", ")"]]
+- id: find-allows-empty-arg
+  why: "FIND không tham số không phải UNKNOWN (khớp mọi mục)"
+  replace: [["strncmp(line, \"FIND \", 5) == 0 && line[5]", "strncmp(line, \"FIND \", 5) == 0"]]
+- id: crlf-kept
+  why: "Không bỏ '\\r' cuối dòng"
+  replace: [["strcspn(line, \"\\r\\n\")", "strcspn(line, \"\\n\")"]]

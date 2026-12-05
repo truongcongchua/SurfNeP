@@ -1,0 +1,10 @@
+id: io-fgetc-wc
+title: Tự viết wc bằng fgetc
+difficulty: easy
+chapter: 1
+topics: [File I/O, fgetc, EOF]
+prerequisites: [io-fgets-lines]
+ref: "Lab07 (đọc tệp); luyện hàm đọc ghi: fgetc và EOF"
+type: stdio
+test_timeout: 3
+concepts: [file-io, io-functions]

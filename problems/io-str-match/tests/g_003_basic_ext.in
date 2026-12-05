@@ -1,0 +1,6 @@
+EXT a.txt
+EXT archive.tar.gz
+EXT noext
+EXT a.
+EXT .bashrc
+EXT x.y.z.w

@@ -1,0 +1,36 @@
+- id: no-end-char-check
+  why: "Không kiểm tra ký tự thừa: '12abc' hợp lệ"
+  replace: [[" || *end != 0", ""]]
+- id: no-end-eq-start
+  why: "Không kiểm tra end == line: 'abc' thành 0"
+  replace: [["end == line || ", ""]]
+- id: leading-space-ok
+  why: "Chấp nhận khoảng trắng đầu"
+  replace: [[" || isspace((unsigned char)line[0])", ""]]
+- id: no-upper-range
+  why: "Không kiểm tra v > INT_MAX"
+  replace: [[" || v > INT_MAX", ""]]
+- id: no-lower-range
+  why: "Không kiểm tra v < INT_MIN"
+  replace: [[" || v < INT_MIN", ""]]
+- id: upper-exclusive
+  why: "INT_MAX bị loại"
+  replace: [["v > INT_MAX", "v >= INT_MAX"]]
+- id: lower-exclusive
+  why: "INT_MIN bị loại"
+  replace: [["v < INT_MIN", "v <= INT_MIN"]]
+- id: int-truncation
+  why: "Gán kết quả cho int: tràn bị che đi"
+  replace: [["long v = strtol(line, &end, 10);", "long v = (int)strtol(line, &end, 10);"]]
+- id: atoi-instead
+  why: "Dùng atoi: 'abc' thành INT 0"
+  replace: [["long v = strtol(line, &end, 10);", "long v = atoi(line); end = line + strlen(line); if (!isdigit((unsigned char)line[0]) && line[0] != '-' && line[0] != '+') end = line;"]]
+- id: blank-line-ok
+  why: "Dòng rỗng in INT 0"
+  replace: [["        char *end;\n", "        if (!line[0]) { puts(\"INT 0\"); continue; }\n        char *end;\n"]]
+- id: sign-plus-bad
+  why: "Dấu + bị coi là không hợp lệ"
+  replace: [["end == line || ", "end == line || line[0] == '+' || "]]
+- id: base-auto
+  why: "Dùng cơ số 0: '0x1F' và '010' bị hiểu khác"
+  replace: [["strtol(line, &end, 10)", "strtol(line, &end, 0)"]]

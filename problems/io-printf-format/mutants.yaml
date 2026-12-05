@@ -1,0 +1,39 @@
+- id: name-right-aligned
+  why: "Căn phải cột tên (%10s)"
+  replace: [["printf(\"%-10s|%5d|%8.2f\\n\", shown, qty, amount);", "printf(\"%10s|%5d|%8.2f\\n\", shown, qty, amount);"]]
+- id: cut-at-8
+  why: "Lấy 8 ký tự đầu thay vì 7 (tên hiển thị dài 11)"
+  replace: [["\"%.7s...\"", "\"%.8s...\""]]
+- id: cut-at-10-inclusive
+  why: "Cắt cả tên dài đúng 10 ký tự"
+  replace: [["strlen(name) > 10", "strlen(name) >= 10"]]
+- id: cut-only-above-11
+  why: "Chỉ cắt khi dài hơn 11 ký tự"
+  replace: [["strlen(name) > 10", "strlen(name) > 11"]]
+- id: qty-left-aligned
+  why: "Số lượng căn trái (%-5d)"
+  replace: [["|%5d|%8.2f\\n\", shown", "|%-5d|%8.2f\\n\", shown"]]
+- id: amount-one-decimal
+  why: "Thành tiền %8.1f"
+  replace: [["|%5d|%8.2f\\n\", shown, qty, amount", "|%5d|%8.1f\\n\", shown, qty, amount"]]
+- id: amount-no-width
+  why: "Thành tiền không có độ rộng (%.2f)"
+  replace: [["|%5d|%8.2f\\n\", shown, qty, amount", "|%5d|%.2f\\n\", shown, qty, amount"]]
+- id: total-int
+  why: "Tổng tiền cộng dồn trong biến int"
+  replace: [["    double total = 0;", "    double total = 0; int total_i = 0;"], ["        total += amount;", "        total_i += (int)amount; total = total_i;"]]
+- id: no-total-row
+  why: "Thiếu dòng TOTAL"
+  replace: [["    printf(\"%-10s|%5d|%8.2f\\n\", \"TOTAL\", total_qty, total);\n", ""]]
+- id: no-header
+  why: "Thiếu dòng tiêu đề"
+  replace: [["    printf(\"%-10s|%5s|%8s\\n\", \"Name\", \"Qty\", \"Amount\");\n", ""]]
+- id: header-qty-left
+  why: "Tiêu đề Qty căn trái"
+  replace: [["\"%-10s|%5s|%8s\\n\"", "\"%-10s|%-5s|%8s\\n\""]]
+- id: qty-not-multiplied
+  why: "Thành tiền không nhân số lượng"
+  replace: [["double amount = qty * price;", "double amount = price;"]]
+- id: skip-blank-names
+  why: "Dòng có tên 'x' (1 ký tự) bị bỏ qua"
+  replace: [["if (strlen(name) > 10)", "if (strlen(name) < 2) continue;\n        if (strlen(name) > 10)"]]

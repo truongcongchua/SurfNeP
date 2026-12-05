@@ -1,0 +1,5 @@
+LOGIN user=a pass= x
+LOGIN user=a pass=x y  z
+LOGIN user=a pass=pass=1
+LOGIN user=a pass= 
+LOGIN user=a pass=b pass=c

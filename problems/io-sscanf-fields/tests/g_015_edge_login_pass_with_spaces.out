@@ -1,0 +1,5 @@
+LOGIN [a] [ x]
+LOGIN [a] [x y  z]
+LOGIN [a] [pass=1]
+LOGIN [a] [ ]
+LOGIN [a] [b pass=c]

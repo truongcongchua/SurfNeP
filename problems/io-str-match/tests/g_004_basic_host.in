@@ -1,0 +1,7 @@
+HOST an@hust.edu.vn
+HOST a@b
+HOST x@
+HOST @y
+HOST a@@b
+HOST a@b@c
+HOST none

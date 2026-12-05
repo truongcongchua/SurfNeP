@@ -1,0 +1,5 @@
+LOGIN user=an
+LOGIN user=an pass=
+LOGIN user= pass=abc
+LOGIN user=an
+LOGIN pass=abc

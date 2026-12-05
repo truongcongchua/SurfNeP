@@ -1,0 +1,5 @@
+SEARCH A|B|C
+LOGIN user=u pass=p w
+PRICE 2 3
+BAD
+

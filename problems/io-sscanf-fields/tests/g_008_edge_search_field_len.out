@@ -1,0 +1,9 @@
+SEARCH [xxxxxxxxxxxxxx] [B] [C]
+SEARCH [xxxxxxxxxxxxxxx] [B] [C]
+ERR
+ERR
+SEARCH [A] [yyyyyyyyyyyyyyy] [C]
+ERR
+SEARCH [A] [B] [zzzzzzzzzzzzzzz]
+ERR
+ERR

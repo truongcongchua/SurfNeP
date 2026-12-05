@@ -1,0 +1,10 @@
+id: io-printf-format
+title: In bảng căn lề bằng printf và snprintf
+difficulty: easy
+chapter: 1
+topics: [printf, snprintf, Formatting]
+prerequisites: [io-sscanf-parse]
+ref: "Lab07; luyện hàm đọc ghi: printf/snprintf với độ rộng, độ chính xác, căn lề"
+type: stdio
+test_timeout: 2
+concepts: [file-io, io-functions]

@@ -1,0 +1,9 @@
+GET apple pie
+GET app
+FIND apple
+EXT archive.tar.gz
+HOST an@hust.edu.vn
+HOST a@@b
+QUIT now
+QUIT
+LIST

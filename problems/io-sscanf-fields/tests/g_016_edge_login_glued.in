@@ -1,0 +1,6 @@
+LOGIN user=anpass=x
+LOGIN user=an  pass=x
+LOGIN user=a pass=b
+LOGINuser=a pass=b
+LOGIN  user=a pass=b
+LOGIN user=a passx

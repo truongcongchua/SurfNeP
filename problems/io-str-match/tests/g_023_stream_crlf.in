@@ -1,0 +1,7 @@
+GET apple
+FIND pie
+EXT a.b
+HOST a@b
+LIST
+QUIT
+LIST

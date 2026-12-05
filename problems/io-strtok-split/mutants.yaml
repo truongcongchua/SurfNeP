@@ -1,0 +1,27 @@
+- id: nested-strtok
+  why: "Dùng strtok (không _r) ở vòng trong: ghi đè trạng thái vòng ngoài, chỉ xử lý bản ghi đầu"
+  replace: [["strtok_r(work, \";\", &save1)", "strtok(work, \";\")"], ["strtok_r(NULL, \";\", &save1)", "strtok(NULL, \";\")"], ["strtok_r(r, \",\", &save2)", "strtok(r, \",\")"], ["strtok_r(NULL, \",\", &save2)", "strtok(NULL, \",\")"]]
+- id: src-clobbered
+  why: "Tách trực tiếp trên dòng gốc nên src bị cắt ở dấu phân cách đầu tiên"
+  replace: [["strtok_r(work, \";\", &save1)", "strtok_r(line, \";\", &save1)"]]
+- id: record-from-zero
+  why: "Đánh số bản ghi từ 0"
+  replace: [["            rec++;\n            char *save2", "            char *save2"], ["printf(\"L%d R%d: %d\", ln, rec, n);", "printf(\"L%d R%d: %d\", ln, rec++, n);"]]
+- id: both-delims-outer
+  why: "Vòng ngoài tách cả ',' lẫn ';' nên mỗi trường thành một bản ghi"
+  replace: [["strtok_r(work, \";\", &save1)", "strtok_r(work, \";,\", &save1)"], ["strtok_r(NULL, \";\", &save1)", "strtok_r(NULL, \";,\", &save1)"]]
+- id: field-cap-small
+  why: "Chỉ giữ tối đa 16 trường mỗi bản ghi"
+  replace: [["if (n < 128)", "if (n < 16)"]]
+- id: no-none-line
+  why: "Không in 'none' cho dòng không có bản ghi"
+  replace: [["        if (rec == 0) printf(\"L%d none\\n\", ln);\n", ""]]
+- id: crlf-kept
+  why: "Không bỏ '\\r'"
+  replace: [["strcspn(line, \"\\r\\n\")", "strcspn(line, \"\\n\")"]]
+- id: space-delim
+  why: "Coi dấu cách là dấu phân cách trường"
+  replace: [["strtok_r(r, \",\", &save2)", "strtok_r(r, \", \", &save2)"], ["strtok_r(NULL, \",\", &save2)", "strtok_r(NULL, \", \", &save2)"]]
+- id: src-line-number-off
+  why: "Dòng src dùng số thứ tự của dòng trước"
+  replace: [["printf(\"L%d src=%s\\n\", ln, line);", "printf(\"L%d src=%s\\n\", ln - (ln > 1 && rec == 0), line);"]]

@@ -1,0 +1,6 @@
+FOUND 0
+MATCH 3
+EXT b
+USER a HOST b
+ITEMS apple,banana,grape,apple pie,pineapple,cherry
+BYE

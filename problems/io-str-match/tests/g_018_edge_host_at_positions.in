@@ -1,0 +1,9 @@
+HOST @
+HOST @@
+HOST a@
+HOST @a
+HOST a@b
+HOST ab@cd
+HOST a@b@
+HOST @a@b
+HOST a b@c d

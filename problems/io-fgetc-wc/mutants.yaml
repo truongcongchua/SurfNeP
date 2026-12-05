@@ -1,0 +1,21 @@
+- id: char-instead-of-int
+  why: "Biến nhận fgetc kiểu char: byte 0xFF bị hiểu là EOF, dừng sớm"
+  replace: [["    int c, in_word = 0;", "    char c;\n    int in_word = 0;"]]
+- id: stop-at-nul
+  why: "Coi byte 0 là hết dữ liệu"
+  replace: [["        bytes++;\n", "        if (c == 0) break;\n        bytes++;\n"]]
+- id: last-line-counted
+  why: "Đếm cả dòng cuối không có '\\n'"
+  replace: [["    printf(\"%ld %ld %ld\\n\", bytes, lines, words);", "    printf(\"%ld %ld %ld\\n\", bytes, lines + (bytes > 0 && lines == 0), words);"]]
+- id: cr-not-space
+  why: "'\\r' không phải khoảng trắng"
+  replace: [[" || c == '\\r') {", ") {"]]
+- id: tab-not-space
+  why: "Tab không phải khoảng trắng"
+  replace: [[" || c == '\\t'", ""]]
+- id: count-spaces-as-words
+  why: "Đếm số lần gặp khoảng trắng thay vì số từ"
+  replace: [["            in_word = 0;\n        } else", "            in_word = 0;\n            words++;\n        } else if (0) {} else"], ["            in_word = 1;\n            words++;\n", "            in_word = 1;\n"]]
+- id: bytes-without-newline
+  why: "Không đếm '\\n' vào số byte"
+  replace: [["        bytes++;\n        if (c == '\\n') lines++;", "        if (c == '\\n') lines++; else bytes++;"]]
