@@ -625,3 +625,155 @@ tcp-put-get:
     Bộ đệm phải chứa được 65536 byte dữ liệu. Sau khi cắt dòng lệnh (`memchr` tìm `\n`, rồi `memmove` bỏ dòng khỏi đầu bộ đệm), lặp `while (buflen < n) recv(...)` rồi `memcpy` đúng `n` byte sang vùng cấp bằng `malloc` và `memmove` bỏ `n` byte đó khỏi bộ đệm. Dữ liệu chứa byte 0 và `\n`: không dùng `strlen`/`strcpy`/`sscanf` trên nó.
   - |-
     Chỉ ghi/ghi đè vào kho **sau khi đủ `n` byte**; client đóng giữa chừng thì giữ nguyên giá trị cũ. Kho đầy với tên mới: vẫn phải bỏ `n` byte rồi mới trả `409`. `PUT` sai cú pháp: trả `400` rồi **đóng** (không biết khối dài bao nhiêu); lệnh sai khác (`GET a b`, dòng trống...) chỉ trả `400` và đọc tiếp. Đặt lại bộ đệm khi sang client mới.
+
+io-fgets-lines:
+  - |-
+    Hãy nghĩ `fgets` trả về cái gì khi còn dữ liệu và khi hết dữ liệu, rồi đặt nó làm điều kiện của vòng lặp.
+  - |-
+    `while (fgets(buf, sizeof buf, stdin))`. Mỗi lần được một dòng **kèm `'\n'`** (nếu có). Muốn độ dài thật của dòng thì phải bỏ `'\n'` trước khi `strlen`: `buf[strcspn(buf, "\n")] = 0;`.
+  - |-
+    `fgets` đọc tối đa `size - 1` byte rồi dừng. Dòng dài 1000 ký tự cộng `'\n'` cộng `'\0'` cần bộ đệm **ít nhất 1002 byte**; bộ đệm 1001 sẽ chẻ dòng đó làm hai lần đọc và đếm thừa một dòng. Dòng cuối không có `'\n'` vẫn là một dòng.
+
+io-fgetc-wc:
+  - |-
+    `fgetc` trả về một giá trị có thể là "byte" hoặc "hết dữ liệu". Một biến kiểu `char` có đủ chỗ cho cả hai không?
+  - |-
+    Dùng `int c; while ((c = fgetc(stdin)) != EOF)`. Mỗi byte: cộng một vào số byte; `'\n'` thì cộng vào số dòng; theo dõi biến `in_word` để đếm lần chuyển từ khoảng trắng sang chữ.
+  - |-
+    `EOF` là `-1`. Nếu `c` kiểu `char` có dấu thì byte `0xFF` biến thành `-1` và vòng lặp dừng sớm. Khoảng trắng chỉ gồm 4 byte `' '`, `'\t'`, `'\n'`, `'\r'`; byte `0x00` và `0xFF` là chữ. Đừng dùng `fgets` + `strlen` (dừng ở `0x00`).
+
+io-sscanf-parse:
+  - |-
+    `sscanf` không trả đúng/sai mà trả **số trường** đã đọc được. Bạn muốn con số nào thì dòng hợp lệ?
+  - |-
+    `int r = sscanf(line, "%d %19s %lf %1s", &id, name, &score, extra);` rồi đòi `r == 3`. Trường thử thứ tư `%1s` bắt dòng có thừa chữ; dòng thiếu trường trả `2` hoặc `1`; dòng rỗng trả `EOF` (-1).
+  - |-
+    Còn phải kiểm tra phạm vi: `mssv` 1–99999999, điểm 0–10. Độ rộng `%19s` chặn tên dài 20 ký tự làm tràn bộ đệm 20 byte (tên dài hơn thì `%lf` thất bại nên `r != 3`). In điểm bằng `%.2f`, và in `ERR` cho **mọi** dòng không hợp lệ, kể cả dòng rỗng.
+
+io-printf-format:
+  - |-
+    Mọi thứ nằm ở định dạng: độ rộng, căn trái hay phải, số chữ số thập phân. Hãy viết ra dòng tiêu đề trước và đối chiếu từng cột với ví dụ.
+  - |-
+    Tên hiển thị dựng bằng `snprintf(shown, sizeof shown, "%.7s...", name)` nếu `strlen(name) > 10`, ngược lại `"%s"`. Mỗi dòng in bằng `printf("%-10s|%5d|%8.2f\n", shown, qty, amount)`. Cộng dồn tổng số lượng và tổng tiền theo thứ tự dòng.
+  - |-
+    Không bao giờ viết `printf(name)`: tên có thể chứa `%s`, `%n`. Tên dài đúng 10 ký tự **không** bị cắt, 11 ký tự thì bị cắt. Độ rộng chỉ là tối thiểu, số lớn hơn vẫn in đủ. Không có bản ghi nào vẫn in tiêu đề và dòng `TOTAL`.
+
+io-sscanf-fields:
+  - |-
+    Mỗi lệnh có một dạng riêng. Hãy nhận lệnh bằng tiền tố trước (`strncmp` với **cả dấu cách**), rồi mới tách phần còn lại.
+  - |-
+    SEARCH: `sscanf(line + 7, "%15[^|]|%15[^|]|%15[^|]%n", a, b, c, &n)`, đòi trả về 3 và `line[7 + n] == 0`. LOGIN: `sscanf(line + 11, "%31[^ ] pass=%n", u, &n)`, mật khẩu là `line + 11 + n`. PRICE: `sscanf(line + 6, "%lld %lld %1s", &q, &u, x)` và đòi đúng 2 trường.
+  - |-
+    `%[^...]` **không bỏ qua khoảng trắng đầu** (khác `%s`), và khớp 0 ký tự thì thất bại, nên trường rỗng bị loại tự nhiên. Đặt `n = 0` trước khi gọi và kiểm tra `n > 0`: nếu chữ `pass=` không khớp thì `sscanf` dừng và `n` giữ nguyên 0. Tích `10^9 * 10^9` cần `long long`; kiểm tra phạm vi sau khi đọc.
+
+io-strtok-split:
+  - |-
+    Hai cấp tách (bản ghi rồi trường) nghĩa là hai vòng lặp lồng nhau. Trạng thái của `strtok` nằm ở đâu?
+  - |-
+    `strtok` giữ trạng thái trong **một biến tĩnh duy nhất**: vòng trong làm hỏng vòng ngoài. Dùng `strtok_r(s, delim, &save)` với mỗi cấp một biến `save` riêng. Gom các trường vào mảng `char *fields[128]` rồi in số lượng trước.
+  - |-
+    `strtok` ghi `'\0'` vào chuỗi gốc, nên **sao chép dòng sang bản làm việc** trước khi tách để còn in `src=` nguyên vẹn. `a,,b` chỉ cho 2 trường (phân cách liền nhau được gộp), bản ghi toàn dấu `,` có 0 trường và dòng không có bản ghi nào in `none`. Nhớ bỏ `\r\n` ở cuối dòng.
+
+io-strtol-check:
+  - |-
+    Một số hợp lệ không chỉ là "có chữ số ở đầu". Hãy liệt kê những gì còn có thể xuất hiện **sau** chữ số.
+  - |-
+    `char *end; long v = strtol(line, &end, 10);` Hợp lệ khi `end != line` (có đọc được số) **và** `*end == '\0'` (hết chuỗi). Rồi so `v` với `INT_MIN`/`INT_MAX` trong `<limits.h>`.
+  - |-
+    `strtol` âm thầm bỏ qua khoảng trắng đầu nên phải kiểm tra riêng `isspace((unsigned char)line[0])`. Số quá lớn so với `long` được chặn ở `LONG_MAX` nên so sánh phạm vi vẫn bắt được. Rất nhiều số 0 đứng đầu vẫn là số hợp lệ. `atoi` không dùng được: `atoi("abc")` và `atoi("0")` đều bằng 0.
+
+io-str-match:
+  - |-
+    Có hai kiểu so khớp: cả dòng bằng một từ (`QUIT`, `LIST`) và dòng bắt đầu bằng một từ rồi có tham số (`GET x`). Chúng cần hàm khác nhau.
+  - |-
+    Nguyên dòng: `strcmp(line, "QUIT") == 0`. Có tham số: `strncmp(line, "GET ", 4) == 0 && line[4]`, tham số là `line + 4`. FIND dùng `strstr`, EXT dùng `strrchr(..., '.')`, HOST dùng `strchr(s, '@')` và so với `strrchr` để chắc chắn chỉ có một `@`.
+  - |-
+    `strcmp` trả `0` khi **bằng nhau**. `strncmp(line, "GET", 3)` cũng khớp `GETX`: luôn so cả dấu cách. `GET`/`GET ` không tham số là `UNKNOWN`. Sau `QUIT` phải thoát vòng lặp. Cần kiểm tra con trỏ trả về khác `NULL` trước khi dùng (`dot[1]`, `at[1]`).
+
+io-snprintf-build:
+  - |-
+    `snprintf` trả về độ dài thông điệp **đáng lẽ** được ghi, kể cả khi bộ đệm không đủ. Có thể dùng chính điều này để biết thông điệp dài bao nhiêu.
+  - |-
+    Cộng dồn `len += snprintf(...)` cho từng phần. Nhưng chỉ cho phép ghi vào bộ đệm khi `len < 128`, với kích thước còn lại là `128 - len`. Khi đã đầy, vẫn gọi để cộng độ dài nhưng truyền kích thước 0 (và con trỏ `NULL` hoặc bất kỳ).
+  - |-
+    Nếu `len >= 128` mà vẫn viết `snprintf(buf + len, 128 - len, ...)`, thì `128 - len` âm và, ở kiểu `size_t`, thành một số khổng lồ: ghi tràn bộ đệm. `L <= 127` thì in thông điệp, `L >= 128` thì in `413 TOO LARGE <L>`. Bộ chấm Gỡ lỗi (ASan) bắt tràn bộ đệm ngay cả khi kết quả trông đúng.
+
+io-memmove-buffer:
+  - |-
+    Bộ đệm giữ lại phần "dòng chưa xong" giữa các lần gọi. Sau khi giao các dòng đủ, phần còn dư phải nằm ở đâu để lần sau nối tiếp?
+  - |-
+    `memcpy(buf + *len, data, n); *len += n;` rồi lặp: `memchr(buf + start, '\n', *len - start)`; mỗi lần thấy thì đặt `'\0'` vào vị trí đó, gọi `on_line(buf + start, L)` rồi `start` nhảy qua `'\n'`. Cuối cùng `memmove(buf, buf + start, *len - start); *len -= start;`.
+  - |-
+    Dùng `memchr` chứ không `strchr`: dữ liệu có thể chứa `0x00` và bộ đệm chưa có `'\0'` ở cuối. Dời phần dư lên đầu bằng `memmove` (nguồn và đích chồng lấn). Trả về số dòng đã giao trong lần gọi này, không phải `*len`.
+
+io-fopen-copy:
+  - |-
+    Hãy liệt kê mọi chỗ hàm có thể `return` và hỏi: ở chỗ đó, tệp nào đang mở?
+  - |-
+    `fopen(src, "r")` lỗi thì `return -1` ngay (đừng tạo `dst`). `fopen(dst, "w")` lỗi thì `fclose(in)` rồi `return -1`. Đọc bằng `fgets` vào bộ đệm cố định, đổi từng ký tự bằng `toupper((unsigned char)c)`, ghi bằng `fputs`.
+  - |-
+    Số dòng là số lần thấy `'\n'` (cộng 1 nếu byte cuối không phải `'\n'` và tệp không rỗng): đếm theo số lần `fgets` trả về sẽ sai với dòng dài hơn bộ đệm. Mở `dst` bằng `"w"` (không phải `"a"`). Quên `fclose(out)` thì dữ liệu chưa được đẩy ra tệp lúc bộ chấm đọc.
+
+io-fprintf-fscanf:
+  - |-
+    Ba hàm, mỗi hàm một chế độ mở khác nhau: ghi đè, ghi nối, đọc. Hãy chọn chế độ trước.
+  - |-
+    save: `"w"` rồi `fprintf(f, "%s %d %.2f\n", ...)`; append: `"a"`; load: `"r"` rồi `while (n < max && fscanf(f, "%31s %d %lf", a[n].name, &a[n].age, &a[n].score) == 3) n++;`.
+  - |-
+    Điều kiện vòng lặp là **giá trị trả về** của `fscanf`: `== 3` dừng cả khi hết tệp lẫn khi gặp bản ghi hỏng. `while (!feof(f))` đọc thừa một bản ghi rác; `!= EOF` lặp vô ích khi `fscanf` trả `1` hoặc `2`. Phải chặn bởi `max`. Mọi hàm đều phải `fclose`, kể cả `load`.
+
+io-text-db:
+  - |-
+    Quy trình ba bước: **nạp** cả tệp vào mảng, **xử lý** các lệnh trên mảng, **ghi lại** cả tệp. Mỗi bước dùng hàm khác nhau.
+  - |-
+    Nạp bằng `fgets` + `sscanf("%31s %31s %lld %1s")` đòi trả về 3, rồi `fclose` ngay. Lệnh đọc bằng `fgets(line, size, in)`, tách bằng `strtok_r`, phản hồi bằng `fprintf(out, ...)`. DEL dùng `memmove` để dời các phần tử sau lên, giữ thứ tự. Ghi lại bằng `"w"` **sau cùng**.
+  - |-
+    Mở `"w"` trước khi nạp xong là mất dữ liệu. Hết `in` mà không có `QUIT` vẫn ghi lại tệp. `balance` cần `strtoll` với kiểm tra `*end == 0` (và ký tự đầu là `-` hoặc chữ số), in bằng `%lld`. Không mở được tệp để ghi thì trả `-1`. Nhớ `fclose` cả khi nạp lẫn khi ghi.
+
+io-fread-copy:
+  - |-
+    `fread` và `fwrite` trả về một con số: số **phần tử** hay số **byte**? Chọn `size` và `nmemb` sao cho hai khái niệm đó trùng nhau.
+  - |-
+    `while ((n = fread(buf, 1, sizeof buf, in)) > 0) fwrite(buf, 1, n, out);` với `size = 1`, `n` chính là số byte. Cộng dồn `n` vào tổng.
+  - |-
+    Ghi đúng `n` byte, **không** phải `sizeof buf`: khối cuối thường ngắn hơn. Mở bằng `"rb"`/`"wb"`. Đừng dùng `fgets`/`strlen` (dừng ở `0x00`). Lỗi ở `dst` phải đóng `src`; thành công phải đóng cả hai; `src` lỗi thì không tạo `dst`.
+
+io-struct-bin:
+  - |-
+    Một mảng struct là một khối byte liên tiếp. `fwrite` và `fread` nhận "kích thước một phần tử" và "số phần tử" làm hai tham số riêng. Giá trị trả về đếm cái nào?
+  - |-
+    `fwrite(a, sizeof(Rec), n, f)` và `fread(a, sizeof(Rec), max, f)`: **mỗi hàm một lần gọi**. Giá trị trả về là số **phần tử** nên so với `n` (save) hoặc dùng làm kết quả (load).
+  - |-
+    Đừng đảo tham số (`fwrite(a, n, sizeof(Rec), f)` trả `sizeof(Rec)`), đừng viết `fread(a, max * sizeof(Rec), 1, f)` (chỉ trả 0 hoặc 1). Phần dư cuối tệp ngắn hơn `sizeof(Rec)` byte tự động bị bỏ vì `fread` chỉ đếm phần tử hoàn chỉnh. `"wb"`/`"rb"`; `fclose` cả hai hàm.
+
+io-fseek-record:
+  - |-
+    Vị trí byte của bản ghi thứ `idx` là bao nhiêu? Nếu biết điều đó thì chỉ cần nhảy tới đúng chỗ rồi đọc/ghi một bản ghi.
+  - |-
+    Kích thước: `fseek(f, 0, SEEK_END); long size = ftell(f);`, số bản ghi là `size / sizeof(Rec)`. Nhảy: `fseek(f, (long)idx * sizeof(Rec), SEEK_SET)`. `rec_put` mở bằng **`"r+b"`**.
+  - |-
+    `"wb"`/`"w+b"` xoá sạch tệp; `"ab"`/`"a+b"` luôn ghi vào cuối bất kể `fseek`. `rec_get` hợp lệ khi `0 <= idx < count`, `rec_put` hợp lệ khi `0 <= idx <= count` (`idx == count` là nối thêm). Nhân `idx` với `sizeof(Rec)`, không phải `idx` byte. Không mở được tệp thì `-1` và **không** tạo mới.
+
+io-bin-db:
+  - |-
+    Mọi lệnh đều bắt đầu bằng việc tìm hàng. Hãy viết một hàm `find_live` trả về **vị trí byte** của hàng sống có `id` đó (hoặc `-1`); các lệnh còn lại dựa vào nó.
+  - |-
+    ADD: `find_live` đã có thì `ERR EXISTS`, không thì `fseek(f, 0, SEEK_END)` và `fwrite`. UPD/DEL: lấy `pos` và hàng từ `find_live`, sửa trường, `fseek(f, pos, SEEK_SET)` rồi `fwrite` đè. COUNT/LIST: duyệt tuần tự. COMPACT: ghi các hàng sống sang `<path>.tmp`, `fclose` cả hai, `rename(tmp, path)`, mở lại `"r+b"`.
+  - |-
+    Giữa lần đọc và lần ghi trên cùng `FILE *` luôn phải có `fseek` (hoặc `fflush`). Mở `"r+b"`, nếu lỗi mới thử `"w+b"` để tạo tệp rỗng. `memset` hàng về 0 trước khi điền. Hàng đã xoá vẫn nằm trong tệp (cờ `deleted`), id đó có thể được `ADD` lại. Nhớ `fclose` ở cuối; trả về số hàng sống.
+
+io-open-read-write:
+  - |-
+    Giống bài chép tệp bằng `fread/fwrite`, nhưng ở mức cấp thấp: không có bộ đệm của thư viện, giá trị trả về cho biết còn dữ liệu hay đã hết.
+  - |-
+    `open(src, O_RDONLY)` và `open(dst, O_WRONLY | O_CREAT | O_TRUNC, 0644)`. Vòng lặp `while ((n = read(in, buf, sizeof buf)) > 0)` rồi `write(out, buf, n)` (ghi lặp nếu `write` trả ít hơn `n`). Cộng dồn `n`.
+  - |-
+    `O_CREAT` bắt buộc phải có tham số `mode` (thiếu thì bản dịch lỗi hoặc quyền rác). `O_TRUNC` để thay hẳn nội dung cũ; `O_APPEND`/`O_EXCL` đều sai. Ghi đúng `n`, không phải `sizeof buf`. Đóng cả hai fd ở mọi nhánh, kể cả khi `open(dst)` lỗi (phải `close(in)`).
+
+io-readn:
+  - |-
+    Một lần `read` có thể trả ít hơn bạn yêu cầu. Việc cần làm: lặp, và theo dõi "đã có bao nhiêu byte, còn thiếu bao nhiêu".
+  - |-
+    `size_t got = 0; while (got < n) { r = read(fd, (char *)buf + got, n - got); ... got += r; }`. `r < 0` trả `-1`; `r == 0` thì thoát vòng lặp; cuối cùng trả `got`.
+  - |-
+    Hai lỗi kinh điển: quên cộng con trỏ (`buf + got`) làm các mảnh ghi đè nhau, và đọc `n` thay vì `n - got` làm lấn sang dữ liệu của thông điệp sau (và tràn `buf`). `read` trả `0` mà quên thoát sẽ lặp vô hạn. Hết dữ liệu sớm không phải là lỗi: trả số byte đã đọc. `n == 0` trả `0`.
