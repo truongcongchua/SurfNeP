@@ -1,0 +1,10 @@
+1: fprintf=5 sprintf=5
+2: fprintf=5 sprintf=5
+3: fprintf=5 sprintf=5
+4: fprintf=5 sprintf=5
+a.txt=20 b.txt=20 returned=20 same=yes
+--- a.txt ---
+001|
+002|
+003|
+004|

@@ -1,0 +1,10 @@
+id: io-sprintf-fprintf-file
+title: Ghi một bản ghi hai cách (fprintf và sprintf + fwrite)
+difficulty: medium
+chapter: 1
+topics: [sprintf, fprintf, fwrite, File I/O, Buffering]
+prerequisites: [io-sprintf-vs-fprintf, io-fopen-copy]
+ref: "Lab07; luyện hàm đọc ghi: fprintf(fp, ...) tương đương sprintf rồi fwrite đúng độ dài trả về; dữ liệu chỉ vào tệp sau fclose/fflush; không dùng dữ liệu người dùng làm định dạng"
+type: stdio
+test_timeout: 3
+concepts: [file-io, io-functions]

@@ -1,0 +1,6 @@
+1: fprintf=6 sprintf=6
+2: fprintf=10 sprintf=10
+a.txt=16 b.txt=16 returned=16 same=yes
+--- a.txt ---
+001|L
+002|short

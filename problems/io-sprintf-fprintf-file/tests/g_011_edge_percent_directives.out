@@ -1,0 +1,18 @@
+1: fprintf=7 sprintf=7
+2: fprintf=7 sprintf=7
+3: fprintf=7 sprintf=7
+4: fprintf=13 sprintf=13
+5: fprintf=12 sprintf=12
+6: fprintf=6 sprintf=6
+7: fprintf=7 sprintf=7
+8: fprintf=21 sprintf=21
+a.txt=80 b.txt=80 returned=80 same=yes
+--- a.txt ---
+001|%s
+002|%d
+003|%n
+004|%x%x%x%x
+005|%5.2f%%
+006|%
+007|%%
+008|%s%s%s%s%s%s%s%s

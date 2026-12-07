@@ -1,0 +1,8 @@
+1: fprintf=14 sprintf=14
+2: fprintf=21 sprintf=21
+3: fprintf=22 sprintf=22
+a.txt=57 b.txt=57 returned=57 same=yes
+--- a.txt ---
+001|two words
+002|  leading spaces
+003|trailing spaces  

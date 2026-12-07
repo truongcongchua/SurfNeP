@@ -1,0 +1,6 @@
+1: fprintf=10 sprintf=10
+2: fprintf=25 sprintf=25
+a.txt=35 b.txt=35 returned=35 same=yes
+--- a.txt ---
+001|first
+002|last without newline

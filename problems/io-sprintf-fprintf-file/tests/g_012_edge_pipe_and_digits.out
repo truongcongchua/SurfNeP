@@ -1,0 +1,8 @@
+1: fprintf=8 sprintf=8
+2: fprintf=10 sprintf=10
+3: fprintf=10 sprintf=10
+a.txt=28 b.txt=28 returned=28 same=yes
+--- a.txt ---
+001||||
+002|001|x
+003|999|y

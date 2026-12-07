@@ -1,0 +1,4 @@
+1: fprintf=13 sprintf=13
+a.txt=13 b.txt=13 returned=13 same=yes
+--- a.txt ---
+001|only one

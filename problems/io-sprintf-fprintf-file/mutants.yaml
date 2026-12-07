@@ -1,0 +1,36 @@
+- id: user-data-as-format
+  why: "fprintf(a, line): dòng chứa % bị hiểu là định dạng"
+  replace: [["int ra = fprintf(a, \"%03d|%s\\n\", i, line);", "int ra = fprintf(a, \"%03d|\", i) + fprintf(a, line) + fprintf(a, \"\\n\");"]]
+- id: fwrite-sizeof-rec
+  why: "fwrite ghi sizeof rec byte thay vì độ dài sprintf trả về: b.txt chứa rác"
+  replace: [["fwrite(rec, 1, (size_t)rb, b);", "fwrite(rec, 1, sizeof rec, b);"]]
+- id: fwrite-includes-nul
+  why: "fwrite ghi cả '\\0' (rb + 1): sprintf không tính '\\0' nhưng người ta hay cộng thêm"
+  replace: [["fwrite(rec, 1, (size_t)rb, b);", "fwrite(rec, 1, (size_t)rb + 1, b);"]]
+- id: fwrite-one-short
+  why: "fwrite thiếu một byte ('\\n' cuối bị mất)"
+  replace: [["fwrite(rec, 1, (size_t)rb, b);", "fwrite(rec, 1, (size_t)rb - 1, b);"]]
+- id: no-fclose-a
+  why: "Không đóng a.txt trước khi đọc lại: dữ liệu còn nằm trong bộ đệm FILE"
+  replace: [["    fclose(a);\n    fclose(b);", "    fclose(b);"]]
+- id: no-fclose-b
+  why: "Không đóng b.txt trước khi đọc lại"
+  replace: [["    fclose(a);\n    fclose(b);", "    fclose(a);"]]
+- id: index-two-digits
+  why: "%02d thay vì %03d: kích thước lệch cho 99 dòng đầu"
+  replace: [["int ra = fprintf(a, \"%03d|%s\\n\", i, line);", "int ra = fprintf(a, \"%02d|%s\\n\", i, line);"]]
+- id: sprintf-two-digits
+  why: "sprintf dùng %02d: hai tệp khác nhau"
+  replace: [["int rb = sprintf(rec, \"%03d|%s\\n\", i, line);", "int rb = sprintf(rec, \"%02d|%s\\n\", i, line);"]]
+- id: crlf-kept
+  why: "Không bỏ '\\r' cuối dòng"
+  replace: [["strcspn(line, \"\\r\\n\")", "strcspn(line, \"\\n\")"]]
+- id: returned-last-only
+  why: "returned chỉ là giá trị của dòng cuối thay vì tổng"
+  replace: [["returned += ra;", "returned = ra;"]]
+- id: index-from-zero
+  why: "Đánh số từ 0"
+  replace: [["        i++;\n        char rec[96];", "        char rec[96];"], ["printf(\"%d: fprintf=%d sprintf=%d\\n\", i, ra, rb);", "printf(\"%d: fprintf=%d sprintf=%d\\n\", i, ra, rb);\n        i++;"]]
+- id: no-newline-in-record
+  why: "Bản ghi thiếu '\\n' (cả hai cách)"
+  replace: [["int ra = fprintf(a, \"%03d|%s\\n\", i, line);", "int ra = fprintf(a, \"%03d|%s\", i, line);"], ["int rb = sprintf(rec, \"%03d|%s\\n\", i, line);", "int rb = sprintf(rec, \"%03d|%s\", i, line);"]]
