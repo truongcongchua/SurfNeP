@@ -276,7 +276,7 @@ Thứ tự làm: 1 → 4, S1 → S6, rồi 5 → 7, 8 → 11, 12 → 13, cuối 
 
 ## Bài đã làm
 
-Study plan: `plans/luyen-doc-ghi.yaml` (26 bài, 6 chủ đề). Thẻ tra nhanh: `knowledge/io-functions.md`. Gợi ý 3 bậc: `knowledge/hints.yaml`.
+Study plan: `plans/luyen-doc-ghi.yaml` (29 bài, 6 chủ đề). Thẻ tra nhanh: `knowledge/io-functions.md`. Gợi ý 3 bậc: `knowledge/hints.yaml`.
 
 | Số trong thiết kế | Mã bài | Kiểu | Hàm luyện chính |
 |---|---|---|---|
@@ -299,5 +299,8 @@ Study plan: `plans/luyen-doc-ghi.yaml` (26 bài, 6 chủ đề). Thẻ tra nhanh
 | 11 | `io-bin-db` | function | tổng hợp, `rename` |
 | 12 | `io-open-read-write` | function | `open`, `read`, `write`, `close` |
 | 13 | `io-readn` | function | vòng lặp `read` |
+| P1 | `io-sprintf-vs-fprintf` | stdio | `sprintf` (đích là chuỗi) khác `fprintf` (đích là luồng); giá trị trả về; `'\n'` được tính, `'\0'` thì không |
+| P2 | `io-sprintf-fprintf-file` | stdio | `fprintf` = `sprintf` + `fwrite(rec, 1, n)`; dữ liệu chỉ vào tệp sau `fclose`; không dùng dữ liệu làm định dạng |
+| P3 | `io-sprintf-write-order` | stdio | `sprintf` + `write(1, buf, n)` trộn với `fprintf(stdout)`: bộ đệm stdio và `fflush` |
 
 Bộ chấm dùng chung cho các bài kiểu function về tệp: `judge/runner/iosim.py` (mô phỏng hệ tệp bằng Python, làm oracle) và `tests/iolib.h` (bản sao trong mỗi bài).

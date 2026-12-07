@@ -4,7 +4,7 @@ order: 8
 title: "Luyện hàm đọc ghi trong C"
 subtitle: "fgets, sscanf, fread, open/read... từ bàn phím tới tệp, rồi tới socket"
 description: >
-  26 bài, 6 chủ đề. Mỗi bài luyện một nhóm hàm: tham số, giá trị trả về, cách báo hết dữ liệu và những bẫy hay gặp. Đi từ stdin/stdout, chuỗi, tệp văn bản, tệp nhị phân, tới file descriptor, rồi áp dụng lên socket. Nên làm trước khi vào các plan có mạng; xem thẻ kiến thức "Hàm đọc/ghi trong C" khi cần tra nhanh.
+  29 bài, 6 chủ đề. Mỗi bài luyện một nhóm hàm: tham số, giá trị trả về, cách báo hết dữ liệu và những bẫy hay gặp. Đi từ stdin/stdout, chuỗi, tệp văn bản, tệp nhị phân, tới file descriptor, rồi áp dụng lên socket. Nên làm trước khi vào các plan có mạng; xem thẻ kiến thức "Hàm đọc/ghi trong C" khi cần tra nhanh.
 suggested_days: 7
 award: "Huy hiệu \"Thuộc lòng đọc ghi\""
 
@@ -16,6 +16,7 @@ sections:
       - {id: io-fgetc-wc, title: "Tự viết wc bằng fgetc", difficulty: easy, ready: true}
       - {id: io-sscanf-parse, title: "Kiểm tra bản ghi bằng sscanf", difficulty: easy, ready: true}
       - {id: io-printf-format, title: "In bảng căn lề bằng printf và snprintf", difficulty: easy, ready: true}
+      - {id: io-sprintf-vs-fprintf, title: "Cùng định dạng, hai đích đến (sprintf và fprintf)", difficulty: easy, ready: true}
 
   - title: "Chuỗi và bộ đệm trong bộ nhớ"
     intro: "Tách lệnh, đổi số, so khớp, dựng phản hồi, bộ đệm dòng: việc của mọi server."
@@ -32,6 +33,7 @@ sections:
     problems:
       - {id: io-fopen-copy, title: "Chép tệp văn bản và đổi sang chữ hoa (fopen/fclose)", difficulty: easy, ready: true}
       - {id: io-fprintf-fscanf, title: "Lưu và đọc danh sách điểm (fprintf, fscanf)", difficulty: medium, ready: true}
+      - {id: io-sprintf-fprintf-file, title: "Ghi một bản ghi hai cách (fprintf và sprintf + fwrite)", difficulty: medium, ready: true}
       - {id: io-text-db, title: "CSDL tài khoản dạng tệp văn bản", difficulty: medium, ready: true}
 
   - title: "Tệp nhị phân"
@@ -48,6 +50,7 @@ sections:
       - {id: stdin-forward, title: "Chuyển tiếp stdin ra stdout bằng read/write", difficulty: easy, ready: true}
       - {id: io-open-read-write, title: "Chép tệp bằng open, read, write (file descriptor)", difficulty: easy, ready: true}
       - {id: io-readn, title: "Đọc đủ n byte bằng read (readn)", difficulty: medium, ready: true}
+      - {id: io-sprintf-write-order, title: "Trộn write() và fprintf(stdout) mà giữ đúng thứ tự", difficulty: hard, ready: true}
 
   - title: "Áp dụng lên socket"
     intro: "Cùng các hàm trên, nhưng dữ liệu đến từ mạng."
