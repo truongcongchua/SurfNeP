@@ -1,0 +1,8 @@
+a (9) 9.9
+sprintf=9 fprintf=10 buf=[a (9) 9.9]
+b (10) 10.0
+sprintf=11 fprintf=12 buf=[b (10) 10.0]
+c (99) 99.9
+sprintf=11 fprintf=12 buf=[c (99) 99.9]
+d (100) 100.0
+sprintf=13 fprintf=14 buf=[d (100) 100.0]

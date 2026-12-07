@@ -1,0 +1,30 @@
+- id: fprintf-no-newline
+  why: "fprintf(stdout) in thiếu '\\n': dòng sau dính vào dòng trước, và n2 bằng n1"
+  replace: [["int n2 = fprintf(stdout, \"%s (%d) %.1f\\n\", name, age, score);", "int n2 = fprintf(stdout, \"%s (%d) %.1f\", name, age, score);"]]
+- id: user-data-as-format
+  why: "fprintf(stdout, buf): dữ liệu người dùng làm chuỗi định dạng, tên chứa % bị hiểu là định dạng"
+  replace: [["int n2 = fprintf(stdout, \"%s (%d) %.1f\\n\", name, age, score);", "int n2 = fprintf(stdout, buf) + fprintf(stdout, \"\\n\");"]]
+- id: n1-counts-nul
+  why: "n1 cộng thêm 1 cho '\\0' (sprintf không tính '\\0')"
+  replace: [["int n1 = sprintf(buf, \"%s (%d) %.1f\", name, age, score);", "int n1 = sprintf(buf, \"%s (%d) %.1f\", name, age, score) + 1;"]]
+- id: n2-copies-n1
+  why: "n2 lấy bằng n1: quên rằng '\\n' được tính vào giá trị trả về của fprintf"
+  replace: [["int n2 = fprintf(stdout, \"%s (%d) %.1f\\n\", name, age, score);", "fprintf(stdout, \"%s (%d) %.1f\\n\", name, age, score);\n        int n2 = n1;"]]
+- id: n2-from-strlen
+  why: "n2 tính bằng strlen(buf): thiếu '\\n'"
+  replace: [["int n2 = fprintf(stdout, \"%s (%d) %.1f\\n\", name, age, score);", "fprintf(stdout, \"%s (%d) %.1f\\n\", name, age, score);\n        int n2 = (int)strlen(buf);"]]
+- id: sprintf-two-decimals
+  why: "sprintf dùng %.2f nên buf khác dòng in bằng fprintf"
+  replace: [["int n1 = sprintf(buf, \"%s (%d) %.1f\", name, age, score);", "int n1 = sprintf(buf, \"%s (%d) %.2f\", name, age, score);"]]
+- id: fprintf-two-decimals
+  why: "fprintf dùng %.2f nên khác dòng dựng bằng sprintf"
+  replace: [["int n2 = fprintf(stdout, \"%s (%d) %.1f\\n\", name, age, score);", "int n2 = fprintf(stdout, \"%s (%d) %.2f\\n\", name, age, score);"]]
+- id: age-unsigned
+  why: "Tuổi âm in bằng %u trong sprintf"
+  replace: [["int n1 = sprintf(buf, \"%s (%d) %.1f\", name, age, score);", "int n1 = sprintf(buf, \"%s (%u) %.1f\", name, (unsigned)age, score);"]]
+- id: blank-lines-processed
+  why: "Không bỏ qua dòng trống / dòng thiếu trường: in bản ghi rác"
+  replace: [["if (sscanf(line, \"%31s %d %lf\", name, &age, &score) != 3) continue;", "sscanf(line, \"%31s %d %lf\", name, &age, &score);"]]
+- id: buf-printed-without-brackets
+  why: "Dòng tóm tắt thiếu cặp ngoặc vuông quanh buf"
+  replace: [["buf=[%s]\\n\", n1, n2, buf", "buf=%s\\n\", n1, n2, buf"]]

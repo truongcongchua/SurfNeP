@@ -1,0 +1,10 @@
+id: io-sprintf-vs-fprintf
+title: Cùng định dạng, hai đích đến (sprintf và fprintf)
+difficulty: easy
+chapter: 1
+topics: [sprintf, fprintf, printf, Return Values]
+prerequisites: [io-printf-format]
+ref: "Lab07; luyện hàm đọc ghi: sprintf ghi vào chuỗi (trả độ dài, không tính '\\0'), fprintf ghi vào luồng (trả số ký tự đã ghi, tính cả '\\n')"
+type: stdio
+test_timeout: 2
+concepts: [file-io, io-functions]

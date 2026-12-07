@@ -1,0 +1,4 @@
+abc (1) 1.5
+sprintf=11 fprintf=12 buf=[abc (1) 1.5]
+xyz (2) 2.5
+sprintf=11 fprintf=12 buf=[xyz (2) 2.5]

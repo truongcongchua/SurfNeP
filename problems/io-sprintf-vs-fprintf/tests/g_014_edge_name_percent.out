@@ -1,0 +1,10 @@
+50%off (1) 1.0
+sprintf=14 fprintf=15 buf=[50%off (1) 1.0]
+%s%s%s%s (2) 2.0
+sprintf=16 fprintf=17 buf=[%s%s%s%s (2) 2.0]
+%n%n (3) 3.0
+sprintf=12 fprintf=13 buf=[%n%n (3) 3.0]
+%d%d%d%d%d%d (4) 4.0
+sprintf=20 fprintf=21 buf=[%d%d%d%d%d%d (4) 4.0]
+%5.2f%% (5) 5.0
+sprintf=15 fprintf=16 buf=[%5.2f%% (5) 5.0]

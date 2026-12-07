@@ -1,0 +1,12 @@
+a (1) 0.2
+sprintf=9 fprintf=10 buf=[a (1) 0.2]
+b (1) 0.3
+sprintf=9 fprintf=10 buf=[b (1) 0.3]
+c (1) 2.5
+sprintf=9 fprintf=10 buf=[c (1) 2.5]
+d (1) 0.1
+sprintf=9 fprintf=10 buf=[d (1) 0.1]
+e (1) 100.0
+sprintf=11 fprintf=12 buf=[e (1) 100.0]
+f (1) -0.1
+sprintf=10 fprintf=11 buf=[f (1) -0.1]
