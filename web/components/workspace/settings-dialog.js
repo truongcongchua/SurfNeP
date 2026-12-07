@@ -114,7 +114,7 @@ export function SettingsDialog({ open, initial = "layout", onClose, settings, se
               <Row label="Chạy thử"><span className="flex items-center gap-2"><Toggle label="Bật phím chạy thử" on={settings.runShortcut} onChange={(v) => set({ runShortcut: v })} /><Kbd>Ctrl</Kbd><Kbd>&apos;</Kbd></span></Row>
               <Row label="Nộp bài"><span className="flex items-center gap-2"><Toggle label="Bật phím nộp bài" on={settings.submitShortcut} onChange={(v) => set({ submitShortcut: v })} /><Kbd>Ctrl</Kbd><Kbd>Enter</Kbd></span></Row>
               <Row label="Phóng to / thu nhỏ khung code"><span className="flex gap-1"><Kbd>Alt</Kbd><Kbd>+</Kbd></span></Row>
-              <Row label="Format code (K&R, else xuống dòng)"><span className="flex gap-1"><Kbd>Shift</Kbd><Kbd>Alt</Kbd><Kbd>F</Kbd><span className="px-1 text-[var(--muted)]">hoặc</span><Kbd>Ctrl</Kbd><Kbd>Alt</Kbd><Kbd>L</Kbd></span></Row>
+              <Row label="Format code (K&R, else xuống dòng)"><span className="flex gap-1"><Kbd>Ctrl</Kbd><Kbd>S</Kbd><span className="px-1 text-[var(--muted)]">hoặc</span><Kbd>Shift</Kbd><Kbd>Alt</Kbd><Kbd>F</Kbd><span className="px-1 text-[var(--muted)]">hoặc</span><Kbd>Ctrl</Kbd><Kbd>Alt</Kbd><Kbd>L</Kbd></span></Row>
               <Row label="Toàn màn hình khung code"><span className="flex gap-1"><Kbd>Alt</Kbd><Kbd>F</Kbd></span></Row>
               <Row label="Đóng tab đang mở (ghi chú, bài nộp)"><span className="flex gap-1"><Kbd>Alt</Kbd><Kbd>W</Kbd></span></Row>
             </>
