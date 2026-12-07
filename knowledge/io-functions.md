@@ -26,6 +26,7 @@ Cách học: mỗi hàm nhớ ba thứ: **tham số, giá trị trả về, và 
 | `int sscanf(str, fmt, ...)` / `fscanf(fp, ...)` | **số trường đã gán**; `EOF` nếu hết dữ liệu trước trường đầu | `%s` phải có độ rộng (`%19s`); `%[^|]` không bỏ qua khoảng trắng; `%n` không tính vào kết quả; thêm trường thử `%1s` để biết còn dư |
 | `int snprintf(buf, size, fmt, ...)` | độ dài **đáng lẽ** ghi (không tính `'\0'`) | trả `>= size` nghĩa là bị cắt; `cap - len` âm thì tràn bộ đệm |
 | `int fprintf(fp, fmt, ...)` | số ký tự đã ghi (âm nếu lỗi) | không bao giờ truyền chuỗi người dùng làm `fmt`; ghi vào bộ đệm `FILE`, chỉ chắc chắn vào tệp sau `fclose`/`fflush` |
+| `double strtod(s, &end)` | giá trị đọc được; `end` trỏ ký tự đầu không dùng | chỉ 2 tham số (không `base`); nhận cả `0x1F`, `inf`, `nan`, khoảng trắng đầu; `ERANGE` cả khi tràn trên lẫn tràn dưới; `atof` không báo lỗi |
 | `int sprintf(buf, fmt, ...)` | số ký tự ghi vào `buf` (không tính `'\0'`, có tính `'\n'`) | đích là `char *` không phải `FILE *`; không giới hạn kích thước (dùng `snprintf`); dùng giá trị trả về làm độ dài cho `fwrite`/`write`/`send`, không dùng `sizeof buf` |
 
 ## Chuỗi

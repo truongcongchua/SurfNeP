@@ -4,7 +4,7 @@ order: 8
 title: "Luyện hàm đọc ghi trong C"
 subtitle: "fgets, sscanf, fread, open/read... từ bàn phím tới tệp, rồi tới socket"
 description: >
-  29 bài, 6 chủ đề. Mỗi bài luyện một nhóm hàm: tham số, giá trị trả về, cách báo hết dữ liệu và những bẫy hay gặp. Đi từ stdin/stdout, chuỗi, tệp văn bản, tệp nhị phân, tới file descriptor, rồi áp dụng lên socket. Nên làm trước khi vào các plan có mạng; xem thẻ kiến thức "Hàm đọc/ghi trong C" khi cần tra nhanh.
+  30 bài, 6 chủ đề. Mỗi bài luyện một nhóm hàm: tham số, giá trị trả về, cách báo hết dữ liệu và những bẫy hay gặp. Đi từ stdin/stdout, chuỗi, tệp văn bản, tệp nhị phân, tới file descriptor, rồi áp dụng lên socket. Nên làm trước khi vào các plan có mạng; xem thẻ kiến thức "Hàm đọc/ghi trong C" khi cần tra nhanh.
 suggested_days: 7
 award: "Huy hiệu \"Thuộc lòng đọc ghi\""
 
@@ -24,6 +24,7 @@ sections:
       - {id: io-str-match, title: "So khớp lệnh và tìm trong chuỗi", difficulty: easy, ready: true}
       - {id: io-strtok-split, title: "Tách bản ghi và trường bằng strtok", difficulty: easy, ready: true}
       - {id: io-strtol-check, title: "Đổi chuỗi sang số có kiểm tra bằng strtol", difficulty: easy, ready: true}
+      - {id: io-strtod-check, title: "Đổi chuỗi sang số thực có kiểm tra bằng strtod", difficulty: easy, ready: true}
       - {id: io-snprintf-build, title: "Dựng thông điệp vào bộ đệm cố định bằng snprintf", difficulty: easy, ready: true}
       - {id: io-sscanf-fields, title: "Tách trường lệnh bằng sscanf nâng cao", difficulty: medium, ready: true}
       - {id: io-memmove-buffer, title: "Bộ đệm tích luỹ dòng bằng memchr và memmove", difficulty: medium, ready: true}

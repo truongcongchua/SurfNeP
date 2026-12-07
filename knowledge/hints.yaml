@@ -801,3 +801,11 @@ io-sprintf-write-order:
     Khi `stdout` là tệp hoặc pipe, `fprintf` chỉ nạp bộ đệm; `write(1, ...)` ra ngay. Muốn đúng thứ tự thì trước mỗi `write` phải `fflush(stdout)` để đẩy phần đã đệm xuống trước. Với `W`: `int n = sprintf(buf, "[%d] %s\n", seq, text); fflush(stdout); write(1, buf, n); wbytes += n;`.
   - |-
     Độ dài của `write` là `n` do `sprintf` trả về, không phải `sizeof buf` hay `strlen(text)`. `fflush` đặt SAU `write` thì vẫn sai. Dòng có lệnh lạ vẫn được đánh số. Văn bản chứa `%` chỉ an toàn khi đi qua `"%s"`. Dòng cuối `fprintf(stdout, "W=%ld F=%ld\n", ...)` tự được đẩy khi chương trình thoát, và nằm sau mọi dòng khác nhờ các `fflush` trước đó.
+
+io-strtod-check:
+  - |-
+    `strtod` chỉ có hai tham số, và nó dễ tính hơn `strtol` rất nhiều. Hãy liệt kê những chuỗi lạ mà nó vẫn đọc được thành số.
+  - |-
+    `strtod` nhận cả `0x1F`, `inf`, `nan` và bỏ qua khoảng trắng đầu. Nên trước khi gọi, kiểm tra `line[strspn(line, "0123456789+-.eE")] == 0` để loại các dạng đó. Sau đó `char *end; double v = strtod(line, &end);` và đòi `end != line && *end == 0`.
+  - |-
+    Tràn trên: so với `DBL_MAX` trong `<float.h>`: `v > DBL_MAX || v < -DBL_MAX` (kết quả là vô cực). Đừng dùng `errno == ERANGE` làm điều kiện: nó cũng bật khi tràn dưới (`1e-400` phải là `NUM 0`, hợp lệ). `nan` so sánh với mọi số đều sai, nên phải chặn bằng tập ký tự. In bằng `printf("NUM %.6g\n", v)`; `-0` in ra `-0`. `1e` và `1e+` để lại ký tự thừa nên `*end != 0`; `.` và `e5` thì `end == line`.
