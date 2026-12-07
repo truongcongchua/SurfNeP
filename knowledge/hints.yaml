@@ -777,3 +777,27 @@ io-readn:
     `size_t got = 0; while (got < n) { r = read(fd, (char *)buf + got, n - got); ... got += r; }`. `r < 0` trả `-1`; `r == 0` thì thoát vòng lặp; cuối cùng trả `got`.
   - |-
     Hai lỗi kinh điển: quên cộng con trỏ (`buf + got`) làm các mảnh ghi đè nhau, và đọc `n` thay vì `n - got` làm lấn sang dữ liệu của thông điệp sau (và tràn `buf`). `read` trả `0` mà quên thoát sẽ lặp vô hạn. Hết dữ liệu sớm không phải là lỗi: trả số byte đã đọc. `n == 0` trả `0`.
+
+io-sprintf-vs-fprintf:
+  - |-
+    Hai hàm dùng cùng cách viết định dạng. Chỉ có một thứ khác: đối số đầu tiên là gì, và vì thế kết quả đi đâu.
+  - |-
+    `int n1 = sprintf(buf, "%s (%d) %.1f", name, age, score);` dựng chuỗi vào `buf` (chưa hiện gì). `int n2 = fprintf(stdout, "%s (%d) %.1f\n", name, age, score);` in ngay. Cuối cùng `printf("sprintf=%d fprintf=%d buf=[%s]\n", n1, n2, buf);`.
+  - |-
+    Cả hai trả về số ký tự đã ghi, và `'\n'` được tính, còn ký tự kết thúc chuỗi thì không. Vì thế `n2 = n1 + 1` khi định dạng chỉ khác nhau cái `'\n'`. Tên có thể chứa `%s`: luôn truyền nó qua `"%s"`, không bao giờ dùng `buf` hay `name` làm chuỗi định dạng. Dòng trống thì `sscanf` không trả 3: bỏ qua.
+
+io-sprintf-fprintf-file:
+  - |-
+    `fprintf(fp, fmt, ...)` làm hai việc: dựng chuỗi và ghi nó vào luồng. Bạn đang được yêu cầu tự làm hai việc đó riêng cho tệp `b.txt`.
+  - |-
+    `int rb = sprintf(rec, "%03d|%s\n", i, line); fwrite(rec, 1, (size_t)rb, b);`. Độ dài ghi là `rb`, không phải `sizeof rec` (ghi cả rác), cũng không phải `rb + 1` (ghi cả ký tự kết thúc). Với tệp `a.txt`: `fprintf(a, "%03d|%s\n", i, line)`.
+  - |-
+    Phải `fclose(a); fclose(b);` TRƯỚC khi mở lại để đo kích thước: dữ liệu của `fprintf` còn nằm trong bộ đệm của `FILE` chứ chưa vào tệp, nên tệp nhỏ sẽ có kích thước 0. Đo bằng `fseek(f, 0, SEEK_END); ftell(f)` trên tệp mở `"rb"`. Dòng người dùng luôn đi qua `"%s"`. Chỉ số từ 1000 trở lên làm `%03d` in 4 chữ số trở lên, vẫn đúng.
+
+io-sprintf-write-order:
+  - |-
+    Có hai hàng đợi: bộ đệm của `stdout` (do `fprintf` dùng) và fd 1 (do `write` dùng). Dòng nào đi đường nào thì ra lúc nào?
+  - |-
+    Khi `stdout` là tệp hoặc pipe, `fprintf` chỉ nạp bộ đệm; `write(1, ...)` ra ngay. Muốn đúng thứ tự thì trước mỗi `write` phải `fflush(stdout)` để đẩy phần đã đệm xuống trước. Với `W`: `int n = sprintf(buf, "[%d] %s\n", seq, text); fflush(stdout); write(1, buf, n); wbytes += n;`.
+  - |-
+    Độ dài của `write` là `n` do `sprintf` trả về, không phải `sizeof buf` hay `strlen(text)`. `fflush` đặt SAU `write` thì vẫn sai. Dòng có lệnh lạ vẫn được đánh số. Văn bản chứa `%` chỉ an toàn khi đi qua `"%s"`. Dòng cuối `fprintf(stdout, "W=%ld F=%ld\n", ...)` tự được đẩy khi chương trình thoát, và nằm sau mọi dòng khác nhờ các `fflush` trước đó.
