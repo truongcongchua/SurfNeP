@@ -1,0 +1,10 @@
+id: io-strtod-check
+title: Đổi chuỗi sang số thực có kiểm tra bằng strtod
+difficulty: easy
+chapter: 1
+topics: [strtod, atof, Parsing, errno]
+prerequisites: [io-strtol-check]
+ref: "Lab07; luyện hàm đọc ghi: strtod chỉ có 2 tham số (không có base), nhận cả hex/inf/nan, ERANGE cả khi tràn trên lẫn tràn dưới"
+type: stdio
+test_timeout: 2
+concepts: [file-io, io-functions]

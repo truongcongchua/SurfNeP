@@ -1,0 +1,48 @@
+- id: no-end-char-check
+  why: "Không kiểm tra ký tự thừa: '1e', '1e+', '1.5.2' hợp lệ"
+  replace: [[" || *end != 0", ""]]
+- id: no-end-eq-start
+  why: "Không kiểm tra end == line: '.', 'e5', '-' thành NUM 0"
+  replace: [[" || end == line", ""]]
+- id: no-charset-check
+  why: "Không giới hạn tập ký tự: nhận hex, nan, khoảng trắng đầu"
+  replace: [["line[strspn(line, \"0123456789+-.eE\")] != 0 || ", ""]]
+- id: lowercase-e-only
+  why: "Chỉ nhận 'e' thường: '1E5' bị loại"
+  replace: [["\"0123456789+-.eE\"", "\"0123456789+-.e\""]]
+- id: hex-allowed
+  why: "Cho phép ký tự hex: '0x10' thành NUM 16"
+  replace: [["\"0123456789+-.eE\"", "\"0123456789+-.eExXabcdfABCDF\""]]
+- id: nan-allowed
+  why: "Cho phép chữ của nan/inf: 'nan' in NUM nan"
+  replace: [["\"0123456789+-.eE\"", "\"0123456789+-.eEnaNAifIF\""]]
+- id: no-overflow-check
+  why: "Không chặn tràn trên: '1e400' in NUM inf"
+  replace: [[" || v > DBL_MAX || v < -DBL_MAX", ""]]
+- id: no-negative-overflow-check
+  why: "Chỉ chặn tràn trên dương: '-1e400' in NUM -inf"
+  replace: [[" || v < -DBL_MAX", ""]]
+- id: errno-erange
+  why: "Dùng errno == ERANGE: cả tràn dưới ('1e-400') cũng bị loại"
+  replace: [[" || v > DBL_MAX || v < -DBL_MAX", " || errno == ERANGE"]]
+- id: atof-instead
+  why: "Dùng atof: 'abc' và '1e' không bị loại"
+  replace: [["double v = strtod(line, &end);", "double v = atof(line);\n        end = line + strlen(line);\n        if (!strpbrk(line, \"0123456789\")) end = line;"]]
+- id: format-f
+  why: "In bằng %f thay vì %.6g"
+  replace: [["\"NUM %.6g\\n\"", "\"NUM %f\\n\""]]
+- id: precision-3
+  why: "In bằng %.3g"
+  replace: [["\"NUM %.6g\\n\"", "\"NUM %.3g\\n\""]]
+- id: negative-zero-lost
+  why: "'-0' in NUM 0 vì cộng 0.0"
+  replace: [["printf(\"NUM %.6g\\n\", v);", "printf(\"NUM %.6g\\n\", v + 0.0);"]]
+- id: plus-sign-bad
+  why: "Dấu + đầu bị coi là không hợp lệ"
+  replace: [["|| end == line", "|| line[0] == '+' || end == line"]]
+- id: trailing-dot-bad
+  why: "'1.' bị loại"
+  replace: [["|| end == line", "|| (line[0] && line[strlen(line) - 1] == '.') || end == line"]]
+- id: leading-dot-bad
+  why: "'.5' bị loại"
+  replace: [["|| end == line", "|| line[0] == '.' || end == line"]]
