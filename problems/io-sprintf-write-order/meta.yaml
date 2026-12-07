@@ -1,0 +1,10 @@
+id: io-sprintf-write-order
+title: Trộn write() và fprintf(stdout) mà giữ đúng thứ tự
+difficulty: hard
+chapter: 1
+topics: [sprintf, fprintf, write, fflush, Buffering]
+prerequisites: [io-sprintf-fprintf-file, io-open-read-write]
+ref: "Lab07 + Lab08; luyện hàm đọc ghi: fprintf đi qua bộ đệm stdio, write đi thẳng vào fd; trộn hai đường thì phải fflush; sprintf cho độ dài cần truyền vào write/send"
+type: stdio
+test_timeout: 3
+concepts: [file-io, io-functions]

@@ -1,0 +1,36 @@
+- id: no-fflush
+  why: "Không fflush(stdout) trước write: dòng F đứng đệm, dòng W vượt lên trước"
+  replace: [["            fflush(stdout);\n", ""]]
+- id: fflush-after-write
+  why: "fflush đặt SAU write: bộ đệm vẫn được đẩy xuống muộn hơn dòng W"
+  replace: [["            fflush(stdout);\n            if (write(1, buf, (size_t)n) != n) return 1;", "            if (write(1, buf, (size_t)n) != n) return 1;\n            fflush(stdout);"]]
+- id: write-sizeof-buf
+  why: "write ghi sizeof buf byte thay vì n: in rác sau dòng"
+  replace: [["if (write(1, buf, (size_t)n) != n) return 1;", "write(1, buf, sizeof buf);"]]
+- id: write-strlen-text
+  why: "write độ dài của văn bản thay vì của cả dòng đã dựng"
+  replace: [["if (write(1, buf, (size_t)n) != n) return 1;", "write(1, buf, strlen(text));"]]
+- id: wbytes-counts-nul
+  why: "wbytes cộng thêm 1 cho '\\0'"
+  replace: [["wbytes += n;", "wbytes += n + 1;"]]
+- id: wbytes-sizeof-buf
+  why: "wbytes cộng sizeof buf thay vì n"
+  replace: [["wbytes += n;", "wbytes += (long)sizeof buf;"]]
+- id: fbytes-text-length
+  why: "fbytes chỉ tính độ dài văn bản, không tính tiền tố và '\\n'"
+  replace: [["fbytes += fprintf(stdout, \"[%d] %s\\n\", seq, text);", "fprintf(stdout, \"[%d] %s\\n\", seq, text);\n            fbytes += (long)strlen(text);"]]
+- id: user-data-as-format
+  why: "fprintf(stdout, text): văn bản chứa % bị hiểu là định dạng"
+  replace: [["fbytes += fprintf(stdout, \"[%d] %s\\n\", seq, text);", "fbytes += fprintf(stdout, \"[%d] \", seq) + fprintf(stdout, text) + fprintf(stdout, \"\\n\");"]]
+- id: seq-skips-unknown
+  why: "Dòng có lệnh lạ không được đánh số"
+  replace: [["        seq++;\n", "        if (line[0] == 'W' || line[0] == 'F') seq++;\n"]]
+- id: text-keeps-space
+  why: "Văn bản bắt đầu từ ký tự thứ 2 nên giữ lại dấu cách ngăn cách"
+  replace: [["line + 2 : \"\"", "line + 1 : \"\""]]
+- id: crlf-kept
+  why: "Không bỏ '\\r' cuối dòng"
+  replace: [["strcspn(line, \"\\r\\n\")", "strcspn(line, \"\\n\")"]]
+- id: lowercase-accepted
+  why: "Chữ thường 'w' cũng bị coi là lệnh W"
+  replace: [["if (line[0] == 'W') {", "if (line[0] == 'W' || line[0] == 'w') {"]]
