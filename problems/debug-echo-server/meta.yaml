@@ -1,0 +1,12 @@
+id: debug-echo-server
+title: "Debug 1a: Echo server bị lỗi"
+difficulty: easy
+chapter: 2
+topics: [TCP, Debug]
+prerequisites: [tcp-echo-once]
+ref: "Luyện debug: code chạy được nhưng kết quả sai; cặp với debug-echo-client"
+type: server
+args: ["{port}"]
+test_timeout: 6
+concepts: [tcp-lifecycle, debug-guide]
+debug: {name: debug-echo, bugs: 4, pair: debug-echo-client}

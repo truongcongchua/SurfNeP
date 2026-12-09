@@ -1,0 +1,11 @@
+id: debug-echo-client
+title: "Debug 1b: Echo client bị lỗi"
+difficulty: easy
+chapter: 2
+topics: [TCP, Client, Debug]
+prerequisites: [tcp-client-stdin]
+ref: "Luyện debug: code chạy được nhưng kết quả sai; cặp với debug-echo-server"
+type: client
+test_timeout: 8
+concepts: [tcp-stream, debug-guide]
+debug: {name: debug-echo, bugs: 4, pair: debug-echo-server}

@@ -1,0 +1,27 @@
+- id: quit-keeps-open
+  why: "QUIT trả BYE nhưng không đóng kết nối"
+  replace: [["        send_str(client_socket, \"BYE\\n\");\n        return false;", "        send_str(client_socket, \"BYE\\n\");\n        return true;"]]
+- id: no-cr-strip
+  why: "Không bỏ '\\r' cuối dòng"
+  replace: [["                if (line_end > line_start && line_end[-1] == '\\r') line_end[-1] = '\\0';\n", ""]]
+- id: no-close-client
+  why: "Quên close(client_socket): rò rỉ fd"
+  replace: [["        close(client_socket);\n    }\n    return 0;", "    }\n    return 0;"]]
+- id: list-without-end
+  why: "LIST không gửi dòng END"
+  replace: [["        send_str(client_socket, \"END\\n\");\n", ""]]
+- id: buffer-len-static
+  why: "buffered_len là static: phần dư của client trước lọt sang client sau"
+  replace: [["        int buffered_len = 0;", "        static int buffered_len = 0;"]]
+- id: get-extra-token-ok
+  why: "GET P01 x được chấp nhận (không kiểm tra token thừa)"
+  replace: [[" && strchr(line + 4, ' ') == NULL", ""]]
+- id: get-empty-id-ok
+  why: "'GET ' (id rỗng) được coi là GET hợp lệ"
+  replace: [["&& line[4] != '\\0' ", ""]]
+- id: not-found-as-400
+  why: "Sản phẩm không có thì trả 400 thay vì 404"
+  replace: [["\"404 NOT_FOUND\\n\"", "\"400 BAD_REQUEST\\n\""]]
+- id: list-wrong-price
+  why: "LIST in sai giá (chia 10)"
+  replace: [["sizeof(response), \"%s|%s|%ld|%d\\n\", products[i].id, products[i].name, products[i].price", "sizeof(response), \"%s|%s|%ld|%d\\n\", products[i].id, products[i].name, products[i].price / 10"]]

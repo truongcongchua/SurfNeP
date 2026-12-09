@@ -1,0 +1,45 @@
+# Lỗi đã cài trong starter.c (số dòng tính trên starter.c). wrong: tệp trong wrong/ chỉ chứa đúng lỗi này.
+bugs:
+  - id: close-exit
+    group: chay-sai
+    lines: [27]
+    wrong: bug1_close_exit.c
+    title: "close(EXIT_FAILURE) thay cho exit(EXIT_FAILURE)"
+    symptom: "Không kết nối được, client in `connect: Connection refused` nhưng không thoát: vẫn chờ nhập. Gõ một dòng thì bị giết bởi SIGPIPE (mã 141); Ctrl+D ngay thì mã thoát là 0."
+    find: |-
+      `./client 127.0.0.1 1` (cổng không ai nghe): thấy dòng lỗi rồi chương trình vẫn chờ nhập; gõ Ctrl+D thì `echo $?` ra **0**,
+      còn gõ một dòng rồi Enter thì chương trình chết với mã **141** (SIGPIPE: `send` trên socket chưa kết nối).
+      Đọc kỹ: `close(EXIT_FAILURE)` đóng **file descriptor số 1** (`EXIT_FAILURE` bằng 1, chính là stdout), không thoát gì cả.
+      `-Wall -Wextra` không báo vì hai kiểu đều là `int`. `strace -e trace=close ./client ...` thấy `close(1)`.
+    fix: "Thay bằng `exit(EXIT_FAILURE);` (và `close(client_socket);` trước đó nếu muốn)."
+  - id: no-newline
+    group: kho-thay
+    lines: [33, 34]
+    wrong: bug2_no_newline.c
+    title: "Bỏ '\\n' của fgets nhưng không thêm lại khi gửi"
+    symptom: "Với server echo thì chạy ổn. Với server theo dòng thì server không bao giờ thấy lệnh vì thiếu `\\n`. Bộ chấm: `mong đợi 'xin chao\\n'`, nhận `xin chao`."
+    find: |-
+      Chạy qua `strace -e trace=sendto,send ./client ...`: dữ liệu gửi đi là `"xin chao"` (8 byte), không có `\n`.
+      Hoặc dùng `nc -l 9000 | xxd` làm server: không thấy `0a` ở cuối dòng. Lỗi này **bị che** nếu server echo từng byte,
+      vì client cũng không cần `\n` để in (xem lỗi 4).
+    fix: "Thêm lại `\\n` trước khi gửi: `strcat(line, \"\\n\");` (hoặc gửi riêng `send(client_socket, \"\\n\", 1, 0)`)."
+  - id: recv-once
+    group: kho-thay
+    lines: [36]
+    wrong: bug3_recv_once.c
+    title: "recv một lần, coi như đã đủ một dòng"
+    symptom: "Với server ở máy mình thì ổn, nhưng khi echo đến thành nhiều mảnh thì client in thiếu chữ, dòng bị đứt làm hai phần."
+    find: |-
+      TCP là luồng byte: `recv` có thể trả về ít hơn một dòng. Tái hiện bằng gửi chậm: `python3 tools/slow_echo.py 9000`
+      (server echo từng byte một), rồi chạy client. Trong gdb: `break` sau `recv`, `print bytes_recv` ra 1.
+    fix: "Lặp `recv` ghép vào bộ đệm cho tới khi trong đó có `\\n` (hoặc `recv <= 0`), rồi mới in."
+  - id: double-newline
+    group: chay-sai
+    lines: [42]
+    wrong: bug4_double_newline.c
+    title: "printf(\"%s\\n\") trong khi phản hồi đã có '\\n'"
+    symptom: "Sau khi sửa lỗi 2, mỗi dòng in ra cách nhau một dòng trống."
+    find: |-
+      Lỗi này **ẩn** khi lỗi 2 còn đó: lúc đó phản hồi không có `\n` nên `printf("%s\n")` lại đúng. Sửa lỗi 2 thì lỗi 4 hiện ra.
+      Chạy `./client 127.0.0.1 9000 | xxd`: thấy `0a 0a` sau mỗi dòng.
+    fix: "`printf(\"%s\", reply);`: phản hồi vốn đã kết thúc bằng `\\n`."

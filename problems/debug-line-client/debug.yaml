@@ -1,0 +1,46 @@
+# Lỗi đã cài trong starter.c (số dòng tính trên starter.c). wrong: tệp trong wrong/ chỉ chứa đúng lỗi này.
+bugs:
+  - id: is-first-in-loop
+    group: kho-thay
+    lines: [45]
+    wrong: bug1_is_first_in_loop.c
+    title: "Biến trạng thái is_first khai báo trong vòng recv"
+    symptom: "Khi phản hồi đến thành nhiều mảnh, client dừng sớm: một dòng dữ liệu bị coi là dòng đầu (không phải 200) nên `stop = true`."
+    find: |-
+      Chạy với `python3 tools/slow_server.py 9000` (gửi từng khúc nhỏ): client in đúng dòng `200 OK` rồi dừng, thiếu các dòng sau.
+      Trong gdb: `break` ở dòng `if (is_first)`, `continue` nhiều lần và `print is_first`: ở vòng `recv` thứ hai nó lại là **1**
+      dù dòng đầu đã xử lý. Biến khai báo **trong** thân `while` được tạo lại mỗi vòng; trạng thái "đã xử lý dòng đầu" phải sống qua
+      các lần `recv`, nên phải đặt **trước** vòng lặp.
+    fix: "Đưa `bool is_first = true;` ra ngoài, trước `while (!stop)`."
+  - id: recv-overwrite
+    group: kho-thay
+    lines: [38]
+    wrong: bug2_recv_overwrite.c
+    title: "recv ghi đè lên phần dư thay vì ghi nối tiếp"
+    symptom: "Dòng bị đứt: phần đầu của một dòng đã nhận mất, hoặc xuất hiện dòng ghép từ hai nửa không liên quan."
+    find: |-
+      Phần dư (dòng chưa đủ) nằm ở `buffer[0 .. buffered_len)`. `recv(client_socket, buffer, ...)` ghi dữ liệu mới **lên đầu** buffer
+      nên đè mất phần dư. Trong gdb: `print buffered_len` > 0 trước `recv`, rồi `x/s buffer` trước và sau: phần dư biến mất.
+      Cũng lệch với `buffered_len += bytes_recv` ngay dưới (đếm như thể đã nối tiếp).
+    fix: "`recv(client_socket, buffer + buffered_len, sizeof(buffer) - buffered_len - 1, 0)`"
+  - id: end-prefix
+    group: chay-sai
+    lines: [52]
+    wrong: bug3_end_prefix.c
+    title: "So khớp END bằng strncmp 3 ký tự"
+    symptom: "Dòng dữ liệu bắt đầu bằng END (ví dụ `ENDING|Mouse|1|1`) làm client dừng sớm."
+    find: |-
+      Cho server gửi `ENDING|x|1|1` giữa khối. `strncmp(line, \"END\", 3) == 0` đúng với mọi dòng **bắt đầu** bằng `END`. Đề nói dòng kết thúc là
+      dòng mà **toàn bộ nội dung** là `END`. Đọc lại đề rồi đối chiếu từng điều kiện.
+    fix: "`strcmp(line_start, \"END\") == 0`"
+  - id: small-buffer
+    group: nguy-hiem
+    lines: [9, 61]
+    wrong: bug4_small_buffer.c
+    title: "Bộ đệm 256 byte nhưng dòng dài tới 1000 byte"
+    symptom: "Dòng dữ liệu dài bị mất hoặc cụt; các dòng sau lệch."
+    find: |-
+      Đề cho phép dòng tới 1000 byte, nhưng `MAX_BUFFER` là 256. Khi bộ đệm đầy mà chưa thấy `\\n`, dòng 61 đặt `buffered_len = 0`
+      và vứt hết dữ liệu. Cách tìm: in `buffered_len` mỗi vòng, hoặc đặt breakpoint có điều kiện `break 61 if buffered_len == 0`.
+      Dữ liệu bị vứt im lặng, không có lỗi hay cảnh báo nào.
+    fix: "Đặt `MAX_BUFFER` đủ lớn cho giới hạn của đề (≥ 1002 byte, ví dụ 4096). Nếu muốn giữ nhánh vứt thì phải báo lỗi."

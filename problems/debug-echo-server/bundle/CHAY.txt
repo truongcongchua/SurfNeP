@@ -1,0 +1,38 @@
+Bộ debug "Echo" (server + client). Làm trong WSL.
+
+Biên dịch (trong thư mục này):
+
+    gcc server.c -o server
+    gcc client.c -o client
+
+Chạy (mở hai terminal):
+
+    ./server 9000
+    ./client 127.0.0.1 9000
+
+Gõ từng dòng vào client rồi Enter; server gửi lại đúng dòng đó và client in ra.
+Ctrl+D (EOF) để client thoát.
+
+Công cụ kèm theo (chỉ cần python3):
+
+    python3 tools/echo_check.py 9000 binary        # gửi byte 00 FF 41..., xem server echo có đủ không
+    python3 tools/echo_check.py 9000 second        # client thứ hai có được phục vụ không?
+    python3 tools/echo_check.py 9000 many 300      # 300 lượt vào-ra liên tiếp (rò fd?)
+    python3 tools/slow_echo.py 9000                # server echo theo dòng nhưng gửi lại từng byte (thử client.c)
+
+Thử bằng công cụ có sẵn:
+
+    nc 127.0.0.1 9000                              # thay cho client.c
+    printf 'ab\0cd' | nc 127.0.0.1 9000 | xxd      # dữ liệu có byte 0x00
+
+Theo dõi và tìm lỗi:
+
+    ss -ltnp                                       # server đang nghe ở cổng nào?
+    top                                            # tiến trình nào đang ngốn CPU?
+    ls /proc/$(pgrep -n server)/fd | wc -l         # server đang giữ bao nhiêu file descriptor?
+    strace -f -e trace=network,close ./client 127.0.0.1 9000     # xem client gọi gì
+    gcc -g -O0 -Wall -Wextra -fsanitize=address,undefined server.c -o server    # bật ASan + UBSan
+    gdb ./server                                   # rồi: break main, run 9000, next, print ...
+
+Mỗi file (server.c / client.c) có thể có lỗi, tuỳ chế độ bạn tải. Sửa xong thì dán code vào web để nộp.
+Server nộp ở bài "Debug 1a", client nộp ở bài "Debug 1b".

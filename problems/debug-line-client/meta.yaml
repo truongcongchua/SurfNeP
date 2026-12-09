@@ -1,0 +1,11 @@
+id: debug-line-client
+title: "Debug 2b: Client đọc danh sách tới END bị lỗi"
+difficulty: medium
+chapter: 4
+topics: [TCP, Client, Stream Framing, Debug]
+prerequisites: [debug-echo-client]
+ref: "Luyện debug: ghép dòng từ luồng TCP (phản hồi nhiều dòng tới END); cặp với debug-line-server"
+type: client
+test_timeout: 6
+concepts: [tcp-stream, protocol-design, debug-guide]
+debug: {name: debug-line, bugs: 4, pair: debug-line-server}

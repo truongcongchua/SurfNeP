@@ -1,0 +1,44 @@
+# Lỗi đã cài trong starter.c (số dòng tính trên starter.c). wrong: tệp trong wrong/ chỉ chứa đúng lỗi này.
+bugs:
+  - id: port-fixed
+    group: chay-sai
+    lines: [25]
+    wrong: bug1_port_fixed.c
+    title: Cổng bị gán cứng 7777
+    symptom: "Chạy `./server 9000` nhưng `nc 127.0.0.1 9000` bị từ chối kết nối; bộ chấm báo NL (server không mở cổng được giao)."
+    find: |-
+      Chạy `./server 9000` rồi `ss -ltnp` (hoặc `netstat -ltnp`): thấy server nghe ở **7777**, không phải 9000.
+      Trong gdb: `break bind` rồi `print ntohs(addr.sin_port)` trước khi `bind` chạy.
+    fix: "`addr.sin_port = htons(atoi(argv[1]));`"
+  - id: recv-zero
+    group: kho-thay
+    lines: [43]
+    wrong: bug2_recv_zero.c
+    title: "recv trả 0 (client đóng) mà vẫn lặp mãi"
+    symptom: "Client đầu tiên dùng bình thường. Ngắt nó đi thì server quay vòng ở 100% CPU và client thứ hai không được phục vụ."
+    find: |-
+      Mở `top` thấy server ngốn 100% CPU sau khi client ngắt. Trong gdb: `Ctrl+C` lúc nó đang quay, `bt` thấy đang trong vòng `recv`/`send`;
+      `print bytes_recv` ra **0**. `recv` trả 0 nghĩa là bên kia đã đóng, không phải "chưa có dữ liệu".
+      Hoặc `strace -p <pid>`: thấy `recv(...) = 0` lặp liên tục.
+    fix: "`if (bytes_recv <= 0) break;` (0: client đóng, -1: lỗi)."
+  - id: strlen-binary
+    group: kho-thay
+    lines: [44, 45]
+    wrong: bug3_strlen.c
+    title: "Dùng strlen thay cho số byte recv trả về"
+    symptom: "Gửi `00 FF 41` chỉ nhận lại được 0 byte; dữ liệu nhị phân bị cụt ở byte 0."
+    find: |-
+      Gửi dữ liệu có byte `0x00` (ví dụ `printf 'ab\0cd' | nc 127.0.0.1 9000 | xxd`): nhận về `ab`, mất `cd`.
+      Trong gdb: `print bytes_recv` ra 5 nhưng `print strlen(buffer)` ra 2. Dữ liệu socket **không phải xâu C**.
+    fix: "`send(client_socket, buffer, bytes_recv, 0);` (bỏ dòng gán `buffer[bytes_recv] = '\0'`, không cần)."
+  - id: no-close
+    group: nguy-hiem
+    lines: [46, 47]
+    wrong: bug4_no_close.c
+    title: "Quên close(client_socket)"
+    symptom: "Sau khoảng 250 client, `accept` lỗi và server không nhận thêm ai nữa (bộ chấm: test 300 client)."
+    find: |-
+      `ls /proc/<pid>/fd | wc -l` tăng mãi sau mỗi client. Mỗi socket không `close` chiếm một file descriptor; giới hạn
+      là 256 (`ulimit -n`). Chạy dưới ASan (`-fsanitize=address`) cũng báo rò rỉ khi thoát. Với `strace -e trace=accept,close`:
+      thấy `accept` nhiều hơn `close`.
+    fix: "Thêm `close(client_socket);` sau vòng `recv`/`send`, trước khi `accept` client kế."

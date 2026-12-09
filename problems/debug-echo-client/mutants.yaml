@@ -1,0 +1,18 @@
+- id: server-closed-exit-1
+  why: "Server đóng kết nối mà client thoát mã 1 thay vì 0"
+  replace: [["                close(client_socket);\n                return 0;", "                close(client_socket);\n                return 1;"]]
+- id: double-newline-sent
+  why: "Gửi hai '\\n' mỗi dòng"
+  replace: [["strcat(line, \"\\n\");", "strcat(line, \"\\n\\n\");"]]
+- id: stop-at-first-recv
+  why: "Coi một lần recv là đủ một dòng phản hồi"
+  replace: [["if (strchr(reply, '\\n') != NULL) break;", "if (reply_len >= 1) break;"]]
+- id: no-strip-newline
+  why: "Không bỏ '\\n' của fgets rồi lại thêm '\\n': gửi hai dòng"
+  replace: [["        line[strcspn(line, \"\\n\")] = '\\0';   // bỏ '\\n' của fgets (nếu có)\n", ""]]
+- id: connect-fail-exit-0
+  why: "Không kết nối được mà thoát mã 0"
+  replace: [["        perror(\"connect\");\n        close(client_socket);\n        exit(EXIT_FAILURE);", "        perror(\"connect\");\n        close(client_socket);\n        return 0;"]]
+- id: print-lines-twice
+  why: "In mỗi dòng echo hai lần"
+  replace: [["        printf(\"%s\", reply);", "        printf(\"%s%s\", reply, reply);"]]

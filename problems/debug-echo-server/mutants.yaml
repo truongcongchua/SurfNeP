@@ -1,0 +1,9 @@
+- id: no-close-client
+  why: "Quên close(client): rò rỉ fd, client không bao giờ thấy server đóng"
+  replace: [["        close(client_socket);\n    }\n    return 0;", "    }\n    return 0;"]]
+- id: send-whole-buffer
+  why: "Gửi cả bộ đệm thay vì đúng số byte recv trả về"
+  replace: [["send(client_socket, buffer, bytes_recv, 0);", "send(client_socket, buffer, sizeof(buffer), 0);"]]
+- id: serve-one-client
+  why: "Phục vụ xong một client thì thoát (thiếu vòng lặp accept)"
+  replace: [["        close(client_socket);\n    }\n    return 0;", "        close(client_socket);\n        break;\n    }\n    return 0;"]]

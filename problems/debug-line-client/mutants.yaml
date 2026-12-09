@@ -1,0 +1,24 @@
+- id: end-substring
+  why: "Coi mọi dòng CHỨA END là dòng kết thúc"
+  replace: [["strcmp(line_start, \"END\") == 0", "strstr(line_start, \"END\") != NULL"]]
+- id: always-wait-end
+  why: "Luôn đọc tới END, kể cả khi dòng đầu là lỗi (treo khi server không gửi END)"
+  replace: [["if (strncmp(line_start, \"200\", 3) != 0) stop = true;", "if (0) stop = true;"]]
+- id: status-prefix-2
+  why: "Chỉ so 2 ký tự đầu của dòng đầu (20 OK bị coi là thành công)"
+  replace: [["if (strncmp(line_start, \"200\", 3) != 0) stop = true;", "if (strncmp(line_start, \"20\", 2) != 0) stop = true;"]]
+- id: status-anywhere
+  why: "Tìm 200 ở bất cứ đâu trong dòng đầu"
+  replace: [["if (strncmp(line_start, \"200\", 3) != 0) stop = true;", "if (!strstr(line_start, \"200\")) stop = true;"]]
+- id: keep-printing-after-end
+  why: "Không dừng ngay sau END: tiếp tục in các dòng server gửi thêm"
+  replace: [["            line_start = line_end + 1;\n            if (stop) break;", "            line_start = line_end + 1;"]]
+- id: drops-leftover
+  why: "Vứt phần dư trong bộ đệm sau mỗi lần recv (mất dòng dở dang)"
+  replace: [["        buffered_len -= (line_start - buffer);\n        memmove(buffer, line_start, buffered_len);", "        buffered_len = 0;"]]
+- id: connect-fail-exit-0
+  why: "Không kết nối được mà thoát mã 0"
+  replace: [["        perror(\"connect\");\n        close(client_socket);\n        exit(EXIT_FAILURE);", "        perror(\"connect\");\n        close(client_socket);\n        return 0;"]]
+- id: send-no-newline
+  why: "Gửi LIST thiếu '\\n'"
+  replace: [["send(client_socket, \"LIST\\n\", 5, 0);", "send(client_socket, \"LIST\", 4, 0);"]]

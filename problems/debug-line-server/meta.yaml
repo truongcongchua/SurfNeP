@@ -1,0 +1,12 @@
+id: debug-line-server
+title: "Debug 2a: Server trả lời lệnh theo dòng bị lỗi"
+difficulty: medium
+chapter: 4
+topics: [TCP, Stream Framing, Protocol Design, Debug]
+prerequisites: [debug-echo-server]
+ref: "Luyện debug: ghép dòng từ luồng TCP (server trả lời LIST / GET / QUIT); cặp với debug-line-client"
+type: server
+args: ["{port}"]
+test_timeout: 8
+concepts: [tcp-stream, protocol-design, debug-guide]
+debug: {name: debug-line, bugs: 4, pair: debug-line-client}

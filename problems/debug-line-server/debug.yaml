@@ -1,0 +1,46 @@
+# Lỗi đã cài trong starter.c (số dòng tính trên starter.c). wrong: tệp trong wrong/ chỉ chứa đúng lỗi này.
+bugs:
+  - id: recv-overwrite
+    group: kho-thay
+    lines: [96]
+    wrong: bug1_recv_overwrite.c
+    title: "recv ghi đè lên phần dư thay vì ghi nối tiếp"
+    symptom: "Lệnh bị cắt đôi (`LI` + `ST\\n`) trả lời sai hoặc 400: phần đầu của lệnh mất."
+    find: |-
+      `python3 tools/send_raw.py 9000 'LI' wait=0.3 'ST\n'` → nhận `400 BAD_REQUEST` thay vì khối LIST.
+      Trong gdb: `break` ở dòng `recv`, lần thứ hai `print buffered_len` ra 2 (đang giữ `LI`) nhưng `recv` ghi vào `buffer` (đầu mảng), đè mất `LI`.
+      Dòng `buffered_len += bytes_recv` ngay dưới giả định dữ liệu mới nằm **sau** phần dư, mâu thuẫn với dòng `recv`.
+    fix: "`recv(client_socket, buffer + buffered_len, sizeof(buffer) - buffered_len - 1, 0)`"
+  - id: no-nul
+    group: kho-thay
+    lines: [98, 99]
+    wrong: bug2_no_nul.c
+    title: "Quên gán '\\0' ngay sau dữ liệu vừa nhận"
+    symptom: "Lệnh ngắn đứng sau lệnh dài: server trả thêm phản hồi `400` không ai gửi, có khi chết (Segmentation fault)."
+    find: |-
+      `strchr(line_start, '\n')` đọc **tới khi gặp '\0'**. Không có '\0' sau dữ liệu thì nó đọc tiếp sang phần cũ còn sót trong bộ đệm
+      (từ lệnh trước dài hơn) và tìm thấy `\n` cũ. Thử: gửi `GET P03\n`, đợi trả lời, rồi gửi `LIST\n`: `buffer` là `LIST\n` + `03\n` còn sót.
+      Trong gdb: `x/16c buffer` sau `recv`: thấy `\n` thừa nằm sau dữ liệu mới. ASan không bắt vì vẫn trong mảng. Biến cục bộ không tự về 0.
+    fix: "Sau `buffered_len += bytes_recv;` thêm `buffer[buffered_len] = '\\0';`"
+  - id: strchr-null
+    group: nguy-hiem
+    lines: [102, 103, 104]
+    wrong: bug3_strchr_null.c
+    title: "strchr trả NULL (dòng chưa đủ) mà vẫn ghi vào *line_end"
+    symptom: "Client gửi dở một lệnh (`LIS` không có `\\n`) thì server chết: Segmentation fault. Client sau không kết nối được."
+    find: |-
+      `python3 tools/send_raw.py 9000 'LIS'` → server chết. `gdb ./server`, `run 9000`, gửi như trên, `bt`: dừng ở dòng `*line_end = '\0'`;
+      `print line_end` ra `0x0`. Vòng `while (line_start < buffer + buffered_len)` giả định lúc nào cũng còn đủ một dòng.
+      Chạy dưới ASan: báo `SEGV on unknown address 0x000000000000`.
+    fix: "`while ((line_end = strchr(line_start, '\\n')) != NULL) {`: dừng khi không còn dòng hoàn chỉnh; phần dư giữ lại cho lần `recv` kế."
+  - id: sscanf-parse
+    group: chay-sai
+    lines: [33, 34, 42, 52]
+    wrong: bug4_sscanf_parse.c
+    title: "Tách lệnh bằng sscanf: nuốt dấu cách thừa và token thừa"
+    symptom: "`GET  P01` (hai dấu cách), ` LIST`, `LIST ` hay `GET P01 x` vẫn được xử lý, đề yêu cầu 400."
+    find: |-
+      `sscanf(\"%15s %15s\")` bỏ qua mọi khoảng trắng liên tiếp và cả khoảng trắng đầu/cuối, nên không phân biệt được `GET P01` với `GET   P01`;
+      token thứ ba bị bỏ qua mà không báo. Thử `python3 tools/send_raw.py 9000 'GET  P01\n'`: nhận `200 OK ...` thay vì `400`.
+      Cách phát hiện: đọc lại bảng đề và đối chiếu từng dòng ví dụ sai; viết hàm tách lệnh in ra `n` (số token `sscanf` đọc được).
+    fix: "So khớp chặt: `strcmp(line, \"LIST\") == 0`, `strncmp(line, \"GET \", 4) == 0 && line[4] != '\\0' && strchr(line + 4, ' ') == NULL`, `strcmp(line, \"QUIT\") == 0`."
