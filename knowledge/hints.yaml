@@ -809,3 +809,67 @@ io-strtod-check:
     `strtod` nhận cả `0x1F`, `inf`, `nan` và bỏ qua khoảng trắng đầu. Nên trước khi gọi, kiểm tra `line[strspn(line, "0123456789+-.eE")] == 0` để loại các dạng đó. Sau đó `char *end; double v = strtod(line, &end);` và đòi `end != line && *end == 0`.
   - |-
     Tràn trên: so với `DBL_MAX` trong `<float.h>`: `v > DBL_MAX || v < -DBL_MAX` (kết quả là vô cực). Đừng dùng `errno == ERANGE` làm điều kiện: nó cũng bật khi tràn dưới (`1e-400` phải là `NUM 0`, hợp lệ). `nan` so sánh với mọi số đều sai, nên phải chặn bằng tập ký tự. In bằng `printf("NUM %.6g\n", v)`; `-0` in ra `-0`. `1e` và `1e+` để lại ký tự thừa nên `*end != 0`; `.` và `e5` thì `end == line`.
+debug-echo-server:
+  - "Chạy `./server 9000` rồi `ss -ltnp`: server đang nghe ở cổng nào? Sau đó thử `python3 tools/echo_check.py 9000 second` và `... binary` và `... many 300`: mỗi lệnh lộ một lỗi khác."
+  - "Có 4 lỗi, lộ lần lượt. Hãy xử lý theo thứ tự: cổng → vòng lặp khi client đóng (`recv` trả 0 nghĩa là gì?) → dữ liệu nhị phân → số file descriptor đang mở (`ls /proc/<pid>/fd | wc -l`)."
+  - Cổng phải lấy từ `argv[1]`; điều kiện thoát vòng nhận là `bytes_recv <= 0`; gửi lại bằng số byte `recv` trả về chứ không bằng `strlen`; mỗi client xong phải `close`.
+debug-echo-client:
+  - "Hai lỗi che nhau khi chạy với server echo: thử `python3 tools/slow_echo.py 9000` (echo theo dòng, từng byte) và `./client 127.0.0.1 1` (cổng không ai nghe), rồi `strace -e trace=sendto,close ./client ...` xem client gửi gì."
+  - Xem chính xác byte client gửi đi (có `\n` không?), cách client đợi phản hồi (một lần `recv` hay đến khi đủ một dòng?), và dòng in ra (có thừa `\n` không?).
+  - Bỏ `\n` của `fgets` rồi phải thêm đúng một `\n` khi gửi; lặp `recv` ghép vào bộ đệm tới khi có `\n`; in bằng `printf("%s", reply)`; `connect` lỗi thì `exit(EXIT_FAILURE)`, không phải `close(EXIT_FAILURE)`.
+debug-line-server:
+  - "Thử từng tình huống bằng `python3 tools/send_raw.py 9000 ...`: lệnh bị cắt đôi (`'LI' wait=0.3 'ST\\n'`), gửi dở (`'LIS'`), `'GET  P01\\n'`, và lệnh ngắn sau lệnh dài."
+  - "Bốn lỗi thuộc ba nhóm: ghi `recv` vào đâu, chuỗi có được kết thúc bằng `'\\0'` trước khi `strchr` không, `strchr` trả `NULL` thì sao, và cách tách lệnh có chặt không."
+  - "`recv(buffer + buffered_len, ...)`; sau `buffered_len += bytes_recv` gán `buffer[buffered_len] = '\\0'`; vòng tách dòng dừng khi `strchr` trả `NULL`; so lệnh bằng `strcmp`/`strncmp` rồi kiểm tra tham số, không dùng `sscanf`."
+debug-line-client:
+  - Chạy client với `python3 tools/slow_server.py 9000 1 0.01` (từng byte), rồi thêm `--ending` và `--long`. Mỗi cờ lộ một lỗi.
+  - Trạng thái nào phải sống qua các lần `recv`? (`is_first`, phần dư trong bộ đệm). Dòng nào được coi là `END`? Bộ đệm có chứa nổi một dòng 1000 byte không?
+  - '`bool is_first = true;` đặt ngoài vòng `while`; `recv(buffer + buffered_len, ...)`; `strcmp(line, "END") == 0`; `MAX_BUFFER` ≥ 1002.'
+debug-order-server:
+  - Dùng `python3 tools/order_check.py 9000 order` cho thứ tự lỗi và số lượng lạ, `race`/`burst`/`full`/`lines` cho các lỗi đa luồng. Biên dịch thêm `-fsanitize=thread`.
+  - "Có 6 lỗi: 2 lỗi kiểm tra đầu vào (thứ tự 400/401, cách đọc số), và 4 lỗi đa luồng (mutex quanh kho, fd truyền cho luồng, nhánh đầy 32 client, hàm tách chuỗi)."
+  - Số lượng 400 trước 401; tự kiểm tra chữ số; kiểm tra tồn kho và trừ trong cùng một lần khoá; truyền `malloc(sizeof(int))` cho luồng; nhánh đầy phải `close` rồi `continue`; dùng `strtok_r` thay `strtok`.
+debug-order-client:
+  - "Dùng `python3 tools/fake_order_server.py 9000` với các cờ `--busy`, `--percent`, `--chunk 1`, và chạy client bằng pipe: `printf 'LOGIN user01\\nLIST' | ./client 127.0.0.1 9000`."
+  - "Năm lỗi: lời chào 503, cách in phản hồi, cách nhận ra `LIST`, phần dư trong bộ đệm, và dòng cuối không có `\\n`."
+  - Lời chào không bắt đầu bằng `200` thì `close` và thoát; in bằng `puts(line)`/`printf("%s\n", line)`; `strcmp(input, "LIST\n") == 0`; chỉ bỏ phần đã dùng khỏi bộ đệm; thêm `\n` nếu thiếu trước khi gửi.
+debug-auth-server:
+  - "Dùng `python3 tools/send_raw.py 9000 ...` với các dòng: `'REGISTER an2 abcd\\n'`, `'LOGOUT now\\n'`, `' \\n'`, đăng nhập rồi `QUIT` hai lần liên tiếp, và `cat accounts.txt` sau mỗi `REGISTER` bị từ chối."
+  - "Tám lỗi: kiểm tra tên (ngoặc), nhả tài khoản khi rời đi, nhánh đầy N, kích thước mảng phản hồi, số tham số của lệnh không tham số, ghi tệp quá sớm, biến chưa khởi tạo khi dòng trống, và race của `LOGIN`."
+  - Khởi tạo `cmd` rồi kiểm tra `n < 1` trước khi so sánh; nhả `in_use` trong phần dọn dẹp cuối luồng; ghi tệp chỉ khi tên chưa có; `response` đủ chứa `100 OK ` + 32 ký tự + `\n`; khoá mutex quanh kiểm tra-rồi-đặt.
+debug-auth-client:
+  - Chạy `python3 tools/fake_auth_server.py 9000` (in `repr` từng dòng client gửi) với `script.txt` và `script_crlf.txt`, rồi với `--full`.
+  - Xem byte cuối của mỗi lệnh (có `\r` không?), dòng trống và chú thích có bị gửi đi không, lời chào `500 FULL` có được xử lý không, và lệnh dài có bị cắt không.
+  - "`command[strcspn(command, \"\\r\\n\")] = '\\0'`; bỏ qua dòng rỗng và dòng bắt đầu bằng `#`; lời chào không bắt đầu bằng `100` thì đóng và thoát; `strcmp(command, \"QUIT\")`; mảng `command` ≥ 1002 byte."
+debug-select-server:
+  - "`python3 tools/multi_echo.py 9000 50 hold`, `... churn`, và `python3 tools/echo_check.py 9000 second/binary`. Quan sát: client nào không được phục vụ? server có thoát khi client đóng không?"
+  - Năm lỗi liên quan tới tập fd (dựng lại mỗi vòng? tham số `max_fd`), xử lý `recv`, và kích thước mảng danh sách client.
+  - "`FD_ZERO` ở đầu mỗi vòng; cập nhật `max_fd` khi `accept`; `bytes_recv > 0` mới echo, còn lại `close` và gỡ khỏi danh sách; gửi `bytes_recv` byte; mảng đủ 50 phần tử."
+debug-select-client:
+  - "Dùng `nc -l 9000` làm server: gõ ở nc để gửi tin tới client, rồi gõ ở client, rồi Ctrl+C ở nc. Mỗi bước nào không hoạt động là một lỗi."
+  - "Bốn lỗi thuộc vòng `select`: dựng tập fd mỗi vòng, tham số đầu tiên, số byte gửi, điều kiện thoát khi `recv` trả 0."
+  - "`FD_ZERO` + `FD_SET` trong vòng lặp; `select(max_fd + 1, ...)`; `send(client, buffer, bytes_read, 0)`; `bytes_recv <= 0` thì thoát."
+debug-thread-server:
+  - "`python3 tools/multi_echo.py 9000 30 burst`, `... 50 hold`, `... 300 churn`, và mở hai `nc` (một cái im lặng). Biên dịch thêm `-fsanitize=thread`."
+  - "Năm lỗi: cách truyền fd cho luồng, join hay detach, đóng socket, độ dài gửi lại, và độ dài hàng đợi `listen`."
+  - Truyền `malloc(sizeof(int))` rồi `free` trong luồng; `pthread_detach`; `close(client_socket)` cuối luồng; gửi `bytes_recv` byte; `listen(listener, 50)`.
+debug-thread-client:
+  - "`nc -l 9000` làm server: Ctrl+C ở nc (client có thoát không?), Ctrl+D ở client (có thoát khi server còn mở không?), `nc -l 9000 | xxd` để xem byte client gửi."
+  - "Bốn lỗi: ai gọi `exit` khi server đóng, số byte in ra, số byte gửi đi, và cái gì chờ khi stdin hết."
+  - Luồng nhận gọi `exit(0)` khi `recv <= 0`; `fwrite(buffer, 1, bytes_recv, stdout)`; `send(..., bytes_read, ...)`; sau vòng đọc bàn phím chỉ `close` rồi `return 0`, không `pthread_join`.
+debug-robust-server:
+  - "`python3 tools/blob_check.py 9000 binary | big | leftover | leak | full`: mỗi chế độ nhắm vào một lỗi."
+  - "Năm lỗi: cách sao chép khối dữ liệu, `close`, trạng thái bộ đệm giữa các client, giới hạn biên 65536, và xử lý khi kho đầy."
+  - "`memcpy` (không `strncpy`); `close(client)` sau `serve`; `buflen = 0` đầu `serve`; từ chối khi `v > MAX_BLOB`; kho đầy vẫn phải `consume(n)` rồi mới trả 409."
+debug-robust-client:
+  - "`python3 tools/fake_kv_server.py 9000` (in lệnh và số byte nhận), thử `--chunk 7` và `--reject`; dùng tệp có byte 0: `printf 'ab\\0cd' > bin.dat`."
+  - "Bốn lỗi: cách đọc tệp (`fread`), cách gửi dữ liệu nhị phân, cách nhận đủ n byte, và phần dư trong bộ đệm sau dòng `200 n`."
+  - "`while ((bytes_read = fread(...)) > 0)`; gửi `data_len` byte; lặp `fill` tới khi `buffered_len >= body_len`; bỏ khỏi bộ đệm chỉ phần dòng đã dùng."
+debug-final-server:
+  - "`python3 tools/park_check.py 9000 parkrace | loginrace | release | order | split`, biên dịch thêm `-fsanitize=thread`."
+  - "Sáu lỗi: ghép dòng, trả tài nguyên khi mất kết nối, độ dài số vị trí, thứ tự kiểm tra của PARK, và hai race (PARK, LOGIN)."
+  - "`recv(buffer + buffered_len, ...)`; nhả vị trí và tài khoản trong phần dọn dẹp mọi trường hợp; vị trí 1–3 chữ số; kiểm tra `ALREADY_PARKED` trước `SLOT_OCCUPIED`; giữ mutex từ lúc kiểm tra tới lúc ghi."
+debug-final-client:
+  - "`python3 tools/fake_park_server.py 9000` (server KHÔNG chào, in từng lệnh client gửi), thử `--close-after 2`; chạy client bằng pipe `printf 'QUIT' | ./client ...` và với cổng không ai nghe."
+  - "Năm lỗi: có chờ lời chào không, nhận ra `QUIT`, mã thoát khi server đóng, dòng cuối không `\\n`, và `exit` khi `connect` lỗi."
+  - Bỏ đoạn đọc lời chào; `strcmp(input, "QUIT\n")`; server đóng thì `break` rồi `return 0`; thêm `\n` nếu thiếu; `exit(EXIT_FAILURE)`.

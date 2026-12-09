@@ -1,0 +1,60 @@
+# Study plan "Luyện debug"; bài lấy từ problems/. Mỗi bài là một cặp server + client có lỗi cài sẵn.
+id: luyen-debug
+order: 9
+title: "Luyện debug"
+subtitle: "Code chạy được nhưng kết quả sai: tìm lỗi bằng gdb, ASan và log"
+description: >
+  16 bài, 8 cặp server + client có lỗi cài sẵn, viết theo đúng phong cách code của bạn. Tải bộ debug về VS Code (WSL), tự tái hiện lỗi,
+  tìm bằng gdb / ASan / TSan / strace, sửa rồi nộp. Cặp chỉ xong khi cả hai bài đều AC. Sau khi AC, tab "Lỗi đã cài" cho biết từng lỗi và cách tìm ra.
+  Xem thẻ kiến thức "Debug khi code chạy nhưng kết quả sai" cho quy trình và công cụ.
+suggested_days: 5
+award: "Huy hiệu \"Thợ săn bug\""
+
+sections:
+  - title: "Cặp 1: Echo"
+    intro: "Vòng accept/recv/send và client gửi nhận theo dòng. Lỗi che nhau."
+    problems:
+      - {id: debug-echo-server, title: "Debug 1a: Echo server bị lỗi", difficulty: easy, ready: true}
+      - {id: debug-echo-client, title: "Debug 1b: Echo client bị lỗi", difficulty: easy, ready: true}
+
+  - title: "Cặp 2: Ghép dòng từ luồng TCP"
+    intro: "Lệnh đến cắt vụn, dòng dở dang, bộ đệm. Cả bốn lỗi mỗi bên đều không lộ khi thử tay."
+    problems:
+      - {id: debug-line-server, title: "Debug 2a: Server trả lời lệnh theo dòng bị lỗi", difficulty: medium, ready: true}
+      - {id: debug-line-client, title: "Debug 2b: Client đọc danh sách tới END bị lỗi", difficulty: medium, ready: true}
+
+  - title: "Cặp 3: Tài khoản và tệp"
+    intro: "Đăng ký, đăng nhập, ghi accounts.txt; client chạy kịch bản từ tệp (\\r\\n, chú thích, QUIT)."
+    problems:
+      - {id: debug-auth-server, title: "Debug 3a: Server tài khoản bị lỗi", difficulty: medium, ready: true}
+      - {id: debug-auth-client, title: "Debug 3b: Client chạy kịch bản đăng nhập bị lỗi", difficulty: medium, ready: true}
+
+  - title: "Cặp 4: Đặt hàng đa luồng"
+    intro: "Kho dùng chung, thứ tự lỗi 400/401/404/409, tối đa 32 client, các lỗi đa luồng."
+    problems:
+      - {id: debug-order-server, title: "Debug 4a: Server đặt hàng bị lỗi", difficulty: hard, ready: true}
+      - {id: debug-order-client, title: "Debug 4b: Client đặt hàng bị lỗi", difficulty: hard, ready: true}
+
+  - title: "Cặp 5: Vòng select"
+    intro: "fd_set, max_fd, gỡ client; client theo dõi cả bàn phím và socket."
+    problems:
+      - {id: debug-select-server, title: "Debug 5a: Echo server dùng select bị lỗi", difficulty: medium, ready: true}
+      - {id: debug-select-client, title: "Debug 5b: Client select (bàn phím + socket) bị lỗi", difficulty: medium, ready: true}
+
+  - title: "Cặp 6: Đa luồng"
+    intro: "Truyền fd cho luồng, join/detach, rò fd; client hai luồng và thoát đúng lúc."
+    problems:
+      - {id: debug-thread-server, title: "Debug 6a: Pthread echo server bị lỗi", difficulty: medium, ready: true}
+      - {id: debug-thread-client, title: "Debug 6b: Chat client đa luồng bị lỗi", difficulty: medium, ready: true}
+
+  - title: "Cặp 7: Khối byte có độ dài"
+    intro: "PUT/GET nhị phân, kích thước biên, dữ liệu thừa giữa các client, rò fd."
+    problems:
+      - {id: debug-robust-server, title: "Debug 7a: Kho PUT/GET bị lỗi", difficulty: hard, ready: true}
+      - {id: debug-robust-client, title: "Debug 7b: Client PUT/GET tệp bị lỗi", difficulty: hard, ready: true}
+
+  - title: "Cặp 8: Thi thử bãi đỗ xe"
+    intro: "Tổng hợp: lỗi trộn từ các cặp trước, dạng đề thi (tài nguyên loại trừ, race, thứ tự kiểm tra)."
+    problems:
+      - {id: debug-final-server, title: "Debug 8a: Server bãi đỗ xe bị lỗi (thi thử)", difficulty: hard, ready: true}
+      - {id: debug-final-client, title: "Debug 8b: Client bãi đỗ xe bị lỗi (thi thử)", difficulty: hard, ready: true}
