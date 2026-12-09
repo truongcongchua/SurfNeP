@@ -11,7 +11,7 @@ import { useTheme } from "next-themes";
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Panel, PanelGroup, PanelResizeHandle } from "react-resizable-panels";
 import {
-  BookOpen, Bookmark, Lightbulb, Braces, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Code2, Expand, FileText, History,
+  BookOpen, Bookmark, Bug, FolderOpen, Lightbulb, Braces, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Code2, Expand, FileText, History,
   Loader2, Lock, Maximize, Minimize, NotebookPen, PanelLeftOpen, RotateCcw, Settings, Shrink,
   SquareCheck, Terminal, WandSparkles, X,
 } from "lucide-react";
@@ -26,6 +26,7 @@ import { LayoutsMenu } from "@/components/workspace/layouts-menu";
 import { Stopwatch } from "@/components/workspace/stopwatch";
 import { NoteEditor } from "@/components/workspace/note-editor";
 import { HintsPanel, KnowledgePanel } from "@/components/workspace/knowledge-panel";
+import { DebugPanel } from "@/components/workspace/debug-panel";
 import { Description, DescFooter, LABEL, SubmissionDetail, SubmissionList, TestResult, Testcases, vColor } from "@/components/workspace/panels";
 
 const Monaco = dynamic(() => import("@monaco-editor/react"), {
@@ -159,8 +160,8 @@ function DropOverlay({ show, label, onDrop }) {
 
 // Mọi tab đều kéo thả được giữa các khung. Lưu trong localStorage:
 //  assign[tab] = khung chứa tab (left | code | test | extra), order = thứ tự tab, extra = khung tách riêng {target, side}.
-const ORDER = ["desc", "hint", "know", "subs", "detail", "note", "code", "cases", "result"];
-const HOME = { desc: "left", hint: "left", know: "left", subs: "left", detail: "left", note: "left", code: "code", cases: "test", result: "test" };
+const ORDER = ["desc", "hint", "know", "dbg", "subs", "detail", "note", "code", "cases", "result"];
+const HOME = { desc: "left", hint: "left", know: "left", dbg: "left", subs: "left", detail: "left", note: "left", code: "code", cases: "test", result: "test" };
 const PANEL_IDS = ["left", "code", "test", "extra"];
 const SIDES = ["left", "right", "top", "bottom"];
 const DOCK_KEY = "nj-dock-v3";
@@ -190,7 +191,7 @@ function IconBtn({ label, onClick, children, disabled, active, className }) {
 
 /* ---------- trang ---------- */
 
-export default function Workspace({ problemId, problem, nav, user, samples, html, knowledge = [], hints = [], bugs = [], starter, originalStarter, examMinutes, history, stats, similar, lastSubmitted, social, streak, examDays }) {
+export default function Workspace({ problemId, dbg = null, problem, nav, user, samples, html, knowledge = [], hints = [], bugs = [], starter, originalStarter, examMinutes, history, stats, similar, lastSubmitted, social, streak, examDays }) {
   const router = useRouter();
   const [settings, setSettings] = useSettings();
   const [timerCfg, setTimerCfg] = useLocal("nj-timer-cfg", { byDifficulty: false, autoReset: false, alarm: false });
@@ -244,7 +245,7 @@ export default function Workspace({ problemId, problem, nav, user, samples, html
   const [activeIn, setActiveIn] = useState({ left: "desc", code: "code", test: "cases", extra: null });
   const [dragId, setDragId] = useState(null);
 
-  const valid = { desc: true, hint: hints.length > 0, know: knowledge.length > 0, subs: true, detail: !!detail, note: noteOpen, code: true, cases: true, result: true };
+  const valid = { desc: true, hint: hints.length > 0, know: knowledge.length > 0, dbg: !!dbg, subs: true, detail: !!detail, note: noteOpen, code: true, cases: true, result: true };
   const panelOf = (id) => dock.assign[id] ?? HOME[id];
   const tabsIn = (p) => dock.order.filter((id) => valid[id] && panelOf(id) === p);
   const activeOf = (p) => { const t = tabsIn(p); return t.includes(activeIn[p]) ? activeIn[p] : t[0]; };
@@ -413,6 +414,14 @@ export default function Workspace({ problemId, problem, nav, user, samples, html
   function resetCode() {
     setConfirm({ message: "Code đang viết sẽ bị xoá và đưa về code khung ban đầu. Các bài đã nộp vẫn còn trong Lịch sử nộp.", onOk: () => setCode(originalStarter) });
   }
+  const fileInput = useRef(null);
+  function openFile(e) {
+    const f = e.target.files?.[0];
+    e.target.value = "";
+    if (!f) return;
+    if (f.size > 100_000) return flash("File quá lớn (tối đa 100 KB)");
+    f.text().then((t) => setConfirm({ message: `Code đang viết sẽ bị thay bằng nội dung file "${f.name}".`, onOk: () => setCode(t.replace(/\r\n/g, "\n")) }));
+  }
   function retrieveLast() {
     if (!lastCode) return flash("Bạn chưa nộp bài này lần nào");
     setConfirm({ message: "Code hiện tại sẽ bị xoá và thay bằng code bạn nộp gần nhất!", onOk: () => setCode(lastCode) });
@@ -525,6 +534,7 @@ export default function Workspace({ problemId, problem, nav, user, samples, html
     desc: { label: "Đề bài", icon: FileText, cls: "text-[var(--accent)]" },
     hint: { label: "Gợi ý", icon: Lightbulb, cls: "text-[var(--brand)]" },
     know: { label: "Kiến thức", icon: BookOpen, cls: "text-[var(--accent)]" },
+    dbg: { label: "Lỗi đã cài", icon: Bug, cls: "text-[var(--brand)]" },
     subs: { label: "Lịch sử nộp", icon: History, cls: "text-[var(--accent)]" },
     detail: { label: verdictTab, icon: History, cls: detailPending ? "text-[var(--muted)]" : detail?.verdict === "AC" ? "text-[var(--green)]" : detail?.verdict ? "text-[var(--hard)]" : "text-[var(--accent)]", close: closeDetail },
     note: { label: "Ghi chú", icon: NotebookPen, cls: "text-[var(--brand)]", close: closeNote },
@@ -535,9 +545,10 @@ export default function Workspace({ problemId, problem, nav, user, samples, html
 
   const bodyOf = (id) => {
     switch (id) {
-      case "desc": return <Description problem={problem} html={html} solved={acCount > 0} stats={stats} similar={similar} />;
+      case "desc": return <Description problem={problem} dbg={dbg} problemId={problemId} html={html} solved={acCount > 0} stats={stats} similar={similar} />;
       case "hint": return <HintsPanel problemId={problemId} hints={hints} />;
       case "know": return <KnowledgePanel cards={knowledge} />;
+      case "dbg": return dbg ? <DebugPanel problemId={problemId} dbg={dbg} /> : null;
       case "subs": return <SubmissionList past={past} onOpen={openSubmission} />;
       case "detail": return (
         <SubmissionDetail bugs={bugs} sub={detail?.code != null ? detail : null} user={user} note={waitNote}
@@ -570,6 +581,8 @@ export default function Workspace({ problemId, problem, nav, user, samples, html
         <span className="flex items-center gap-1.5 px-1 text-[var(--text2)]" title="gcc -std=gnu11 -Wall -Wextra -pthread"><Lock className="size-3.5" />Auto</span>
         <span className="flex-1" />
         <NavIcon label="Ghi chú bài nộp" onClick={toggleNote} className="size-6 rounded-[5px]"><Bookmark /></NavIcon>
+        <input ref={fileInput} type="file" accept=".c,.h,.txt,text/plain" className="hidden" onChange={openFile} />
+        <NavIcon label="Mở file .c từ máy" onClick={() => fileInput.current?.click()} className="size-6 rounded-[5px]"><FolderOpen /></NavIcon>
         <NavIcon label="Lấy code nộp gần nhất" onClick={retrieveLast} className="size-6 rounded-[5px]"><Braces /></NavIcon>
         <NavIcon label="Format code (Ctrl+S)" onClick={() => editorRef.current?.getAction("editor.action.formatDocument")?.run()} className="size-6 rounded-[5px]"><WandSparkles /></NavIcon>
         <NavIcon label="Đưa về code khung ban đầu" onClick={resetCode} className="size-6 rounded-[5px]"><RotateCcw /></NavIcon>

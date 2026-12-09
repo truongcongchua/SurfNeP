@@ -2,6 +2,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import YAML from "yaml";
+import { marked } from "marked";
 import { ROOT } from "./db";
 
 const PROBLEMS = path.join(ROOT, "problems");
@@ -28,6 +29,7 @@ export function listProblems() {
       type: m.type,
       exam: !!m.hide_details,
       examMinutes: m.exam_minutes || null,
+      debug: m.debug ? { name: m.debug.name, bugs: m.debug.bugs, pair: m.debug.pair } : null,
     });
   }
   return out.sort((a, b) => a.chapter - b.chapter || DIFF_ORDER[a.difficulty] - DIFF_ORDER[b.difficulty] || a.title.localeCompare(b.title));
@@ -65,6 +67,61 @@ export function getSamples(id) {
 
 export function problemDir(id) {
   return safeId(id) ? path.join(PROBLEMS, id) : null;
+}
+
+// ---- Bài luyện debug ----
+// meta.yaml:  debug: {name: debug-echo, bugs: 4, pair: debug-echo-client}
+// debug.yaml: danh sách lỗi đã cài (chỉ hiện sau khi AC hoặc khi người học bấm xem đáp án).
+export function getDebugBugs(id) {
+  if (!safeId(id)) return [];
+  const f = path.join(PROBLEMS, id, "debug.yaml");
+  if (!fs.existsSync(f)) return [];
+  const doc = YAML.parse(fs.readFileSync(f, "utf8")) || {};
+  return Array.isArray(doc.bugs) ? doc.bugs : [];
+}
+
+export function getDebugBugsHtml(id) {
+  return getDebugBugs(id).map((b) => ({
+    id: String(b.id),
+    group: String(b.group || ""),
+    title: String(b.title || ""),
+    lines: Array.isArray(b.lines) ? b.lines.map(Number) : [],
+    symptom: marked.parseInline(String(b.symptom || ""), { async: false }),
+    find: marked.parse(String(b.find || ""), { async: false }),
+    fix: marked.parse(String(b.fix || ""), { async: false }),
+  }));
+}
+
+function walkFiles(root, rel = "") {
+  const dir = path.join(root, rel);
+  if (!fs.existsSync(dir)) return [];
+  return fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+    e.isDirectory() ? walkFiles(root, path.posix.join(rel, e.name)) : [path.posix.join(rel, e.name)]
+  );
+}
+
+// Bộ tải về cho VS Code: server.c, client.c, tệp dữ liệu và công cụ trong bundle/ của cả hai bài trong cặp.
+// mode "one": chỉ bên của bài này có lỗi, bên kia là bản đúng (solution.c của bài cặp). mode "both": cả hai bên có lỗi.
+// Không bao giờ kèm solution.c của chính bài này hay debug.yaml.
+export function buildDebugBundle(id, mode) {
+  const p = getProblem(id);
+  const d = p?.debug;
+  if (!d || !safeId(d.pair || "") || !safeId(d.name || "")) return null;
+  const pair = getProblem(d.pair);
+  if (!pair) return null;
+  const read = (pid, f) => fs.readFileSync(path.join(PROBLEMS, pid, f));
+  const both = mode === "both";
+  const server = p.type === "server" ? p : pair;
+  const client = p.type === "server" ? pair : p;
+  const side = (prob) => (both || prob.id === id ? "starter.c" : "solution.c");
+  const files = new Map();
+  for (const owner of [pair.id, id]) {   // bài này ghi đè bài cặp nếu trùng tên
+    const root = path.join(PROBLEMS, owner, "bundle");
+    for (const rel of walkFiles(root)) files.set(rel, fs.readFileSync(path.join(root, rel)));
+  }
+  files.set("server.c", read(server.id, side(server)));
+  files.set("client.c", read(client.id, side(client)));
+  return { name: d.name, files: [...files].map(([name, data]) => ({ name: `${d.name}/${name}`, data })) };
 }
 
 export function listPlans() {

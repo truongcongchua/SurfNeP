@@ -40,6 +40,25 @@ Tuỳ chọn khác: `constraints.require_any` / `constraints.forbid` (kiểm tra
 `hide_details: true` (chỉ đánh dấu đề thi thử, không còn ẩn chi tiết), `hosts.txt` (tên miền giả cho bài DNS),
 `files/` (chép vào thư mục chạy của mỗi test).
 
+## Bài luyện debug (`debug:` trong meta.yaml)
+
+Mỗi cặp gồm một bài server và một bài client có **lỗi cài sẵn** (`starter.c` chính là bản có lỗi). Thêm vào `meta.yaml`:
+
+```yaml
+debug: {name: debug-echo, bugs: 4, pair: debug-echo-client}   # name = tên thư mục trong zip, pair = bài cặp
+```
+
+| Tệp | Vai trò |
+|---|---|
+| `starter.c` | Bản có đủ mọi lỗi; `selftest` đòi nó **trượt** |
+| `wrong/bugN_*.c` | Mỗi tệp = `solution.c` + đúng **một** lỗi; `selftest` đòi trượt (mỗi lỗi phải có test bắt) |
+| `debug.yaml` | Lỗi đã cài (dòng, nhóm, triệu chứng, cách tìm, cách sửa); chỉ hiện sau khi AC hoặc khi người học xác nhận xem đáp án |
+| `bundle/**` | Tệp kèm trong zip tải về (`CHAY.txt`, `tools/*.py`, dữ liệu); bundle của hai bài trong cặp được gộp |
+
+Zip do `GET /api/problems/<id>/bundle?mode=one|both` dựng (không cần cài thư viện): `server.c` + `client.c` + `bundle/`.
+`one`: bên của bài này có lỗi, bên kia là `solution.c` của bài cặp; `both`: cả hai bên lỗi. Không bao giờ kèm `solution.c` của chính bài đó.
+Thiết kế và danh sách 8 cặp: [docs/THIET-KE-LUYEN-DEBUG.md](docs/THIET-KE-LUYEN-DEBUG.md).
+
 ## Cấu trúc một bài
 
 ```

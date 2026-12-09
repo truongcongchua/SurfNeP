@@ -9,6 +9,7 @@ import {
 import { marked } from "marked";
 import { VERDICT_HELP } from "@/lib/verdicts";
 import { CodeBlock } from "./code-block";
+import { DebugDownloadCard } from "./debug-panel";
 import { cn } from "@/lib/utils";
 
 export const LABEL = {
@@ -62,7 +63,7 @@ function Acc({ id, icon: Icon, title, open, onToggle, children, className }) {
   );
 }
 
-export function Description({ problem, html, solved, stats, similar }) {
+export function Description({ problem, dbg, problemId, html, solved, stats, similar }) {
   const [open, setOpen] = useState({});
   const root = useRef(null);
   const toggle = (k) => setOpen((o) => ({ ...o, [k]: !o[k] }));
@@ -87,6 +88,7 @@ export function Description({ problem, html, solved, stats, similar }) {
         {hasHint && <button onClick={() => jump("hint")}><Pill className="hover:bg-[var(--chip)]"><Lightbulb className="size-3.5" />Tham chiếu</Pill></button>}
         {problem.exam && <Pill className="bg-[var(--brand-soft)] text-[var(--brand)]"><Timer className="size-3.5" />Thi thử</Pill>}
       </div>
+      {dbg && <DebugDownloadCard problemId={problemId} dbg={dbg} isServer={problem.type === "server"} />}
       <div className="lc-prose" dangerouslySetInnerHTML={{ __html: html }} />
 
       <div className="mt-8 flex flex-wrap gap-x-6 gap-y-1 border-t border-[var(--line)] py-4 text-sm">
@@ -462,9 +464,10 @@ export function TestBreakdown({ r, onUseCase, onPick, picked }) {
   const tests = r?.tests || [];
   const bad = tests.filter((t) => t.verdict !== "AC").length;
   const firstBad = tests.findIndex((t) => t.verdict !== "AC");
-  const [open, setOpen] = useState(firstBad >= 0 ? firstBad : null);
+  const [open, setOpen] = useState(() => new Set(firstBad >= 0 ? [firstBad] : []));
   const [filter, setFilter] = useState(bad ? "bad" : "all");
-  useEffect(() => { setOpen(firstBad >= 0 ? firstBad : null); setFilter(bad ? "bad" : "all"); }, [r]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { setOpen(new Set(firstBad >= 0 ? [firstBad] : [])); setFilter(bad ? "bad" : "all"); }, [r]); // eslint-disable-line react-hooks/exhaustive-deps
+  const toggleOpen = (k) => setOpen((s) => { const n = new Set(s); if (n.has(k)) n.delete(k); else n.add(k); return n; });
   if (!tests.length) return null;
   const ok = tests.length - bad;
   const rows = tests.map((t, k) => [t, k]).filter(([t]) => filter === "all" || t.verdict !== "AC");
@@ -486,10 +489,10 @@ export function TestBreakdown({ r, onUseCase, onPick, picked }) {
       </div>
       <ul className="m-0 list-none divide-y divide-[var(--line)] overflow-hidden rounded-xl border border-[var(--line)] p-0">
         {rows.map(([t, k]) => {
-          const isOpen = open === k, fail = t.verdict !== "AC";
+          const isOpen = open.has(k), fail = t.verdict !== "AC";
           return (
             <li key={k}>
-              <button onClick={() => setOpen(isOpen ? null : k)} aria-expanded={isOpen}
+              <button onClick={() => toggleOpen(k)} aria-expanded={isOpen}
                 className={cn("flex w-full items-start gap-2.5 px-3 py-2.5 text-left text-sm hover:bg-[var(--fill-3)]", isOpen && "bg-[var(--fill-3)] shadow-[inset_3px_0_0_var(--accent)]")}>
                 {fail ? <SquareX className="mt-0.5 size-4 shrink-0 text-[var(--hard)]" /> : <SquareCheckBig className="mt-0.5 size-4 shrink-0 text-[var(--green)]" />}
                 <span className="min-w-0 flex-1">

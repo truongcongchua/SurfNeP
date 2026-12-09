@@ -252,6 +252,16 @@ def load_mutants(problem_dir):
     return out
 
 
+def read_meta(problem_dir):
+    """meta.yaml -> dict (rỗng nếu không đọc được)."""
+    import yaml  # chỉ cần cho lệnh dành cho người soạn đề
+    try:
+        with open(os.path.join(problem_dir, "meta.yaml"), encoding="utf-8") as fh:
+            return yaml.safe_load(fh) or {}
+    except OSError:
+        return {}
+
+
 def first_failure(r):
     bad = next((t for t in r.get("tests", []) if t["verdict"] != "AC"), None)
     if bad is None:
@@ -271,6 +281,9 @@ def selftest(dirs, jobs=1, repeat=1):
                 work.append((d, "solution.c" + (f" #{k + 1}" if repeat > 1 else ""), os.path.join(d, "solution.c"), True))
             for wrong in sorted(glob.glob(os.path.join(d, "wrong", "*.c"))):
                 work.append((d, "wrong/" + os.path.basename(wrong), wrong, False))
+            # Bài luyện debug: starter.c chính là bản chứa mọi lỗi cài sẵn, nên cũng phải trượt.
+            if "debug" in read_meta(d) and os.path.exists(os.path.join(d, "starter.c")):
+                work.append((d, "starter.c (đủ lỗi)", os.path.join(d, "starter.c"), False))
             try:
                 mutants = load_mutants(d)
             except ValueError as e:

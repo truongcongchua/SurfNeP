@@ -3,7 +3,7 @@ import { marked } from "marked";
 import { currentUser } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { statusMap } from "@/lib/progress";
-import { getProblem, getSamples, listProblems, listPlans, getConcepts, getHints, DIFF_LABEL } from "@/lib/content";
+import { getProblem, getSamples, listProblems, listPlans, getConcepts, getHints, getDebugBugsHtml, DIFF_LABEL } from "@/lib/content";
 import { listBugs } from "@/lib/learn";
 import Workspace from "./Workspace";
 
@@ -69,9 +69,21 @@ export default async function ProblemPage({ params }) {
   const bugs = p.exam ? [] : listBugs().filter((b) => b.problem === id).map((b) => ({ id: b.id, title: b.title, verdict: b.verdict }));
   const knowledge = p.exam ? [] : getConcepts(p.concepts).map((c) => ({ id: c.id, title: c.title, ref: c.ref, html: marked.parse(c.body, { async: false }) }));
 
+  // Bài luyện debug: danh sách lỗi đã cài chỉ gửi xuống khi đã AC; chưa AC thì phải bấm "Xem đáp án lỗi" (có xác nhận).
+  const dbgSolved = !!p.debug && !!db.prepare("SELECT 1 x FROM submissions WHERE user_id=? AND problem_id=? AND verdict='AC' LIMIT 1").get(user.id, id);
+  const dbg = p.debug
+    ? {
+        ...p.debug,
+        pairTitle: problems.find((x) => x.id === p.debug.pair)?.title || p.debug.pair,
+        solved: dbgSolved,
+        bugs: dbgSolved ? getDebugBugsHtml(id) : null,
+      }
+    : null;
+
   return (
     <Workspace
       problemId={id}
+      dbg={dbg}
       problem={{
         number: idx + 1,
         title: p.title,
