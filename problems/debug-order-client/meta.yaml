@@ -1,0 +1,11 @@
+id: debug-order-client
+title: "Debug 4b: Client đặt hàng bị lỗi"
+difficulty: hard
+chapter: 4
+topics: [TCP, Client, Stream Framing, Debug]
+prerequisites: [debug-line-client, tcp-client-stdin]
+ref: "Luyện debug: client gõ lệnh giao thức từ bàn phím (đọc lời chào, LIST nhiều dòng tới END); cặp với debug-order-server"
+type: client
+test_timeout: 8
+concepts: [tcp-stream, protocol-design, debug-guide]
+debug: {name: debug-order, bugs: 5, pair: debug-order-server}

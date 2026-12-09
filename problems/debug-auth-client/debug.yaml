@@ -1,0 +1,47 @@
+# Lỗi đã cài trong starter.c (số dòng tính trên starter.c). wrong: tệp trong wrong/ chỉ chứa đúng lỗi này.
+bugs:
+  - id: crlf
+    group: kho-thay
+    wrong: bug1_crlf.c
+    title: Chỉ bỏ '\n', còn lại '\r' của tệp kiểu Windows
+    symptom: Với kịch bản `\r\n`, lệnh gửi đi có `\r` ở cuối và dòng in ra có ký tự lạ ở cuối lệnh.
+    find: "`python3 tools/fake_auth_server.py 9000` rồi chạy client với `script_crlf.txt`: dòng `client gửi:` có `'LOGIN an 1234\\r'`. `strcspn(command, \"\\n\")` chỉ cắt ở `\\n`; cần cả `\\r`. `fgets` giữ nguyên mọi byte kể cả `\\r`. `xxd script_crlf.txt` thấy `0d 0a`."
+    fix: "`command[strcspn(command, \"\\r\\n\")] = '\\0';`"
+    lines:
+      - 67
+  - id: no-skip
+    group: chay-sai
+    wrong: bug2_no_skip.c
+    title: Không bỏ qua dòng trống và dòng chú thích
+    symptom: Dòng trống và dòng bắt đầu bằng `#` được gửi lên server (nhận `999 UNKNOWN ERROR`) và in ra.
+    find: "Chạy client với `script.txt` (có chú thích và dòng trống) cùng `fake_auth_server.py`: server in `client gửi: b''` và `b'# ...'`. Đề bước 4: bỏ qua dòng trống và dòng bắt đầu bằng `#`."
+    fix: "Sau khi bỏ `\\r\\n`: `if (command[0] == '\\0' || command[0] == '#') continue;`"
+    lines:
+      - 66
+  - id: full-continue
+    group: chay-sai
+    wrong: bug3_full_continue.c
+    title: Không kiểm tra lời chào 500 FULL
+    symptom: Server đầy, client in `* 500 FULL` rồi vẫn gửi lệnh trong kịch bản lên một kết nối sắp đóng.
+    find: "`python3 tools/fake_auth_server.py 9000 --full`: client vẫn gửi lệnh. Đề bước 3: lời chào không bắt đầu bằng `100` thì đóng và thoát mã 0, không gửi gì."
+    fix: 'Sau khi in lời chào: `if (strncmp(reply, "100", 3) != 0) { close(client_socket); return 0; }`'
+    lines:
+      - 62
+  - id: quit-prefix
+    group: chay-sai
+    wrong: bug4_quit_prefix.c
+    title: Nhận ra QUIT bằng strncmp 4 ký tự
+    symptom: "Kịch bản có `QUIT now` (server trả `201 INVALID`): client dừng ngay thay vì chạy tiếp."
+    find: "Kịch bản `QUIT now`, `WHOAMI`, `QUIT` với server giả: client không gửi `WHOAMI`. `strncmp(..., 4)` đúng với mọi dòng bắt đầu bằng `QUIT`. Đề: chỉ dòng **đúng bằng** `QUIT`."
+    fix: '`strcmp(command, "QUIT") == 0`'
+    lines:
+      - 75
+  - id: small-buffer
+    group: nguy-hiem
+    wrong: bug5_small_buffer.c
+    title: "Mảng command chỉ 32 byte: lệnh dài bị fgets chia làm nhiều lệnh"
+    symptom: Lệnh dài hơn 31 ký tự bị tách thành hai lệnh gửi riêng, phản hồi lệch.
+    find: "Kịch bản có lệnh `REGISTER aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa abcd` (47 ký tự): `fake_auth_server.py` nhận hai dòng. `fgets(buf, 32, f)` đọc tối đa 31 byte rồi trả phần còn lại ở lần gọi sau, nên một dòng dài thành nhiều lần lặp."
+    fix: "`char command[MAX_BUFFER];` đủ lớn cho dòng ≤ 1000 byte (đề)."
+    lines:
+      - 65

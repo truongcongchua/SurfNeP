@@ -1,0 +1,33 @@
+Bộ debug "Đặt hàng" (server đa luồng + client). Làm trong WSL.
+
+Biên dịch (trong thư mục này):
+
+    gcc server.c -o server -pthread
+    gcc client.c -o client
+
+Chạy (mở hai terminal):
+
+    ./server 9000
+    ./client 127.0.0.1 9000        # gõ LOGIN user01, LIST, ORDER P01 2, QUIT
+
+Công cụ kèm theo (chỉ cần python3):
+
+    python3 tools/order_check.py 9000 race       # 32 client cùng mua P03 (chỉ còn 5): phải đúng 5 người thành công
+    python3 tools/order_check.py 9000 burst      # 20 kết nối dồn dập: mỗi kết nối phải có lời chào và phản hồi riêng
+    python3 tools/order_check.py 9000 full       # kết nối thứ 33 phải nhận 503 rồi bị đóng
+    python3 tools/order_check.py 9000 order      # thứ tự lỗi 400/401/404/409 và số lượng lạ
+    python3 tools/order_check.py 9000 lines      # 32 client x 200 lệnh: mọi phản hồi phải đúng định dạng
+
+    python3 tools/fake_order_server.py 9000 --chunk 1       # server giả gửi từng byte (thử client.c)
+    python3 tools/fake_order_server.py 9000 --busy          # lời chào 503
+    python3 tools/fake_order_server.py 9000 --long          # dòng phản hồi dài ~1000 byte
+    python3 tools/fake_order_server.py 9000 --percent       # phản hồi có ký tự %
+
+Tìm lỗi:
+
+    gcc -g -O0 -fsanitize=address,undefined -pthread server.c -o server      # ASan + UBSan
+    gcc -g -O1 -fsanitize=thread -pthread server.c -o server                 # ThreadSanitizer: báo data race
+    gdb ./server                    # break process_line; info threads; thread apply all bt
+    strace -f -e trace=network,close ./client 127.0.0.1 9000
+
+Server nộp ở bài "Debug 4a", client nộp ở bài "Debug 4b".

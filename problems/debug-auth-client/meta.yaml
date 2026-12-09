@@ -1,0 +1,11 @@
+id: debug-auth-client
+title: "Debug 3b: Client chạy kịch bản đăng nhập bị lỗi"
+difficulty: medium
+chapter: 4
+topics: [TCP, Client, File I/O, Protocol Design, Debug]
+prerequisites: [debug-echo-client, io-fgets-lines]
+ref: "Luyện debug: đọc tệp kịch bản bằng fgets, bỏ \r\n, gửi từng lệnh và đọc đúng một dòng phản hồi; cặp với debug-auth-server"
+type: client
+test_timeout: 8
+concepts: [tcp-stream, protocol-design, debug-guide]
+debug: {name: debug-auth, bugs: 5, pair: debug-auth-server}

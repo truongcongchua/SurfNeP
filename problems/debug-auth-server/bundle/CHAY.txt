@@ -1,0 +1,29 @@
+Bộ debug "Tài khoản" (server + client). Làm trong WSL.
+
+Biên dịch (trong thư mục này):
+
+    gcc server.c -o server -pthread
+    gcc client.c -o client
+
+Chạy (mở hai terminal; accounts.txt có sẵn trong thư mục này):
+
+    ./server 9000 10               # tối đa 10 client
+    ./client 127.0.0.1 9000 script.txt
+
+Công cụ (python3):
+
+    python3 tools/send_raw.py 9000 'LOGIN an 1234\n' 'WHOAMI\n'     # gửi lệnh thô
+    python3 tools/send_raw.py 9000 'LOGOUT now\n'                    # LOGOUT có tham số: đề bảo 201 INVALID
+    python3 tools/send_raw.py 9000 'REGISTER user01 abcd\n'          # tên có chữ số
+    python3 tools/send_raw.py 9000 'REGISTER an 9999\n'              # tên đã có: 200 USERNAME IN USE, và accounts.txt không được thêm dòng
+    python3 tools/send_raw.py 9000 ' \n'                             # dòng chỉ có dấu cách: 999 UNKNOWN ERROR
+    cat accounts.txt                                                   # kiểm tra tệp sau mỗi REGISTER
+
+Tìm lỗi:
+
+    gcc -g -O0 -fsanitize=address,undefined -pthread server.c -o server      # ASan + UBSan
+    gcc -g -O1 -fsanitize=thread -pthread server.c -o server                 # ThreadSanitizer (bài đa luồng): báo data race
+    gdb ./server                    # break process_line; bt khi Segmentation fault; info threads
+    strace -f -e trace=network,close ./client 127.0.0.1 9000
+
+Server nộp ở bài "Debug 3a: Server tài khoản bị lỗi", client nộp ở bài "Debug 3b: Client chạy kịch bản đăng nhập bị lỗi".

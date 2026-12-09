@@ -1,0 +1,12 @@
+id: debug-auth-server
+title: "Debug 3a: Server tài khoản bị lỗi"
+difficulty: medium
+chapter: 4
+topics: [TCP, Protocol Design, Authentication, Client Limit, File I/O, Debug]
+prerequisites: [debug-line-server, echo-max-n]
+ref: "Luyện debug: đăng ký/đăng nhập theo phiên, giới hạn N client, ghi tệp; cặp với debug-auth-client"
+type: server
+args: ["{port}", "10"]
+test_timeout: 8
+concepts: [protocol-design, client-management, debug-guide]
+debug: {name: debug-auth, bugs: 8, pair: debug-auth-client}

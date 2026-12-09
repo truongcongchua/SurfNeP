@@ -1,0 +1,62 @@
+# Lỗi đã cài trong starter.c (số dòng tính trên starter.c). wrong: tệp trong wrong/ chỉ chứa đúng lỗi này.
+bugs:
+  - id: check-order
+    group: chay-sai
+    lines:
+      - 85
+      - 89
+      - 90
+    wrong: bug1_check_order.c
+    title: "Sai thứ tự kiểm tra ORDER: 401 trước 400"
+    symptom: "Chưa đăng nhập mà `ORDER P01 abc` nhận `401` (đề: `400` trước vì lệnh sai)."
+    find: '`python3 tools/order_check.py 9000 order` ở phần "chưa đăng nhập": `ORDER P01 abc` ra `401`, đề yêu cầu `400`. Đối chiếu đoạn "Thứ tự kiểm tra của `ORDER`: 400 → 401 → 404 → 409" trong đề với thứ tự các khối `if` trong `process_line`.'
+    fix: Kiểm tra số lượng (`400`) trước, rồi `!*logged_in` (`401`), rồi sản phẩm (`404`), rồi tồn kho (`409`).
+  - id: atoi
+    group: chay-sai
+    lines:
+      - 43
+    wrong: bug2_atoi.c
+    title: Dùng atoi cho số lượng
+    symptom: "`ORDER P01 -1`, `ORDER P01 1x`, `ORDER P01 +1` được chấp nhận; có thể làm tồn kho **tăng**."
+    find: '`python3 tools/order_check.py 9000 order` ở phần "đã đăng nhập": `-1` và `1x` không ra `400`. `atoi` dừng ở ký tự đầu tiên không phải số và không báo lỗi, nên không phân biệt được `1x` với `1`, cũng không từ chối số âm. Đề: số lượng chỉ gồm 1–9 chữ số.'
+    fix: Tự kiểm tra từng ký tự là chữ số, độ dài 1–9, giá trị ≥ 1 (hoặc `strtol` + kiểm tra `*end == '\0'` và `end != s`).
+  - id: no-mutex
+    group: nguy-hiem
+    lines:
+      - 99
+      - 103
+      - 104
+    wrong: bug3_no_mutex.c
+    title: Đọc, kiểm tra, ghi tồn kho mà không giữ mutex
+    symptom: "32 người cùng mua `P03` (chỉ còn 5): hơn 5 người thành công, tồn kho cuối bị âm hoặc sai."
+    find: '`python3 tools/order_check.py 9000 race` ra nhiều hơn 5 thành công. Biên dịch `-fsanitize=thread` rồi chạy lại: TSan báo `data race` ở dòng `products[index].quantity -= quantity` giữa hai luồng. "Kiểm tra `quantity > tồn kho` rồi trừ" là hai bước; luồng khác chen vào giữa thì cả hai cùng thấy đủ hàng. Cả bước kiểm tra lẫn bước trừ phải nằm **trong cùng một lần khoá**.'
+    fix: Khoá `lock` trước khi kiểm tra tồn kho và nhả sau khi trừ (nhớ nhả trước mỗi `return` trong nhánh lỗi `409`).
+  - id: thread-arg
+    group: nguy-hiem
+    lines:
+      - 120
+      - 196
+    wrong: bug4_thread_arg.c
+    title: Truyền &client_socket cho luồng
+    symptom: Khi nhiều client vào cùng lúc, hai luồng cùng phục vụ một socket; client kia không nhận được gì hoặc nhận phản hồi của người khác. Trạng thái đăng nhập lẫn lộn.
+    find: "`python3 tools/order_check.py 9000 burst`: có kết nối không nhận lời chào/phản hồi đúng. Biến `client_socket` khai báo trong vòng `while` nên **dùng chung một ô nhớ** cho mọi lần `accept`; luồng đọc `*(int*)arg` sau khi vòng lặp đã ghi đè giá trị mới. Trong gdb: `break handle_client`, `print *(int*)arg` hai lần trên hai luồng ra cùng một số."
+    fix: "Cấp phát riêng cho mỗi luồng: `int *arg = malloc(sizeof(int)); *arg = client_socket;` rồi `free(arg)` trong luồng (hoặc truyền fd bằng `(void*)(intptr_t)`)."
+  - id: full-no-close
+    group: nguy-hiem
+    lines:
+      - 190
+      - 191
+    wrong: bug5_full_no_close.c
+    title: "Nhánh đầy: gửi 503 nhưng không close, vẫn tạo luồng"
+    symptom: Kết nối thứ 33 nhận `503 SERVER_BUSY` rồi nhận thêm `200 OK` và vẫn mở. Sau đó bộ đếm client bị giảm dù chưa từng tăng nên chỗ trống tính sai.
+    find: "`python3 tools/order_check.py 9000 full`: sau `503` server vẫn không đóng. Code tiếp tục chạy xuống `pthread_create` cho kết nối đã bị từ chối; khi luồng đó kết thúc nó `number_of_clients--` cho một chỗ chưa từng chiếm. Dùng `print number_of_clients` trong gdb sau vài lần thử."
+    fix: "Trong nhánh `full`: gửi 503, `close(client_socket)` rồi `continue;` để không tạo luồng."
+  - id: strtok
+    group: nguy-hiem
+    lines:
+      - 56
+    wrong: bug6_strtok.c
+    title: strtok dùng trạng thái toàn cục trong chương trình đa luồng
+    symptom: Lâu lâu có phản hồi `400 BAD_REQUEST` cho lệnh đúng, hoặc cả lệnh bị tách sai, chỉ khi nhiều client dồn dập.
+    find: '`python3 tools/order_check.py 9000 lines` ra "phản hồi lạ". `strtok` giữ con trỏ vị trí trong một biến toàn cục: hai luồng gọi xen kẽ thì luồng này tiếp tục tách chuỗi của luồng kia. TSan cũng báo race trong `strtok`. Đọc `man 3 strtok`: "This function is not thread-safe".'
+    fix: Dùng `strtok_r(line, " ", &save)` với biến `char *save` riêng cho mỗi lần gọi `process_line`.

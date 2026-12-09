@@ -1,0 +1,74 @@
+# Lỗi đã cài trong starter.c (số dòng tính trên starter.c). wrong: tệp trong wrong/ chỉ chứa đúng lỗi này.
+bugs:
+  - id: valid-user-parens
+    group: kho-thay
+    wrong: bug1_valid_user_parens.c
+    title: "Ngoặc sai trong is_valid_user: điều kiện chữ số nằm ngoài phép !"
+    symptom: Tên có chữ số (`user01`, `an2`) bị `201 INVALID`; tên toàn chữ cái thì qua.
+    find: "`python3 tools/send_raw.py 9000 'REGISTER an2 abcd\\n'` ra `201`. Đọc điều kiện: `!((a-z) || (ch >= 'A') && ch <= 'Z') || (0-9))`: dấu `)` đóng sai chỗ nên `(ch >= '0' && ch <= '9')` nằm **ngoài** `!`, thành \"chữ số thì sai\". `gcc -Wall -Wextra` cảnh báo `suggest parentheses around '&&' within '||'`."
+    fix: Tách thành `is_letter`, `is_digit` rồi `if (!(is_letter || is_digit)) return false;`.
+    lines:
+      - 61
+  - id: no-release
+    group: kho-thay
+    wrong: bug2_no_release.c
+    title: Client rời đi không đăng xuất tài khoản (in_use còn true)
+    symptom: Đăng nhập, `QUIT` (hoặc ngắt kết nối), kết nối mới đăng nhập lại cùng tài khoản bị `207 ALREADY LOGGED IN`.
+    find: "Chạy hai lần `python3 tools/send_raw.py 9000 'LOGIN an 1234\\n' 'QUIT\\n'`: lần hai bị `207`. `LOGOUT` thì nhả được `in_use`, nhưng đường thoát của luồng (`QUIT`/`recv <= 0`) không gọi. Trong gdb: `print accounts[0].in_use` ra 1 sau khi client đã đi."
+    fix: "Trong phần dọn dẹp cuối `handle_client` (dưới mutex): `if (session_acc != -1) accounts[session_acc].in_use = false;`."
+    lines:
+      - 194
+  - id: full-no-close
+    group: nguy-hiem
+    wrong: bug3_full_no_close.c
+    title: Nhánh đầy gửi 500 FULL nhưng không close, vẫn tạo luồng
+    symptom: Người thứ N+1 nhận `500 FULL` và vẫn mở; khi luồng đó kết thúc nó giảm `number_of_clients` cho chỗ chưa từng chiếm nên sau đó có thể nhận hơn N người.
+    find: "Mở N+1 kết nối giữ nguyên: kết nối cuối nhận `500 FULL` nhưng `recv` không trả 0. Code chạy tiếp xuống `pthread_create`. Trong gdb: `print number_of_clients` sau vài lần thử (xuống số âm)."
+    fix: "Trong nhánh `full`: gửi `500 FULL`, `close(client_socket)`, `continue;`."
+    lines:
+      - 238
+  - id: small-response
+    group: nguy-hiem
+    wrong: bug4_small_response.c
+    title: Mảng response chỉ 16 byte
+    symptom: "Tên dài (vd 32 ký tự): phản hồi `100 OK <tên>` bị cụt, mất `\\n`; client chờ mãi."
+    find: "`python3 tools/send_raw.py 9000 'REGISTER aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa abcd\\n' 'LOGIN aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa abcd\\n'`: dòng trả lời bị cụt. `snprintf` cắt im lặng khi vượt kích thước (khác `sprintf` tràn). Đề: tên tới 32 ký tự nên cần ≥ `7 + 32 + 2` byte."
+    fix: "`char response[128];` (đủ cho `100 OK ` + tên 32 ký tự + `\\n`)."
+    lines:
+      - 79
+  - id: logout-params
+    group: chay-sai
+    wrong: bug5_logout_params.c
+    title: LOGOUT có tham số vẫn được chấp nhận
+    symptom: "`LOGOUT now` đăng xuất bình thường; đề: `201 INVALID` bất kể đã đăng nhập hay chưa."
+    find: "`python3 tools/send_raw.py 9000 'LOGOUT now\\n'`: nhận `204`/`100` thay vì `201`. So `WHOAMI`, `QUIT` (có `if (n != 1)`) với `LOGOUT` (thiếu khối đó)."
+    fix: 'Thêm đầu nhánh `LOGOUT`: `if (n != 1) { send_str(client_socket, "201 INVALID\n"); return true; }`.'
+    lines:
+      - 125
+  - id: write-before-check
+    group: kho-thay
+    wrong: bug6_write_before_check.c
+    title: Ghi accounts.txt trước khi kiểm tra tên đã tồn tại
+    symptom: "`REGISTER` trùng tên báo `200 USERNAME IN USE` nhưng tệp có thêm một dòng (tên trùng)."
+    find: "`python3 tools/send_raw.py 9000 'REGISTER an 9999\\n'` rồi `cat accounts.txt`: có thêm dòng `an 9999`. Đề: lệnh bị từ chối **không được** ghi gì vào tệp. Thứ tự đúng: cú pháp → tên đã có → ghi tệp + `100 OK`."
+    fix: Chỉ gọi `append_account_to_file` sau khi `find_account(p1) == -1` (trong vùng khoá).
+    lines:
+      - 86
+  - id: uninit-cmd
+    group: nguy-hiem
+    wrong: bug7_uninit_cmd.c
+    title: "Dòng trống: sscanf trả <= 0 nhưng cmd chưa gán vẫn được so sánh"
+    symptom: "Dòng chỉ có dấu cách hay dòng trống nhận `201 INVALID` (hay `100 OK`) tuỳ lệnh trước đó, đề: `999 UNKNOWN ERROR`."
+    find: "`python3 tools/send_raw.py 9000 'LOGIN x y\\n' ' \\n'`: lệnh sau trả lời theo lệnh trước. `sscanf` trả `-1` (EOF) nên **không gán gì** vào `cmd`; mảng cục bộ chưa khởi tạo giữ giá trị cũ trên ngăn xếp từ lần gọi trước. Trong gdb: `print n` ra -1 và `print cmd` ra `\"LOGIN\"`. `-fsanitize=memory` hay valgrind báo `uninitialised value`."
+    fix: Khởi tạo `char cmd[16] = ""` **và** kiểm tra `if (n < 1) → 999 UNKNOWN ERROR` trước khi so sánh.
+    lines:
+      - 77
+  - id: login-race
+    group: nguy-hiem
+    wrong: bug8_login_race.c
+    title: LOGIN kiểm tra rồi đánh dấu tài khoản mà không giữ mutex
+    symptom: "Nhiều kết nối cùng `LOGIN` một tài khoản: hơn một kết nối nhận `100 OK`."
+    find: "Chạy song song hai terminal `python3 tools/send_raw.py 9000 'LOGIN an 1234\\n' wait=1` hoặc viết vòng 9 client. Biên dịch `-fsanitize=thread`: TSan báo race ở `accounts[acc].in_use`. \"Kiểm tra `in_use` rồi đặt `true`\" là hai bước; phải nằm trong cùng một lần khoá."
+    fix: "`pthread_mutex_lock(&lock)` trước `find_account` và nhả sau khi đặt `in_use = true` (nhả cả trong các nhánh `return`)."
+    lines:
+      - 110

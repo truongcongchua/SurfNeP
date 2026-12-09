@@ -1,0 +1,50 @@
+# Lỗi đã cài trong starter.c (số dòng tính trên starter.c). wrong: tệp trong wrong/ chỉ chứa đúng lỗi này.
+bugs:
+  - id: busy-continue
+    group: chay-sai
+    lines:
+      - 49
+      - 51
+    wrong: bug1_busy_continue.c
+    title: Không kiểm tra lời chào 503 SERVER_BUSY
+    symptom: Server đầy, client in `503 SERVER_BUSY` nhưng vẫn chờ nhập từ bàn phím thay vì thoát mã 0.
+    find: "`python3 tools/fake_order_server.py 9000 --busy` rồi `./client 127.0.0.1 9000`: client in 503 nhưng không thoát. Đề bước 2: lời chào không bắt đầu bằng `200` thì `close` và thoát, không đọc bàn phím."
+    fix: 'Sau khi in lời chào: `if (strncmp(line, "200", 3) != 0) { close(client_socket); return 0; }`.'
+  - id: printf-line
+    group: nguy-hiem
+    lines:
+      - 59
+      - 60
+    wrong: bug2_printf_line.c
+    title: "printf(line): dòng phản hồi bị hiểu là chuỗi định dạng"
+    symptom: Phản hồi có `%` (ví dụ `100% xong %s %d`) in ra sai, hoặc client chết (Segmentation fault).
+    find: "`python3 tools/fake_order_server.py 9000 --percent` rồi gõ `LOGIN user01`, `ORDER P01 1`: client in rác hoặc crash. `printf(chuỗi_từ_ngoài)` cho phép dữ liệu từ server điều khiển định dạng (lỗi bảo mật *format string*). `gcc -Wall -Wformat-security` cảnh báo `format not a string literal`."
+    fix: '`printf("%s\n", line);` hoặc `puts(line);`.'
+  - id: list-prefix
+    group: chay-sai
+    lines:
+      - 55
+    wrong: bug3_list_prefix.c
+    title: Nhận ra LIST bằng strncmp 4 ký tự
+    symptom: "Gõ `LIST x` hay `LISTING`: server trả lỗi một dòng nhưng client tưởng là LIST và chờ END, treo."
+    find: "Gõ `LIST x` với server giả: client đứng yên. Đề: chỉ khi dòng gửi **đúng bằng** `LIST` mới đọc nhiều dòng. Trong gdb: `print is_list` ra 1 cho dòng `LIST x`."
+    fix: '`int is_list = strcmp(input, "LIST\n") == 0;`'
+  - id: drop-leftover
+    group: kho-thay
+    lines:
+      - 18
+    wrong: bug4_drop_leftover.c
+    title: Vứt phần dư trong bộ đệm sau khi tách một dòng
+    symptom: Khi server gửi nhiều dòng cùng lúc (như phản hồi `LIST`), client chỉ in dòng đầu rồi mất các dòng sau.
+    find: "Chạy với `fake_order_server.py` (không `--chunk`): `LIST` trả cả khối trong một lần `send`, client chỉ in `200 OK`. `buflen = 0` xoá luôn các dòng đã nằm sẵn trong bộ đệm sau dòng vừa tách. Trong gdb: đặt breakpoint ở dòng đó và `print buflen` trước/sau."
+    fix: "Chỉ bỏ phần đã dùng: `memmove(buf, nl + 1, buflen - (n + 1)); buflen -= n + 1;`."
+  - id: last-line
+    group: kho-thay
+    lines:
+      - 53
+      - 54
+    wrong: bug5_last_line.c
+    title: Dòng cuối của stdin không có '\n' thì gửi thiếu '\n'
+    symptom: "`printf 'LOGIN user01' | ./client ...`: server không bao giờ nhận được dòng hoàn chỉnh, không trả lời."
+    find: "Chạy bằng pipe với `printf` (không có `\\n` cuối): `strace -e trace=sendto ./client ...` thấy dữ liệu gửi đi không có `\\n`. Khi gõ tay trong terminal luôn có Enter nên không thấy lỗi."
+    fix: "Nếu `input[n - 1] != '\\n'` thì thêm `'\\n'` trước khi gửi (đề: dòng cuối vẫn phải gửi kèm `\\n`)."

@@ -1,0 +1,12 @@
+# kịch bản mẫu cho client: dòng trống và dòng bắt đầu bằng # không được gửi đi
+
+WHOAMI
+LOGIN an 12345
+LOGIN an 1234
+WHOAMI
+
+# lệnh QUIT có tham số không phải QUIT
+QUIT now
+LOGOUT
+QUIT
+WHOAMI

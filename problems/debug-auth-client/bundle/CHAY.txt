@@ -1,0 +1,27 @@
+Bộ debug "Tài khoản" (server + client). Làm trong WSL.
+
+Biên dịch (trong thư mục này):
+
+    gcc server.c -o server -pthread
+    gcc client.c -o client
+
+Chạy (mở hai terminal):
+
+    ./server 9000 10
+    ./client 127.0.0.1 9000 script.txt
+
+Công cụ (python3) để thử client:
+
+    python3 tools/fake_auth_server.py 9000                 # server giả; in ra từng lệnh client gửi (repr)
+    python3 tools/fake_auth_server.py 9000 --full          # lời chào 500 FULL
+    python3 tools/fake_auth_server.py 9000 --chunk 1       # phản hồi đến từng byte
+    printf 'LOGIN an 1234\r\nWHOAMI\r\nQUIT\r\n' > script_crlf.txt    # kịch bản kiểu Windows
+
+Tìm lỗi:
+
+    gcc -g -O0 -fsanitize=address,undefined -pthread server.c -o server      # ASan + UBSan
+    gcc -g -O1 -fsanitize=thread -pthread server.c -o server                 # ThreadSanitizer (bài đa luồng): báo data race
+    gdb ./server                    # break process_line; bt khi Segmentation fault; info threads
+    strace -f -e trace=network,close ./client 127.0.0.1 9000
+
+Server nộp ở bài "Debug 3a: Server tài khoản bị lỗi", client nộp ở bài "Debug 3b: Client chạy kịch bản đăng nhập bị lỗi".

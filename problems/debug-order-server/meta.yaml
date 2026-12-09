@@ -1,0 +1,12 @@
+id: debug-order-server
+title: "Debug 4a: Server đặt hàng bị lỗi"
+difficulty: hard
+chapter: 3
+topics: [TCP, Stream Framing, Shared State, Client Limit, Debug]
+prerequisites: [debug-line-server, thread-echo]
+ref: "Luyện debug: server đặt hàng đa luồng (kho dùng chung, giới hạn 32 client); cặp với debug-order-client"
+type: server
+args: ["{port}"]
+test_timeout: 8
+concepts: [protocol-design, debug-guide]
+debug: {name: debug-order, bugs: 6, pair: debug-order-client}
