@@ -4,3 +4,5 @@
 problems/*/tests/*.in binary
 problems/*/tests/*.out binary
 problems/*/files/** binary
+
+problems/debug-auth-client/bundle/script_crlf.txt -text
