@@ -474,6 +474,11 @@ def run_stdio_tests(meta):
             r["output"] = got
         if SHOW_IO:
             r["io"] = {"input": data.decode(errors="replace")[:4000], "output": got[:4000], "expected": want[:4000]}
+        elif verdict not in (njlib.AC, njlib.WA):
+            # Lượt nộp: test sai kiểu WA đã mang input trong message; RE/TLE/OLE thì chỉ có lý do -> đính kèm io để
+            # web vẫn hiện khung Input + nút Use Testcase (cắt 600 ký tự như WA).
+            r["io"] = {"input": data.decode(errors="replace")[:600], "output": got[:600], "expected": want[:600],
+                       "cut": len(data) > 600}
         results.append(r)
         if FAIL_FAST and verdict != njlib.AC:
             break
