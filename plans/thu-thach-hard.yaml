@@ -4,7 +4,7 @@ order: 6
 title: "Thử thách bài khó"
 subtitle: "Chỉ các bài hard và đề thi thử"
 description: >
-  23 bài, 4 chủ đề. Dành cho người đã vững nền: toàn bài hard, từ đóng gói nhị phân đến server đồng thời và đặt vé có giữ chỗ, kết thúc bằng bảy đề thi thử tính giờ.
+  25 bài, 4 chủ đề. Dành cho người đã vững nền: toàn bài hard, từ đóng gói nhị phân đến server đồng thời và đặt vé có giữ chỗ, kết thúc bằng tám đề thi thử tính giờ.
 suggested_days: 7
 award: "Huy hiệu \"Không ngại bài khó\""
 
@@ -47,3 +47,5 @@ sections:
       - {id: mock-library-client, title: "Thi thử 6: Mượn trả sách qua TCP Socket (client)", difficulty: hard, exam: true, ready: true}
       - {id: mock-clinic-udp, title: "Thi thử 7: Đặt lịch khám qua UDP (server)", difficulty: hard, exam: true, ready: true}
       - {id: mock-clinic-client, title: "Thi thử 7: Đặt lịch khám qua UDP (client)", difficulty: hard, exam: true, ready: true}
+      - {id: mock-parking-tcp, title: "Thi thử 8: Bãi đỗ xe qua TCP Socket (server)", difficulty: hard, exam: true, ready: true}
+      - {id: mock-parking-client, title: "Thi thử 8: Bãi đỗ xe qua TCP Socket (client)", difficulty: hard, exam: true, ready: true}

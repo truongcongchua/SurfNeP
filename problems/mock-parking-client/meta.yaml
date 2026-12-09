@@ -1,0 +1,11 @@
+id: mock-parking-client
+title: "Thi thử 8: Bãi đỗ xe qua TCP Socket (client)"
+difficulty: medium
+chapter: 3
+topics: [TCP, Client, Stream Framing, Protocol Design]
+prerequisites: [mock-order-client]
+ref: "Đề thi thử giữa kỳ Lập trình mạng (bãi đỗ xe 20 vị trí) — phần client, test ẩn"
+type: client
+test_timeout: 8
+hide_details: true
+exam_minutes: 120

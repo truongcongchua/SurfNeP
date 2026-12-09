@@ -1,0 +1,183 @@
+- id: limit-33
+  why: "Cho tối đa 33 client"
+  replace: [["nclients >= MAX_CLIENTS", "nclients > MAX_CLIENTS"]]
+- id: limit-31
+  why: "Chỉ cho 31 client"
+  replace: [["#define MAX_CLIENTS 32", "#define MAX_CLIENTS 31"]]
+- id: busy-not-closed
+  why: "Gửi báo bận nhưng không đóng kết nối"
+  replace: [["                reply(fd, \"500 SERVER_ERROR SERVER_BUSY\");\n                close(fd);\n", "                reply(fd, \"500 SERVER_ERROR SERVER_BUSY\");\n"]]
+- id: busy-503
+  why: "Báo bận bằng 503 SERVER_BUSY của các đề trước"
+  replace: [["\"500 SERVER_ERROR SERVER_BUSY\"", "\"503 SERVER_BUSY\""]]
+- id: greeting-sent
+  why: "Gửi lời chào 200 OK khi vừa nhận kết nối (đề không có lời chào)"
+  replace: [["                        nclients++;\n                        break;", "                        nclients++;\n                        reply(fd, \"200 OK\");\n                        break;"]]
+- id: user-not-reset
+  why: "Chỗ dùng lại vẫn giữ tài khoản đăng nhập của client cũ"
+  replace: [["                        cl[i].user = -1;\n", ""]]
+- id: slot-not-released-on-drop
+  why: "Mất kết nối không trả vị trí"
+  replace: [["    if (c->slot) owner[c->slot] = -1;\n    c->user = -1;", "    c->user = -1;"]]
+- id: user-not-released-on-drop
+  why: "Mất kết nối không trả tài khoản (không đăng nhập lại được)"
+  replace: [["    if (c->user >= 0) online[c->user] = 0;\n", ""]]
+- id: release-never
+  why: "Không bao giờ trả tài khoản và vị trí khi client rời đi"
+  replace: [["static void drop(Client *c) {\n    release(c);\n", "static void drop(Client *c) {\n    if (c->fd < 0) release(c);\n"]]
+- id: fd-leak
+  why: "Không close() khi client rời đi"
+  replace: [["    release(c);\n    close(c->fd);\n", "    release(c);\n"]]
+- id: slot-count-leak
+  why: "Client rời đi không trả chỗ trong 32 client"
+  replace: [["    c->fd = -1;\n    nclients--;", "    c->fd = -1;"]]
+- id: quit-keeps-open
+  why: "QUIT trả 200 OK nhưng không đóng kết nối"
+  replace: [["        reply(c->fd, \"200 OK\");\n        return 0;", "        reply(c->fd, \"200 OK\");\n        return 1;"]]
+- id: one-command-per-recv
+  why: "Chỉ xử lý một dòng mỗi lần recv"
+  replace: [["while (alive && (nl = strchr(start, '\\n'))) {", "if (alive && (nl = strchr(start, '\\n'))) {"]]
+- id: crlf-not-stripped
+  why: "Không bỏ '\\r' cuối dòng"
+  replace: [["    if (n && line[n - 1] == '\\r') line[--n] = 0;\n", ""]]
+- id: blank-ignored
+  why: "Dòng trống bị bỏ qua thay vì 400"
+  replace: [["    const char *cmd = nt ? tok[0] : \"\";", "    if (!nt) return 1;\n    const char *cmd = tok[0];"]]
+- id: password-unchecked
+  why: "Không kiểm tra mật khẩu"
+  replace: [["if (u < 0 || strcmp(tok[2], \"123456\") != 0) {", "if (u < 0) {"]]
+- id: password-prefix
+  why: "So mật khẩu bằng strncmp 6 ký tự (123456x vẫn đúng)"
+  replace: [["strcmp(tok[2], \"123456\") != 0", "strncmp(tok[2], \"123456\", 6) != 0"]]
+- id: user-prefix
+  why: "Tên đăng nhập chỉ so 6 ký tự đầu, dạng user + hai ký tự bất kỳ"
+  replace: [["    if (s[4] < '0' || s[4] > '9' || s[5] < '0' || s[5] > '9') return -1;\n    int n = (s[4] - '0') * 10 + (s[5] - '0');", "    int n = ((s[4] - '0') * 10 + (s[5] - '0')) % 33;"]]
+- id: user-length-unchecked
+  why: "Không kiểm tra độ dài tên đăng nhập (user001, user01x)"
+  replace: [["    if (strlen(s) != 6 || strncmp(s, \"user\", 4) != 0) return -1;", "    if (strncmp(s, \"user\", 4) != 0) return -1;"]]
+- id: user-00-valid
+  why: "user00 hợp lệ"
+  replace: [["return (n >= 1 && n <= NUSERS) ? n - 1 : -1;", "return (n >= 0 && n <= NUSERS) ? n % NUSERS : -1;"]]
+- id: user-33-valid
+  why: "user33 hợp lệ (lấy dư 32)"
+  replace: [["return (n >= 1 && n <= NUSERS) ? n - 1 : -1;", "return (n >= 1 && n <= NUSERS + 1) ? (n - 1) % NUSERS : -1;"]]
+- id: user-case-insensitive
+  why: "Tên đăng nhập không phân biệt hoa thường"
+  replace: [["strncmp(s, \"user\", 4) != 0) return -1;", "strncasecmp(s, \"user\", 4) != 0) return -1;"]]
+- id: account-shared
+  why: "Cho một tài khoản đăng nhập ở nhiều kết nối"
+  replace: [["        } else if (online[u]) {", "        } else if (0) {"]]
+- id: relogin-allowed
+  why: "Kết nối đã đăng nhập vẫn đăng nhập tiếp được (đổi tài khoản, rò tài khoản cũ)"
+  replace: [["        } else if (c->user >= 0) {\n            reply(c->fd, \"409 CONFLICT ALREADY_LOGGED_IN\");\n", "        } else if (0) {\n"]]
+- id: in-use-before-already
+  why: "Kiểm tra ACCOUNT_IN_USE trước ALREADY_LOGGED_IN (đăng nhập lại cùng tài khoản trên cùng kết nối)"
+  replace: [["        } else if (c->user >= 0) {\n            reply(c->fd, \"409 CONFLICT ALREADY_LOGGED_IN\");\n        } else if (online[u]) {\n            reply(c->fd, \"409 CONFLICT ACCOUNT_IN_USE\");\n", "        } else if (online[u]) {\n            reply(c->fd, \"409 CONFLICT ACCOUNT_IN_USE\");\n        } else if (c->user >= 0) {\n            reply(c->fd, \"409 CONFLICT ALREADY_LOGGED_IN\");\n"]]
+- id: bad-login-400
+  why: "Đăng nhập sai trả 400 thay vì 401"
+  replace: [["reply(c->fd, \"401 UNAUTHORIZED BAD_CREDENTIALS\");", "reply(c->fd, \"400 BAD_REQUEST\");"]]
+- id: bad-login-logs-out
+  why: "LOGIN sai làm mất đăng nhập hiện có (trả tài khoản)"
+  replace: [["            reply(c->fd, \"401 UNAUTHORIZED BAD_CREDENTIALS\");", "            release(c);\n            reply(c->fd, \"401 UNAUTHORIZED BAD_CREDENTIALS\");"]]
+- id: list-no-login-check
+  why: "LIST không cần đăng nhập"
+  replace: [["    } else if (nt == 1 && !strcmp(cmd, \"LIST\")) {\n        if (c->user < 0) {", "    } else if (nt == 1 && !strcmp(cmd, \"LIST\")) {\n        if (0) {"]]
+- id: myslot-no-login-check
+  why: "MY_SLOT không cần đăng nhập"
+  replace: [["    } else if (nt == 1 && !strcmp(cmd, \"MY_SLOT\")) {\n        if (c->user < 0) {", "    } else if (nt == 1 && !strcmp(cmd, \"MY_SLOT\")) {\n        if (0) {"]]
+- id: park-no-login-check
+  why: "PARK không cần đăng nhập"
+  replace: [["        } else if (c->user < 0) {\n            reply(c->fd, \"401 UNAUTHORIZED NOT_LOGGED_IN\");\n        } else if (c->slot) {\n            reply(c->fd, \"409 CONFLICT ALREADY_PARKED\");", "        } else if (c->user < 0 && 0) {\n            reply(c->fd, \"401 UNAUTHORIZED NOT_LOGGED_IN\");\n        } else if (c->slot) {\n            reply(c->fd, \"409 CONFLICT ALREADY_PARKED\");"]]
+- id: leave-no-login-check
+  why: "LEAVE không cần đăng nhập"
+  replace: [["        } else if (c->user < 0) {\n            reply(c->fd, \"401 UNAUTHORIZED NOT_LOGGED_IN\");\n        } else if (owner[s] < 0) {", "        } else if (c->user < 0 && 0) {\n            reply(c->fd, \"401 UNAUTHORIZED NOT_LOGGED_IN\");\n        } else if (owner[s] < 0) {"]]
+- id: check-401-before-400
+  why: "Kiểm tra đăng nhập trước tham số hợp lệ (PARK)"
+  replace: [["        int s = parse_slot(tok[1]);\n        if (s == 0) {\n            reply(c->fd, \"400 BAD_REQUEST\");\n        } else if (c->user < 0) {\n            reply(c->fd, \"401 UNAUTHORIZED NOT_LOGGED_IN\");\n        } else if (c->slot) {", "        int s = parse_slot(tok[1]);\n        if (c->user < 0) {\n            reply(c->fd, \"401 UNAUTHORIZED NOT_LOGGED_IN\");\n        } else if (s == 0) {\n            reply(c->fd, \"400 BAD_REQUEST\");\n        } else if (c->slot) {"]]
+- id: park-multiple-slots
+  why: "Cho một tài khoản chiếm nhiều vị trí"
+  replace: [["        } else if (c->slot) {\n            reply(c->fd, \"409 CONFLICT ALREADY_PARKED\");\n", "        } else if (0) {\n"]]
+- id: occupied-before-parked
+  why: "Kiểm tra SLOT_OCCUPIED trước ALREADY_PARKED"
+  replace: [["        } else if (c->slot) {\n            reply(c->fd, \"409 CONFLICT ALREADY_PARKED\");\n        } else if (owner[s] >= 0) {\n            reply(c->fd, \"409 CONFLICT SLOT_OCCUPIED\");\n", "        } else if (owner[s] >= 0) {\n            reply(c->fd, \"409 CONFLICT SLOT_OCCUPIED\");\n        } else if (c->slot) {\n            reply(c->fd, \"409 CONFLICT ALREADY_PARKED\");\n"]]
+- id: park-steals-slot
+  why: "PARK vị trí đang có người chiếm vẫn thành công (cướp vị trí)"
+  replace: [["        } else if (owner[s] >= 0) {\n            reply(c->fd, \"409 CONFLICT SLOT_OCCUPIED\");", "        } else if (owner[s] >= 0 && 0) {\n            reply(c->fd, \"409 CONFLICT SLOT_OCCUPIED\");"]]
+- id: park-reply-zero-padded
+  why: "PARK 05 trả lại đúng chuỗi người dùng gõ (05) thay vì số chuẩn"
+  replace: [["            c->slot = s;\n            snprintf(out, sizeof out, \"200 OK %d\", s);", "            c->slot = s;\n            snprintf(out, sizeof out, \"200 OK %s\", tok[1]);"]]
+- id: leave-anyones-slot
+  why: "LEAVE được cả vị trí của người khác"
+  replace: [["        } else if (owner[s] != c->user) {\n            reply(c->fd, \"409 CONFLICT NOT_YOUR_SLOT\");\n", "        } else if (owner[s] != c->user && 0) {\n"]]
+- id: leave-other-frees-it
+  why: "LEAVE vị trí người khác báo lỗi nhưng vẫn giải phóng vị trí đó"
+  replace: [["        } else if (owner[s] != c->user) {\n            reply(c->fd, \"409 CONFLICT NOT_YOUR_SLOT\");", "        } else if (owner[s] != c->user) {\n            owner[s] = -1;\n            reply(c->fd, \"409 CONFLICT NOT_YOUR_SLOT\");"]]
+- id: leave-free-not-checked
+  why: "LEAVE vị trí trống trả NOT_YOUR_SLOT thay vì SLOT_FREE"
+  replace: [["reply(c->fd, \"409 CONFLICT SLOT_FREE\");", "reply(c->fd, \"409 CONFLICT NOT_YOUR_SLOT\");"]]
+- id: leave-keeps-myslot
+  why: "LEAVE không xoá vị trí đang chiếm của client (MY_SLOT vẫn báo, PARK lại bị chặn)"
+  replace: [["            owner[s] = -1;\n            c->slot = 0;\n", "            owner[s] = -1;\n"]]
+- id: leave-keeps-owner
+  why: "LEAVE chỉ xoá slot của client mà không trả vị trí trong bảng"
+  replace: [["            owner[s] = -1;\n            c->slot = 0;\n", "            c->slot = 0;\n"]]
+- id: myslot-no-none
+  why: "MY_SLOT khi chưa chiếm trả 200 OK 0"
+  replace: [["reply(c->fd, \"200 OK NONE\");", "reply(c->fd, \"200 OK 0\");"]]
+- id: myslot-wrong-status
+  why: "MY_SLOT khi chưa chiếm trả 409"
+  replace: [["reply(c->fd, \"200 OK NONE\");", "reply(c->fd, \"409 CONFLICT NO_SLOT\");"]]
+- id: list-with-spaces
+  why: "LIST ngăn cách bằng ', ' thay vì ','"
+  replace: [["s > 1 ? \",\" : \"\"", "s > 1 ? \", \" : \"\""]]
+- id: list-zero-based
+  why: "LIST đánh số từ 0"
+  replace: [["\"%s%d:%s\", s > 1 ? \",\" : \"\", s,", "\"%s%d:%s\", s > 1 ? \",\" : \"\", s - 1,"]]
+- id: list-missing-last
+  why: "LIST chỉ in 19 vị trí"
+  replace: [["for (int s = 1; s <= NSLOTS; s++)\n                len +=", "for (int s = 1; s < NSLOTS; s++)\n                len +="]]
+- id: list-status-words
+  why: "LIST dùng USED thay vì OCCUPIED"
+  replace: [["owner[s] >= 0 ? \"OCCUPIED\" : \"FREE\"", "owner[s] >= 0 ? \"USED\" : \"FREE\""]]
+- id: slot-21-valid
+  why: "Vị trí 21 hợp lệ"
+  replace: [["return (v >= 1 && v <= NSLOTS) ? v : 0;", "return (v >= 1 && v <= NSLOTS + 1) ? v : 0;"]]
+- id: slot-0-valid
+  why: "Vị trí 0 hợp lệ (đọc như 20)"
+  replace: [["return (v >= 1 && v <= NSLOTS) ? v : 0;", "return (v >= 0 && v <= NSLOTS) ? (v ? v : NSLOTS) : 0;"]]
+- id: slot-4-digits
+  why: "Chấp nhận số vị trí tới 4 chữ số (0001)"
+  replace: [["if (len < 1 || len > 3) return 0;", "if (len < 1 || len > 4) return 0;"]]
+- id: slot-max-2-digits
+  why: "Chỉ chấp nhận số vị trí tối đa 2 chữ số (005 bị từ chối)"
+  replace: [["if (len < 1 || len > 3) return 0;", "if (len < 1 || len > 2) return 0;"]]
+- id: slot-atoi
+  why: "Dùng atoi: chấp nhận +5, 5x"
+  replace: [["    size_t len = strlen(s);\n    if (len < 1 || len > 3) return 0;\n    int v = 0;\n    for (size_t i = 0; i < len; i++) {\n        if (s[i] < '0' || s[i] > '9') return 0;\n        v = v * 10 + (s[i] - '0');\n    }\n", "    int v = atoi(s);\n"]]
+- id: park-extra-args
+  why: "PARK thừa tham số vẫn được"
+  replace: [["nt == 2 && !strcmp(cmd, \"PARK\")", "nt >= 2 && !strcmp(cmd, \"PARK\")"]]
+- id: leave-extra-args
+  why: "LEAVE thừa tham số vẫn được"
+  replace: [["nt == 2 && !strcmp(cmd, \"LEAVE\")", "nt >= 2 && !strcmp(cmd, \"LEAVE\")"]]
+- id: list-extra-args
+  why: "LIST thừa tham số vẫn được"
+  replace: [["nt == 1 && !strcmp(cmd, \"LIST\")", "nt >= 1 && !strcmp(cmd, \"LIST\")"]]
+- id: quit-extra-args
+  why: "QUIT thừa tham số vẫn thoát"
+  replace: [["nt == 1 && !strcmp(cmd, \"QUIT\")", "nt >= 1 && !strcmp(cmd, \"QUIT\")"]]
+- id: park-case-insensitive
+  why: "Tên lệnh không phân biệt hoa thường"
+  replace: [["!strcmp(cmd, \"PARK\")", "!strcasecmp(cmd, \"PARK\")"]]
+- id: command-prefix
+  why: "Nhận lệnh theo tiền tố (LISTX, PARKING)"
+  replace: [["nt == 1 && !strcmp(cmd, \"LIST\")", "nt == 1 && !strncmp(cmd, \"LIST\", 4)"]]
+- id: line-buffer-reset
+  why: "Dòng dài hơn bộ đệm làm mất đồng bộ (đặt lại bộ đệm giữa chừng)"
+  replace: [["            if (c->len == BUF_SIZE - 1) c->len = 0;\n", "            if (c->len > 100) c->len = 0;\n"]]
+- id: partial-line-dropped
+  why: "Vứt phần lệnh chưa đủ dòng sau mỗi lần recv"
+  replace: [["            c->len -= (size_t)(start - c->buf);\n            memmove(c->buf, start, c->len);\n", "            c->len = 0;\n"]]
+- id: lines-overwrite-buffer
+  why: "Mỗi lần recv ghi đè bộ đệm thay vì nối tiếp"
+  replace: [["recv(c->fd, c->buf + c->len, BUF_SIZE - 1 - c->len, 0);", "recv(c->fd, c->buf, BUF_SIZE - 1, 0);"]]

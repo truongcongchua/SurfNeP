@@ -4,7 +4,7 @@ order: 4
 title: "Client toàn tập"
 subtitle: "Viết client: đọc bàn phím, nhận mạng, đóng gói"
 description: >
-  17 bài, 3 chủ đề. Mười bảy bài client đi từ đơn giản đến vừa đọc bàn phím vừa nhận từ server. Ghép cặp với server của các plan khác để tự kiểm tra chéo.
+  18 bài, 3 chủ đề. Mười tám bài client đi từ đơn giản đến vừa đọc bàn phím vừa nhận từ server. Ghép cặp với server của các plan khác để tự kiểm tra chéo.
 suggested_days: 3
 award: "Huy hiệu \"Client chuyên nghiệp\""
 
@@ -29,6 +29,7 @@ sections:
     problems:
       - {id: udp-client, title: "UDP client gửi từng dòng và đợi phản hồi", difficulty: medium, ready: true}
       - {id: mock-clinic-client, title: "Thi thử 7: Đặt lịch khám qua UDP (client)", difficulty: hard, exam: true, ready: true}
+      - {id: mock-parking-client, title: "Thi thử 8: Bãi đỗ xe qua TCP Socket (client)", difficulty: hard, exam: true, ready: true}
 
   - title: "Hai chiều cùng lúc"
     intro: "poll() theo dõi cả bàn phím và socket. (§3.5)"

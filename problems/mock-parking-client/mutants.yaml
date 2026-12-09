@@ -1,0 +1,54 @@
+- id: reads-two-lines
+  why: "Đọc thêm một dòng nữa sau mỗi phản hồi (đoán có phản hồi nhiều dòng)"
+  replace: [["        puts(line);\n        fflush(stdout);\n        if (is_quit) break;", "        puts(line);\n        fflush(stdout);\n        if (strncmp(line, \"200\", 3) == 0 && read_line(client_socket, line)) puts(line);\n        if (is_quit) break;"]]
+- id: reads-greeting
+  why: "Đọc lời chào trước khi gõ lệnh (server không chào)"
+  replace: [["    char line[8192], input[8192];\n", "    char line[8192], input[8192];\n    if (!read_line(client_socket, line)) return 0;\n    puts(line);\n"]]
+- id: no-newline-added
+  why: "Dòng cuối không có '\\n' được gửi nguyên (thiếu '\\n')"
+  replace: [["        if (input[n - 1] != '\\n') {  // dòng cuối không có '\\n'\n            input[n++] = '\\n';\n            input[n] = 0;\n        }\n", ""]]
+- id: quit-prefix
+  why: "Coi mọi dòng bắt đầu bằng QUIT là QUIT"
+  replace: [["int is_quit = strcmp(input, \"QUIT\\n\") == 0;", "int is_quit = strncmp(input, \"QUIT\", 4) == 0;"]]
+- id: quit-case-insensitive
+  why: "QUIT không phân biệt hoa thường"
+  replace: [["int is_quit = strcmp(input, \"QUIT\\n\") == 0;", "int is_quit = strcasecmp(input, \"QUIT\\n\") == 0;"]]
+- id: quit-not-exit
+  why: "Không thoát sau phản hồi QUIT (chờ tiếp stdin)"
+  replace: [["        if (is_quit) break;  // QUIT xong: không chờ thêm lệnh\n", ""]]
+- id: quit-trailing-space-ok
+  why: "Dòng 'QUIT ' (thừa dấu cách) cũng bị coi là QUIT"
+  replace: [["int is_quit = strcmp(input, \"QUIT\\n\") == 0;", "int is_quit = strncmp(input, \"QUIT\", 4) == 0 && (input[4] == '\\n' || input[4] == ' ');"]]
+- id: skip-blank-lines
+  why: "Bỏ qua dòng trống thay vì gửi cho server"
+  replace: [["        size_t n = strlen(input);\n", "        size_t n = strlen(input);\n        if (input[0] == '\\n') continue;\n"]]
+- id: trim-input
+  why: "Cắt khoảng trắng thừa trước khi gửi (không nguyên văn)"
+  replace: [["        send(client_socket, input, n, 0);\n", "        while (n > 1 && input[n - 2] == ' ') {\n            input[n - 2] = '\\n';\n            input[--n] = 0;\n        }\n        send(client_socket, input, n, 0);\n"]]
+- id: uppercase-input
+  why: "Đổi lệnh sang chữ hoa trước khi gửi"
+  replace: [["        send(client_socket, input, n, 0);\n", "        for (size_t i = 0; i < n; i++) if (input[i] >= 'a' && input[i] <= 'z') input[i] -= 32;\n        send(client_socket, input, n, 0);\n"]]
+- id: continue-after-server-gone
+  why: "Server đóng mà vẫn tiếp tục vòng lặp (treo / ghi vào kết nối đóng)"
+  replace: [["        if (!read_line(client_socket, line)) break;  // server đóng\n", "        if (!read_line(client_socket, line)) continue;  // server đóng\n"]]
+- id: print-extra-newline
+  why: "In thêm dòng trống sau mỗi phản hồi"
+  replace: [["        puts(line);\n        fflush(stdout);\n        if (is_quit) break;", "        puts(line);\n        puts(\"\");\n        fflush(stdout);\n        if (is_quit) break;"]]
+- id: print-without-newline
+  why: "In phản hồi không kèm '\\n'"
+  replace: [["        puts(line);\n        fflush(stdout);\n        if (is_quit) break;", "        fputs(line, stdout);\n        fflush(stdout);\n        if (is_quit) break;"]]
+- id: small-buffer
+  why: "Bộ đệm nhận chỉ 256 byte: dòng phản hồi 1000 byte không đọc nổi"
+  replace: [["static char buf[8192];", "static char buf[256];"]]
+- id: small-input-buffer
+  why: "Bộ đệm dòng gõ vào chỉ 256 byte: lệnh dài bị cắt thành nhiều lệnh"
+  replace: [["char line[8192], input[8192];", "char line[8192], input[256];"]]
+- id: connect-fail-exit-zero
+  why: "Không kết nối được vẫn thoát mã 0"
+  replace: [["        exit(EXIT_FAILURE);", "        exit(0);"]]
+- id: eof-no-close-and-hang
+  why: "Hết stdin thì không thoát mà ngồi chờ server (không close)"
+  replace: [["    close(client_socket);\n    return 0;\n}", "    char tmp[8];\n    recv(client_socket, tmp, sizeof tmp, 0);\n    close(client_socket);\n    return 0;\n}"]]
+- id: send-before-check
+  why: "Gửi lệnh nhưng không chờ phản hồi trước khi gửi tiếp (đọc phản hồi sau khi gửi hết stdin)"
+  replace: [["        if (!read_line(client_socket, line)) break;  // server đóng\n        puts(line);\n        fflush(stdout);\n        if (is_quit) break;  // QUIT xong: không chờ thêm lệnh\n", "        if (is_quit) break;\n"]]

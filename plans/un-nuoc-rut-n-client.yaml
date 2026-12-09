@@ -4,7 +4,7 @@ order: 5
 title: "Ôn nước rút: tối đa N client"
 subtitle: "Đúng dạng đề giữa kỳ, làm trong 3 ngày"
 description: >
-  22 bài, 4 chủ đề. Plan ngắn cho tuần cuối: từ echo giới hạn N, key-value dùng chung, khởi động cho đề đặt hàng đến sáu đề thi thử. Tính ngày còn lại tới kỳ thi.
+  24 bài, 4 chủ đề. Plan ngắn cho tuần cuối: từ echo giới hạn N, key-value dùng chung, khởi động cho đề đặt hàng đến tám đề thi thử. Tính ngày còn lại tới kỳ thi.
 exam_date: 2026-12-15
 suggested_days: 3
 award: "Huy hiệu \"Sẵn sàng thi\""
@@ -47,3 +47,5 @@ sections:
       - {id: mock-library-client, title: "Thi thử 6: Mượn trả sách qua TCP Socket (client)", difficulty: hard, exam: true, ready: true}
       - {id: mock-clinic-udp, title: "Thi thử 7: Đặt lịch khám qua UDP (server)", difficulty: hard, exam: true, ready: true}
       - {id: mock-clinic-client, title: "Thi thử 7: Đặt lịch khám qua UDP (client)", difficulty: hard, exam: true, ready: true}
+      - {id: mock-parking-tcp, title: "Thi thử 8: Bãi đỗ xe qua TCP Socket (server)", difficulty: hard, exam: true, ready: true}
+      - {id: mock-parking-client, title: "Thi thử 8: Bãi đỗ xe qua TCP Socket (client)", difficulty: hard, exam: true, ready: true}

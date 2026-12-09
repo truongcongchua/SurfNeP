@@ -1,0 +1,12 @@
+id: mock-parking-tcp
+title: "Thi thử 8: Bãi đỗ xe qua TCP Socket (server)"
+difficulty: hard
+chapter: 3
+topics: [TCP, Stream Framing, Protocol Design, Client Limit, Shared State]
+prerequisites: [mock-order-tcp]
+ref: "Đề thi thử giữa kỳ Lập trình mạng (bãi đỗ xe 20 vị trí) — phần server, test ẩn"
+type: server
+args: ["{port}"]
+test_timeout: 8
+hide_details: true
+exam_minutes: 120
