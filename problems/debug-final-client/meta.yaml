@@ -1,0 +1,11 @@
+id: debug-final-client
+title: "Debug 8b: Client bãi đỗ xe bị lỗi (thi thử)"
+difficulty: hard
+chapter: 4
+topics: [TCP, Client, Stream Framing, Debug]
+prerequisites: [debug-order-client]
+ref: "Luyện debug dạng đề thi: client gõ lệnh giao thức, server không chào, mọi phản hồi một dòng; cặp với debug-final-server"
+type: client
+test_timeout: 8
+concepts: [debug-guide]
+debug: {name: debug-final, bugs: 5, pair: debug-final-server}

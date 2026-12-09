@@ -1,0 +1,30 @@
+Bộ debug "Bãi đỗ xe" (server + client). Làm trong WSL.
+
+Biên dịch (trong thư mục này):
+
+    gcc server.c -o server -pthread
+    gcc client.c -o client -pthread
+
+Chạy (mở hai terminal):
+
+    ./server 9000
+    ./client 127.0.0.1 9000        # LOGIN user01 123456, PARK 5, LIST, MY_SLOT, LEAVE 5, QUIT
+    # server KHÔNG gửi lời chào: client phải gõ lệnh trước
+
+Công cụ kèm theo (chỉ cần python3):
+
+    python3 tools/park_check.py 9000 parkrace     # 32 client cùng PARK 7: đúng 1 người thành công
+    python3 tools/park_check.py 9000 loginrace    # 32 kết nối cùng LOGIN user01: đúng 1 người thành công
+    python3 tools/park_check.py 9000 release      # A PARK 5 rồi mất kết nối; B đăng nhập lại user01 và PARK 5 phải được
+    python3 tools/park_check.py 9000 order        # thứ tự lỗi PARK và số vị trí lạ (0005, 0000, 21, 5x)
+    python3 tools/park_check.py 9000 split        # lệnh bị cắt đôi
+    python3 tools/send_raw.py 9000 'LOGIN user01 123456\n' 'PARK 5\n'
+
+Tìm lỗi:
+
+    gcc -g -O0 -fsanitize=address,undefined server.c -o server -pthread      # ASan + UBSan: tràn mảng, dùng bộ nhớ sai
+    gcc -g -O1 -fsanitize=thread -pthread server.c -o server                 # ThreadSanitizer: báo data race
+    gdb ./server                    # break main, run 9000, next, print, bt, info threads
+    strace -f -e trace=network,close,select ./client 127.0.0.1 9000
+
+Server nộp ở bài "Debug 8a: Server bãi đỗ xe bị lỗi (thi thử)", client nộp ở bài "Debug 8b: Client bãi đỗ xe bị lỗi (thi thử)".

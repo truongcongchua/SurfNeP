@@ -1,0 +1,11 @@
+id: debug-robust-client
+title: "Debug 7b: Client PUT/GET tệp bị lỗi"
+difficulty: hard
+chapter: 4
+topics: [TCP, Client, Stream Framing, Byte Order, Debug]
+prerequisites: [debug-line-client, io-fread-copy]
+ref: "Luyện debug: đọc tệp nhị phân, gửi dòng lệnh + khối byte, đọc khối byte dài n; cặp với debug-robust-server"
+type: client
+test_timeout: 8
+concepts: [tcp-stream, length-prefix-struct, debug-guide]
+debug: {name: debug-robust, bugs: 4, pair: debug-robust-server}

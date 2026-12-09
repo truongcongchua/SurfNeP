@@ -1,0 +1,47 @@
+# Lỗi đã cài trong starter.c (số dòng tính trên starter.c). wrong: tệp trong wrong/ chỉ chứa đúng lỗi này.
+bugs:
+  - id: wait-greeting
+    group: chay-sai
+    wrong: bug1_wait_greeting.c
+    title: Đọc "lời chào" ngay sau connect
+    symptom: Client đứng yên sau khi kết nối vì server bãi xe không nói trước; hoặc nuốt mất phản hồi đầu tiên.
+    find: "`python3 tools/fake_park_server.py 9000` rồi chạy client: server không in `client gửi:` vì client chưa gửi gì; nó đang chờ một dòng không bao giờ tới. Đề bước 2: không chờ lời chào, chỉ gửi sau khi người dùng gõ lệnh đầu."
+    fix: Bỏ khối đọc và in dòng chào sau `connect`.
+    lines:
+      - 47
+  - id: quit-prefix
+    group: chay-sai
+    wrong: bug2_quit_prefix.c
+    title: Nhận ra QUIT bằng strncmp 4 ký tự
+    symptom: "`QUIT x`, `QUITE` làm client thoát; đề: chỉ dòng **đúng bằng** `QUIT`."
+    find: 'Gõ `QUIT x` với `fake_park_server.py`: client thoát sau phản hồi `400`. `strncmp(input, "QUIT", 4)` đúng với mọi dòng bắt đầu bằng `QUIT`.'
+    fix: '`int is_quit = strcmp(input, "QUIT\n") == 0;`'
+    lines:
+      - 52
+  - id: server-closed-exit1
+    group: kho-thay
+    wrong: bug3_server_closed_exit1.c
+    title: Server đóng kết nối giữa chừng thì thoát mã 1 thay vì 0
+    symptom: "`echo $?` ra 1 khi server đóng kết nối; đề: thoát mã 0, in những dòng đã nhận đủ."
+    find: "`python3 tools/fake_park_server.py 9000 --close-after 2`: gõ hai lệnh; client in `recv: Success` rồi thoát mã 1. `recv` trả 0 (đóng) **không phải lỗi**: `errno` không đổi nên `perror` in `Success` (dấu hiệu). Đề bước 4: server đóng/reset → thoát mã 0."
+    fix: "`if (!read_line(client_socket, line)) break;` (rồi `close`, `return 0`)."
+    lines:
+      - 55
+  - id: last-line
+    group: kho-thay
+    wrong: bug4_last_line.c
+    title: Dòng cuối của stdin không có '\n' thì gửi thiếu '\n'
+    symptom: "`printf 'LIST' | ./client ...`: server không bao giờ trả lời vì chưa thấy `\\n`."
+    find: "`printf 'LOGIN user01 123456\\nQUIT' | ./client 127.0.0.1 9000` với `fake_park_server.py`: lệnh `QUIT` không được server nhận (không có `\\n`). Gõ tay trong terminal luôn có Enter nên không thấy."
+    fix: Nếu `input[n - 1] != '\n'` thì thêm `'\n'` (và cập nhật `n`) trước khi gửi.
+    lines:
+      - 50
+  - id: close-exit
+    group: chay-sai
+    wrong: bug5_close_exit.c
+    title: close(EXIT_FAILURE) thay cho exit(EXIT_FAILURE)
+    symptom: "Không kết nối được: in `connect: Connection refused` nhưng không thoát."
+    find: "`./client 127.0.0.1 1`: sau dòng lỗi chương trình vẫn chờ nhập; mã thoát (nếu Ctrl+D) là 0. `close(EXIT_FAILURE)` đóng **fd số 1** (stdout), không thoát gì cả. `strace -e trace=close ./client ...` thấy `close(1)`."
+    fix: "`exit(EXIT_FAILURE);`"
+    lines:
+      - 43

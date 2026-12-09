@@ -1,0 +1,27 @@
+Bộ debug "PUT/GET" (server + client). Làm trong WSL.
+
+Biên dịch (trong thư mục này):
+
+    gcc server.c -o server
+    gcc client.c -o client
+
+Chạy (mở hai terminal):
+
+    ./server 9000
+    head -c 1000 /dev/urandom > data.bin
+    ./client 127.0.0.1 9000 khoa1 data.bin | cmp - data.bin && echo GIONG
+
+Công cụ kèm theo (chỉ cần python3):
+
+    python3 tools/fake_kv_server.py 9000            # kho giả; in ra lệnh và số byte dữ liệu client gửi
+    python3 tools/fake_kv_server.py 9000 --chunk 7  # GET trả dữ liệu từng mảnh 7 byte
+    python3 tools/fake_kv_server.py 9000 --reject   # PUT bị 409: client phải báo lỗi và thoát mã khác 0
+    printf 'ab\0cd\nxyz' > bin.dat; ./client 127.0.0.1 9000 k bin.dat | xxd    # dữ liệu có byte 0x00
+
+Tìm lỗi:
+
+    gcc -g -O0 -fsanitize=address,undefined server.c -o server      # ASan + UBSan: tràn mảng, dùng bộ nhớ sai
+    gdb ./server                    # break main, run 9000, next, print, bt
+    strace -f -e trace=network,close,select ./client 127.0.0.1 9000
+
+Server nộp ở bài "Debug 7a: Kho PUT/GET bị lỗi", client nộp ở bài "Debug 7b: Client PUT/GET tệp bị lỗi".

@@ -1,0 +1,26 @@
+Bộ debug "Bãi đỗ xe" (server + client). Làm trong WSL.
+
+Biên dịch (trong thư mục này):
+
+    gcc server.c -o server
+    gcc client.c -o client
+
+Chạy (mở hai terminal):
+
+    ./server 9000
+    ./client 127.0.0.1 9000        # gõ LOGIN user01 123456, PARK 5, LIST, MY_SLOT, LEAVE 5, QUIT
+
+Công cụ kèm theo (chỉ cần python3):
+
+    python3 tools/fake_park_server.py 9000                 # server giả KHÔNG gửi lời chào; in ra từng lệnh client gửi
+    python3 tools/fake_park_server.py 9000 --chunk 1       # phản hồi đến từng byte
+    python3 tools/fake_park_server.py 9000 --close-after 2 # đóng kết nối sau lệnh thứ 2 không trả lời
+    printf 'LOGIN user01 123456\nQUIT' | ./client 127.0.0.1 9000      # dòng cuối không có xuống dòng
+
+Tìm lỗi:
+
+    gcc -g -O0 -fsanitize=address,undefined server.c -o server      # ASan + UBSan: tràn mảng, dùng bộ nhớ sai
+    gdb ./server                    # break main, run 9000, next, print, bt
+    strace -f -e trace=network,close,select ./client 127.0.0.1 9000
+
+Server nộp ở bài "Debug 8a: Server bãi đỗ xe bị lỗi (thi thử)", client nộp ở bài "Debug 8b: Client bãi đỗ xe bị lỗi (thi thử)".

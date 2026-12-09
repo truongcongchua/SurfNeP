@@ -1,0 +1,12 @@
+id: debug-final-server
+title: "Debug 8a: Server bãi đỗ xe bị lỗi (thi thử)"
+difficulty: hard
+chapter: 3
+topics: [TCP, Stream Framing, Shared State, Client Limit, Debug]
+prerequisites: [debug-order-server]
+ref: "Luyện debug dạng đề thi: bãi đỗ xe 20 vị trí, tài nguyên loại trừ phải trả lại khi client rời; cặp với debug-final-client"
+type: server
+args: ["{port}"]
+test_timeout: 8
+concepts: [debug-guide]
+debug: {name: debug-final, bugs: 6, pair: debug-final-client}

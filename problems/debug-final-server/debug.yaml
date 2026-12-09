@@ -1,0 +1,56 @@
+# Lỗi đã cài trong starter.c (số dòng tính trên starter.c). wrong: tệp trong wrong/ chỉ chứa đúng lỗi này.
+bugs:
+  - id: recv-overwrite
+    group: kho-thay
+    wrong: bug1_recv_overwrite.c
+    title: recv ghi đè lên phần dư thay vì ghi nối tiếp
+    symptom: "Lệnh bị cắt đôi (`LIS` + `T`) trả lời sai: phần đầu mất."
+    find: "`python3 tools/park_check.py 9000 split` hoặc `python3 tools/send_raw.py 9000 'LIS' wait=0.3 'T\\n'`: nhận `400` thay vì `401`/`200`. Phần dư nằm ở `buffer[0..buffered_len)`; `recv(client_socket, buffer, ...)` ghi lên đầu mảng, đè mất phần dư."
+    fix: "`recv(client_socket, buffer + buffered_len, sizeof(buffer) - buffered_len - 1, 0)`"
+    lines:
+      - 170
+  - id: release-only-quit
+    group: nguy-hiem
+    wrong: bug2_release_only_quit.c
+    title: Chỉ trả vị trí và tài khoản khi QUIT, không trả khi mất kết nối
+    symptom: "Client mất kết nối đột ngột: tài khoản bị khoá `ACCOUNT_IN_USE`, vị trí bị giữ vĩnh viễn."
+    find: "`python3 tools/park_check.py 9000 release`: B đăng nhập lại bị `409 ACCOUNT_IN_USE`, hoặc `PARK 5` bị `SLOT_OCCUPIED`. Phần dọn dẹp cuối `handle_client` chỉ chạy nhả khi `quit == true`, mà đường thoát do `recv <= 0` (đóng hay RST) có `quit == false`."
+    fix: Luôn nhả `slot_owner` và `account_in_use` trong phần dọn dẹp, bất kể client rời đi bằng cách nào.
+    lines:
+      - 193
+  - id: slot-len
+    group: chay-sai
+    wrong: bug3_slot_len.c
+    title: "Không giới hạn độ dài chuỗi vị trí (đề: 1-3 chữ số)"
+    symptom: "`PARK 0005` được chấp nhận và thành `PARK 5`; đề: `400`."
+    find: "`python3 tools/park_check.py 9000 order`: dòng `PARK 0005` ra `200 OK 5`. Đề: vị trí hợp lệ là chuỗi **1-3 chữ số**. Đối chiếu `parse_slot` với đề."
+    fix: "`if (len < 1 || len > 3) return 0;`"
+    lines:
+      - 39
+  - id: park-order
+    group: chay-sai
+    wrong: bug4_park_order.c
+    title: PARK kiểm tra SLOT_OCCUPIED trước ALREADY_PARKED
+    symptom: "Đã giữ vị trí 12, `PARK 9` khi 9 đang có người: nhận `SLOT_OCCUPIED`, đề: `ALREADY_PARKED`."
+    find: "`python3 tools/park_check.py 9000 order`, dòng cuối. Đề: thứ tự `PARK`: `400` → `401` → `409 ALREADY_PARKED` → `409 SLOT_OCCUPIED`. Hai khối `if` trong `PARK` đang ngược thứ tự."
+    fix: Kiểm tra `session->my_slot != 0` (ALREADY_PARKED) trước, rồi mới `slot_owner[slot] != -1`.
+    lines:
+      - 102
+  - id: park-race
+    group: nguy-hiem
+    wrong: bug5_park_race.c
+    title: PARK kiểm tra rồi ghi vị trí mà không giữ mutex
+    symptom: "32 client cùng `PARK 7`: nhiều hơn một người nhận `200`."
+    find: '`python3 tools/park_check.py 9000 parkrace` ra nhiều hơn 1 thành công. Biên dịch `-fsanitize=thread`: TSan báo race ở `slot_owner`. "Kiểm tra trống rồi chiếm" là hai bước, phải nằm trong cùng một lần khoá.'
+    fix: Khoá `lock` trước khi kiểm tra và nhả sau khi ghi `slot_owner` (nhả cả ở các nhánh lỗi).
+    lines:
+      - 110
+  - id: login-race
+    group: nguy-hiem
+    wrong: bug6_login_race.c
+    title: LOGIN kiểm tra rồi đánh dấu tài khoản mà không giữ mutex
+    symptom: "Nhiều kết nối cùng `LOGIN user01`: hơn một kết nối nhận `200 OK`."
+    find: "`python3 tools/park_check.py 9000 loginrace`. TSan báo race ở `account_in_use`. Cùng kiểu lỗi với lỗi trước, lần này với tài khoản."
+    fix: Giữ `lock` từ lúc kiểm tra `account_in_use[account]` tới lúc đặt `true`.
+    lines:
+      - 72

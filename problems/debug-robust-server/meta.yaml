@@ -1,0 +1,12 @@
+id: debug-robust-server
+title: "Debug 7a: Kho PUT/GET bị lỗi"
+difficulty: hard
+chapter: 2
+topics: [TCP, Stream Framing, Protocol Design, Debug]
+prerequisites: [debug-line-server, length-prefix]
+ref: "Luyện debug: khối byte có độ dài, dữ liệu thừa giữa các client, rò rỉ fd; cặp với debug-robust-client"
+type: server
+args: ["{port}"]
+test_timeout: 8
+concepts: [tcp-stream, length-prefix-struct, protocol-design, debug-guide]
+debug: {name: debug-robust, bugs: 5, pair: debug-robust-client}

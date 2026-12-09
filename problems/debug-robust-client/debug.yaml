@@ -1,0 +1,38 @@
+# Lỗi đã cài trong starter.c (số dòng tính trên starter.c). wrong: tệp trong wrong/ chỉ chứa đúng lỗi này.
+bugs:
+  - id: fread-precedence
+    group: chay-sai
+    wrong: bug1_fread_precedence.c
+    title: "while (bytes_read = fread(...) > 0): sai độ ưu tiên toán tử"
+    symptom: "`data_len` chỉ tăng 1 mỗi vòng thay vì số byte đọc được: PUT gửi sai độ dài, nội dung sai."
+    find: "`gcc -Wall -Wextra` cảnh báo `suggest parentheses around assignment used as truth value`. `>` có độ ưu tiên **cao hơn** `=` nên `bytes_read` nhận kết quả của phép so sánh (0 hoặc 1), không phải số byte. Trong gdb: `print bytes_read` ra 1 dù đọc được 1000."
+    fix: "`while ((bytes_read = fread(...)) > 0)` (thêm ngoặc quanh phép gán)."
+    lines:
+      - 61
+  - id: strlen-send
+    group: kho-thay
+    wrong: bug2_strlen_send.c
+    title: Gửi strlen(data) byte dữ liệu thay vì data_len
+    symptom: "Tệp có byte `0x00` gửi thiếu: dòng `PUT` ghi `n` đúng nhưng dữ liệu ngắn hơn, server chờ mãi (hoặc lệnh sau bị nuốt)."
+    find: "`python3 tools/fake_kv_server.py 9000` rồi PUT `bin.dat` (có `\\0`): server in `PUT k: 5 byte` nhưng nhận ít hơn nên chờ. `strlen` dừng ở byte 0 đầu tiên. Dữ liệu tệp không phải xâu C."
+    fix: "`send_all(client_socket, data, data_len)`"
+    lines:
+      - 89
+  - id: recv-once
+    group: nguy-hiem
+    wrong: bug3_recv_once.c
+    title: Nhận dữ liệu GET bằng một lần recv
+    symptom: Dữ liệu dài đến thành nhiều mảnh thì client in thiếu rồi chạy tiếp như thể đã đủ; có khi ghi cả rác ra stdout.
+    find: "`python3 tools/fake_kv_server.py 9000 --chunk 7`: stdout thiếu byte. `recv` có thể trả ít hơn yêu cầu; phải lặp tới khi đủ `body_len` byte. Trong gdb: `print buffered_len` < `body_len` sau `fill`."
+    fix: "`while (buffered_len < body_len) { if (!fill(client_socket)) { báo lỗi, thoát mã 1; } }`"
+    lines:
+      - 105
+  - id: drop-after-line
+    group: kho-thay
+    wrong: bug4_drop_after_line.c
+    title: Vứt phần dư trong bộ đệm sau khi tách dòng đầu
+    symptom: Khi dòng `200 n` và phần đầu dữ liệu đến cùng lần `recv`, phần dữ liệu đó bị mất.
+    find: "Chạy với `fake_kv_server.py` (không `--chunk`; server gửi dòng đầu và dữ liệu một lần): stdout thiếu toàn bộ dữ liệu. `buffered_len = 0` xoá luôn phần sau `\\n` còn nằm trong bộ đệm. Trong gdb: `x/s buffer` trước và sau `read_line`."
+    fix: "Chỉ bỏ phần đã dùng: `buffered_len -= used; memmove(buffer, buffer + used, buffered_len);`"
+    lines:
+      - 12

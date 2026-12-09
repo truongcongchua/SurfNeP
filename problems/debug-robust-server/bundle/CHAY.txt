@@ -1,0 +1,29 @@
+Bộ debug "PUT/GET" (server + client). Làm trong WSL.
+
+Biên dịch (trong thư mục này):
+
+    gcc server.c -o server
+    gcc client.c -o client
+
+Chạy (mở hai terminal):
+
+    ./server 9000
+    head -c 1000 /dev/urandom > data.bin
+    ./client 127.0.0.1 9000 khoa1 data.bin | cmp - data.bin && echo GIONG
+
+Công cụ kèm theo (chỉ cần python3):
+
+    python3 tools/blob_check.py 9000 binary       # khối có byte 0x00, dòng giống lệnh
+    python3 tools/blob_check.py 9000 big          # 65536 byte (phải được) và 65537 byte (phải 400)
+    python3 tools/blob_check.py 9000 leftover     # client A gửi dở rồi đóng: B không được thấy dữ liệu của A
+    python3 tools/blob_check.py 9000 leak         # 300 lượt vào-ra
+    python3 tools/blob_check.py 9000 full         # kho chứa tối đa 100 tên
+    python3 tools/send_raw.py 9000 'PUT a 5\nhello' 'GET a\n'
+
+Tìm lỗi:
+
+    gcc -g -O0 -fsanitize=address,undefined server.c -o server      # ASan + UBSan: tràn mảng, dùng bộ nhớ sai
+    gdb ./server                    # break main, run 9000, next, print, bt
+    strace -f -e trace=network,close,select ./client 127.0.0.1 9000
+
+Server nộp ở bài "Debug 7a: Kho PUT/GET bị lỗi", client nộp ở bài "Debug 7b: Client PUT/GET tệp bị lỗi".

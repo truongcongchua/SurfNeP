@@ -1,0 +1,47 @@
+# Lỗi đã cài trong starter.c (số dòng tính trên starter.c). wrong: tệp trong wrong/ chỉ chứa đúng lỗi này.
+bugs:
+  - id: strncpy-blob
+    group: kho-thay
+    wrong: bug1_strncpy_blob.c
+    title: Sao chép khối dữ liệu bằng strncpy
+    symptom: Khối có byte `0x00` lưu xong GET về thì phần sau byte `0x00` toàn số 0.
+    find: "`python3 tools/blob_check.py 9000 binary`: ra `SAI`. `strncpy` dừng sao chép ở byte `0x00` đầu tiên rồi **điền 0** cho phần còn lại. Dữ liệu `PUT` là byte bất kỳ nên phải dùng `memcpy`."
+    fix: "`memcpy(copyd, buf, n);`"
+    lines:
+      - 109
+  - id: no-close
+    group: nguy-hiem
+    wrong: bug2_no_close.c
+    title: "Quên close(client): rò rỉ fd"
+    symptom: Sau khoảng 250 lượt kết nối, `accept` lỗi và server không nhận ai nữa; client không bao giờ thấy server đóng.
+    find: "`python3 tools/blob_check.py 9000 leak` hỏng ở khoảng lượt 250 (giới hạn fd 256). `ls /proc/$(pgrep -n server)/fd | wc -l` tăng mãi."
+    fix: "`close(client);` sau `serve(client);`"
+    lines:
+      - 162
+  - id: leftover
+    group: nguy-hiem
+    wrong: bug3_leftover.c
+    title: Không xoá bộ đệm khi sang client mới
+    symptom: Client A gửi dở `PUT x 5\nab` rồi đóng; lệnh đầu của client B bị ghép với phần dư của A.
+    find: "`python3 tools/blob_check.py 9000 leftover`: B nhận phản hồi lạ thay vì `404 NOT_FOUND`. Bộ đệm `buf`/`buflen` là biến **toàn cục**: không đặt lại thì dữ liệu thừa lọt sang client sau. Trong gdb: `print buflen` ở đầu `serve`."
+    fix: "Đầu `serve`: `buflen = 0;`"
+    lines:
+      - 67
+  - id: limit
+    group: chay-sai
+    wrong: bug4_limit.c
+    title: n = 65536 bị từ chối (>= thay cho >)
+    symptom: "`PUT x 65536` nhận `400`; đề cho phép n tới 65536."
+    find: "`python3 tools/blob_check.py 9000 big`: `PUT 65536` bị từ chối. Lỗi lệch một ở biên: giới hạn **tối đa** 65536 thì chỉ từ chối khi `n > 65536`."
+    fix: "`return v > MAX_BLOB ? -1 : v;`"
+    lines:
+      - 46
+  - id: full-no-consume
+    group: nguy-hiem
+    wrong: bug5_full_no_consume.c
+    title: "Kho đầy: trả 409 nhưng không đọc bỏ n byte dữ liệu"
+    symptom: Sau `409 STORAGE_FULL`, dữ liệu của `PUT` còn nằm trong bộ đệm và bị hiểu là lệnh kế tiếp.
+    find: "`python3 tools/blob_check.py 9000 full`: lệnh `GET n0` sau đó nhận `400` thay vì `200 3`. Đề: kho đầy vẫn phải **đọc hết n byte** rồi mới trả `409`."
+    fix: Thêm `consume(n);` trước khi trả `409 STORAGE_FULL`.
+    lines:
+      - 105
