@@ -1,0 +1,14 @@
+id: debug-select-client
+title: "Debug 5b: Client select (bàn phím + socket) bị lỗi"
+difficulty: medium
+chapter: 3
+topics: [TCP, select, Client, Debug]
+prerequisites: [debug-line-client, select-stdin-relay]
+ref: "Luyện debug: vòng select theo dõi cả stdin và socket; cặp với debug-select-server"
+type: client
+test_timeout: 6
+constraints:
+  require_any: [select]
+  forbid: [fork, pthread_create]
+concepts: [select-poll, debug-guide]
+debug: {name: debug-select, bugs: 4, pair: debug-select-server}

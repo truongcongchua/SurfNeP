@@ -1,0 +1,38 @@
+# Lỗi đã cài trong starter.c (số dòng tính trên starter.c). wrong: tệp trong wrong/ chỉ chứa đúng lỗi này.
+bugs:
+  - id: return-not-exit
+    group: kho-thay
+    wrong: bug1_return_not_exit.c
+    title: Luồng nhận gặp server đóng chỉ break, không exit
+    symptom: "Server đóng kết nối, luồng nhận kết thúc nhưng luồng chính vẫn kẹt ở `read` bàn phím: chương trình không thoát."
+    find: "Chạy `nc -l 9000`, kết nối client, Ctrl+C ở nc: client vẫn chờ. Luồng nhận kết thúc không kết thúc chương trình; luồng chính đang chặn ở `read(STDIN_FILENO)`. `ps -T -p <pid>` chỉ còn một luồng. Phải gọi `exit(0)` ngay trong luồng nhận để kết thúc **cả tiến trình**."
+    fix: "`if (bytes_recv <= 0) exit(0);`"
+    lines:
+      - 17
+  - id: strlen-fwrite
+    group: kho-thay
+    wrong: bug2_strlen_fwrite.c
+    title: In strlen(buffer) byte thay vì số byte recv
+    symptom: Dữ liệu từ server có byte `0x00` bị cụt khi in ra.
+    find: "`(printf 'ab\\0cd\\n'; sleep 1) | ./client 127.0.0.1 9000 | xxd` (server echo; sleep để echo về kịp trước khi stdin hết): chỉ thấy `ab`. Đề: dữ liệu đi qua nguyên vẹn từng byte."
+    fix: "`fwrite(buffer, sizeof(char), bytes_recv, stdout);`"
+    lines:
+      - 18
+  - id: send-sizeof
+    group: chay-sai
+    wrong: bug3_send_sizeof.c
+    title: Gửi sizeof(buffer) thay vì số byte read trả về
+    symptom: Mỗi lần gõ, server nhận 1024 byte (phần sau là các byte 0).
+    find: "`nc -l 9000 | xxd` rồi gõ `hi`: thấy `6869 0a00 0000 ...`. `sizeof(buffer)` luôn 1024; `bytes_read` mới là số byte đọc được."
+    fix: "`send(client_socket, buffer, bytes_read, MSG_NOSIGNAL);`"
+    lines:
+      - 56
+  - id: join-wait
+    group: kho-thay
+    wrong: bug4_join_wait.c
+    title: Hết stdin thì chờ luồng nhận (pthread_join)
+    symptom: Nhấn Ctrl+D mà client không thoát khi server vẫn giữ kết nối.
+    find: "Ctrl+D ở client với `nc -l 9000` đang mở: client treo. `pthread_join(recv_thread)` chờ luồng nhận kết thúc, mà luồng này chỉ kết thúc khi server đóng. Trong gdb: `bt` luồng chính dừng ở `pthread_join`. Đề: stdin hết thì `close` socket và thoát."
+    fix: "Bỏ `pthread_join`: sau vòng đọc bàn phím chỉ `close(client_socket); return 0;`"
+    lines:
+      - 59

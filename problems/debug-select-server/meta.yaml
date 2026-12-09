@@ -1,0 +1,15 @@
+id: debug-select-server
+title: "Debug 5a: Echo server dùng select bị lỗi"
+difficulty: medium
+chapter: 3
+topics: [TCP, select, Debug]
+prerequisites: [debug-line-server, select-echo]
+ref: "Luyện debug: vòng select (fd_set, max_fd, gỡ client); cặp với debug-select-client"
+type: server
+args: ["{port}"]
+test_timeout: 8
+constraints:
+  require_any: [select]
+  forbid: [poll, epoll_wait, fork, pthread_create]
+concepts: [select-poll, debug-guide]
+debug: {name: debug-select, bugs: 5, pair: debug-select-client}

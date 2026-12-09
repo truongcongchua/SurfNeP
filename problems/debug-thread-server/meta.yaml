@@ -1,0 +1,15 @@
+id: debug-thread-server
+title: "Debug 6a: Pthread echo server bị lỗi"
+difficulty: medium
+chapter: 3
+topics: [TCP, Multithreading, Debug]
+prerequisites: [debug-order-server, thread-echo]
+ref: "Luyện debug: truyền fd cho luồng, join/detach, rò fd; cặp với debug-thread-client"
+type: server
+args: ["{port}"]
+test_timeout: 8
+constraints:
+  require_any: [pthread_create]
+  forbid: [select, poll, epoll_wait, fork]
+concepts: [threads-mutex, debug-guide]
+debug: {name: debug-thread, bugs: 5, pair: debug-thread-client}

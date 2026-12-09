@@ -1,0 +1,14 @@
+id: debug-thread-client
+title: "Debug 6b: Chat client đa luồng bị lỗi"
+difficulty: medium
+chapter: 3
+topics: [TCP, Multithreading, Client, Bidirectional I/O, Debug]
+prerequisites: [debug-select-client, thread-client]
+ref: "Luyện debug: luồng nhận + luồng gửi, thoát đúng lúc, dữ liệu nhị phân; cặp với debug-thread-server"
+type: client
+test_timeout: 6
+constraints:
+  require_any: [pthread_create]
+  forbid: [select, poll, epoll_wait, fork]
+concepts: [threads-mutex, tcp-stream, debug-guide]
+debug: {name: debug-thread, bugs: 4, pair: debug-thread-server}

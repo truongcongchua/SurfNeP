@@ -1,0 +1,47 @@
+# Lỗi đã cài trong starter.c (số dòng tính trên starter.c). wrong: tệp trong wrong/ chỉ chứa đúng lỗi này.
+bugs:
+  - id: max-fd
+    group: kho-thay
+    wrong: bug1_max_fd.c
+    title: Không cập nhật max_fd khi có client mới
+    symptom: "Client vào sau (có số fd lớn hơn `max_fd`) không bao giờ được phục vụ: gửi dòng mà không nhận được gì."
+    find: "`python3 tools/multi_echo.py 9000 50 hold`: các kết nối cuối không nhận được echo. `select(max_fd + 1, ...)` chỉ xét các fd `< max_fd + 1`; fd mới lớn hơn bị bỏ qua. Trong gdb: `print max_fd` vẫn bằng fd của `listener` sau nhiều lần `accept`."
+    fix: "Sau khi thêm client: `if (client > max_fd) max_fd = client;`"
+    lines:
+      - 40
+  - id: fd-zero-once
+    group: nguy-hiem
+    wrong: bug2_fd_zero_once.c
+    title: "FD_ZERO một lần trước vòng lặp: bit của fd đã đóng còn sót"
+    symptom: Có client ngắt kết nối là cả server thoát (select trả -1 vì `EBADF`).
+    find: "`python3 tools/echo_check.py 9000 second`: client thứ hai không được phục vụ vì server đã thoát. `select` **sửa** tập `read_fds` (chỉ giữ fd sẵn sàng) và nó là tham số vào lẫn ra. Dựng lại tập từ đầu mỗi vòng (`FD_ZERO` rồi `FD_SET` mọi fd đang mở). `strace -e trace=select` thấy `= -1 EBADF`."
+    fix: Đặt `FD_ZERO(&read_fds);` ở **đầu mỗi vòng** `while`, trước các `FD_SET`.
+    lines:
+      - 23
+  - id: strlen
+    group: kho-thay
+    wrong: bug3_strlen.c
+    title: Gửi lại strlen(buffer) thay vì số byte recv trả về
+    symptom: Dữ liệu có byte `0x00` bị cụt tại byte đó.
+    find: "`python3 tools/echo_check.py 9000 binary`: nhận về ít hơn gửi. Dữ liệu socket **không phải xâu C**. Trong gdb: `print bytes_recv` ra 6 nhưng `print strlen(buffer)` ra 2."
+    fix: "`send(client, buffer, bytes_recv, 0);`"
+    lines:
+      - 55
+  - id: recv-zero
+    group: nguy-hiem
+    wrong: bug4_recv_zero.c
+    title: recv trả 0 (client đóng) vẫn coi là thành công
+    symptom: Client đóng rồi mà server không close, không gỡ khỏi danh sách; select báo sẵn sàng liên tục, CPU 100%.
+    find: "`top` thấy server 100% CPU sau khi một client ngắt. `ls /proc/$(pgrep -n server)/fd | wc -l` tăng dần sau mỗi client ngắt. `strace -p <pid>` thấy `recv(...) = 0` lặp liên tục. `recv` trả 0 nghĩa là bên kia đã đóng."
+    fix: "`if (bytes_recv > 0) { ... } else { close; gỡ khỏi danh sách; }`"
+    lines:
+      - 53
+  - id: small-array
+    group: nguy-hiem
+    wrong: bug5_small_array.c
+    title: Mảng client_list chỉ 16 phần tử nhưng cho phép tới 50 client
+    symptom: "Từ client thứ 17 trở đi dữ liệu bị ghi tràn lên biến khác: lung tung hoặc Segmentation fault."
+    find: "`python3 tools/multi_echo.py 9000 30 hold` lúc đầu ổn rồi hỏng. Chạy dưới ASan: `stack-buffer-overflow ... client_list`. Điều kiện kiểm tra `number_of_clients < 50` không khớp kích thước mảng."
+    fix: Khai báo `int client_list[50]` (hoặc dùng một hằng `MAX_CLIENTS` cho cả mảng và điều kiện).
+    lines:
+      - 24

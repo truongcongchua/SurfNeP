@@ -1,0 +1,27 @@
+Bộ debug "select" (server + client). Làm trong WSL.
+
+Biên dịch (trong thư mục này):
+
+    gcc server.c -o server
+    gcc client.c -o client
+
+Chạy (mở hai terminal):
+
+    ./server 9000
+    ./client 127.0.0.1 9000        # gõ từng dòng, server gửi lại
+
+Công cụ kèm theo (chỉ cần python3):
+
+    python3 tools/multi_echo.py 9000 50 hold      # 50 client giữ kết nối, mỗi client gửi dòng riêng
+    python3 tools/multi_echo.py 9000 50 churn     # 50 lượt vào - gửi - ngắt liên tiếp
+    python3 tools/echo_check.py 9000 binary       # dữ liệu có byte 0x00
+    python3 tools/echo_check.py 9000 second       # client thứ hai có được phục vụ sau khi client đầu đóng?
+    python3 tools/echo_check.py 9000 many 300     # 300 lượt vào-ra (rò fd?)
+
+Tìm lỗi:
+
+    gcc -g -O0 -fsanitize=address,undefined server.c -o server      # ASan + UBSan: tràn mảng, dùng bộ nhớ sai
+    gdb ./server                    # break main, run 9000, next, print, bt
+    strace -f -e trace=network,close,select ./client 127.0.0.1 9000
+
+Server nộp ở bài "Debug 5a: Echo server dùng select bị lỗi", client nộp ở bài "Debug 5b: Client select (bàn phím + socket) bị lỗi".

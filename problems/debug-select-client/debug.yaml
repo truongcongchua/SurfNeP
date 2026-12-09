@@ -1,0 +1,38 @@
+# Lỗi đã cài trong starter.c (số dòng tính trên starter.c). wrong: tệp trong wrong/ chỉ chứa đúng lỗi này.
+bugs:
+  - id: fdset-once
+    group: kho-thay
+    wrong: bug1_fdset_once.c
+    title: FD_ZERO/FD_SET một lần trước vòng lặp
+    symptom: Vòng select đầu đúng, sau đó chỉ một bên (bàn phím hoặc socket) còn được theo dõi; bên kia bị bỏ rơi.
+    find: "`select` sửa tập fd để chỉ còn những fd sẵn sàng. Vòng sau tập chỉ còn fd của lần trước. Thử: gõ một dòng (đi qua), rồi để `nc -l 9000` gửi tin: client không hiện. Trong gdb: `print FD_ISSET(client, &read_fds)` đầu mỗi vòng ra 0."
+    fix: Đưa `FD_ZERO` và hai `FD_SET` vào **trong** vòng `while`, trước `select`.
+    lines:
+      - 34
+  - id: select-off-by-one
+    group: kho-thay
+    wrong: bug2_select_off_by_one.c
+    title: select(max_fd, ...) thiếu +1
+    symptom: Client không bao giờ thấy dữ liệu từ server (fd lớn nhất là socket bị bỏ ra ngoài).
+    find: 'Tham số đầu của `select` là **số lớn nhất + 1** (số lượng fd được xét: từ 0 tới n-1). Truyền `max_fd` thì fd `max_fd` không được xét. `man 2 select`: "nfds should be set to the highest-numbered file descriptor in any of the three sets, plus 1". Trong gdb: `print max_fd` ra 3 (socket) và select chỉ xét 0..2.'
+    fix: "`select(max_fd + 1, &read_fds, NULL, NULL, NULL)`"
+    lines:
+      - 40
+  - id: send-sizeof
+    group: chay-sai
+    wrong: bug3_send_sizeof.c
+    title: Gửi sizeof(buffer) thay vì số byte read trả về
+    symptom: Mỗi dòng gõ vào, server nhận 1024 byte (phần sau dòng gõ là rác).
+    find: "`python3 tools/echo_check.py` không dùng được ở đây; dùng `nc -l 9000 | xxd`: sau dòng gõ có thêm hàng nghìn byte. `sizeof(buffer)` là kích thước mảng, `bytes_read` mới là số byte có thật."
+    fix: "`send(client, buffer, bytes_read, 0);`"
+    lines:
+      - 46
+  - id: recv-zero
+    group: nguy-hiem
+    wrong: bug4_recv_zero.c
+    title: recv trả 0 (server đóng) không thoát
+    symptom: Server đóng kết nối, client không thoát mà quay vòng 100% CPU.
+    find: 'Đóng `nc -l 9000` bằng Ctrl+C: client không thoát. `top` thấy 100% CPU. `strace -p <pid>`: `select` trả ngay, `recv(...) = 0` lặp. `recv` trả 0 là bên kia đã đóng, không phải "chưa có dữ liệu".'
+    fix: "`if (bytes_recv <= 0) break;`"
+    lines:
+      - 47

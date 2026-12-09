@@ -1,0 +1,48 @@
+# Lỗi đã cài trong starter.c (số dòng tính trên starter.c). wrong: tệp trong wrong/ chỉ chứa đúng lỗi này.
+bugs:
+  - id: thread-arg
+    group: nguy-hiem
+    wrong: bug1_thread_arg.c
+    title: Truyền &client_socket cho luồng
+    symptom: Khi nhiều client vào dồn dập, hai luồng cùng phục vụ một socket; client kia không nhận được gì.
+    find: "`python3 tools/multi_echo.py 9000 30 burst`: một số kết nối nhận sai hoặc treo. Biến `client_socket` khai báo trong vòng `while` dùng **chung một ô nhớ** cho mọi `accept`; luồng đọc `*(int*)arg` sau khi vòng lặp đã ghi đè giá trị mới. TSan báo race giữa `main` và luồng ở biến này. Trong gdb: `break handle_client`, `print *(int*)arg` trên hai luồng ra cùng một số."
+    fix: "`int* arg = malloc(sizeof(int)); *arg = client_socket;` rồi truyền `arg`; trong luồng: `int client_socket = *(int*)arg; free(arg);`"
+    lines:
+      - 56
+      - 63
+  - id: join
+    group: chay-sai
+    wrong: bug2_join.c
+    title: pthread_join ngay sau pthread_create
+    symptom: "Client A kết nối và im lặng: client B không được phục vụ cho tới khi A đóng."
+    find: "Mở `nc 127.0.0.1 9000` (đừng gõ gì) rồi mở `nc` thứ hai: gõ ở nc thứ hai không có phản hồi. `pthread_join` **chặn** luồng gọi cho tới khi luồng kia kết thúc, nên vòng `accept` không chạy tiếp. Trong gdb: `Ctrl+C` lúc đó, `bt` thấy `main` dừng ở `pthread_join`."
+    fix: Dùng `pthread_detach(thread);` để luồng tự thu hồi khi xong, vòng `accept` chạy tiếp ngay.
+    lines:
+      - 57
+  - id: no-close
+    group: nguy-hiem
+    wrong: bug3_no_close.c
+    title: Quên close(client_socket)
+    symptom: Sau khoảng 250 client (giới hạn fd 256), `accept` lỗi và server không nhận ai nữa; client đã ngắt vẫn không thấy server đóng.
+    find: "`python3 tools/multi_echo.py 9000 300 churn` hỏng ở khoảng lượt 250. `ls /proc/$(pgrep -n server)/fd | wc -l` tăng mãi. Client gửi `shutdown` rồi chờ server đóng thì treo."
+    fix: Thêm `close(client_socket);` sau khi gỡ client khỏi danh sách (cuối `handle_client`).
+    lines:
+      - 76
+  - id: strlen
+    group: kho-thay
+    wrong: bug4_strlen.c
+    title: Gửi lại strlen(buffer) thay vì số byte recv trả về
+    symptom: Dữ liệu có byte `0x00` bị cụt tại byte đó.
+    find: "`python3 tools/echo_check.py 9000 binary`: nhận về ít hơn gửi. Trong gdb: `print bytes_recv` ra 6, `print strlen(buffer)` ra 2."
+    fix: "`send(client_socket, buffer, bytes_recv, 0);`"
+    lines:
+      - 72
+  - id: backlog
+    group: kho-thay
+    wrong: bug5_backlog.c
+    title: "listen(listener, 1): hàng đợi kết nối quá nhỏ"
+    symptom: Khi nhiều client kết nối cùng lúc, một số kết nối bị chờ rất lâu hoặc hết thời gian.
+    find: "`python3 tools/multi_echo.py 9000 30 burst`: có kết nối `timed out`. Tham số thứ hai của `listen` là độ dài hàng đợi các kết nối đã bắt tay xong nhưng server chưa `accept`; đầy thì kết nối mới bị bỏ rơi và client phải gửi lại SYN sau 1 giây. `ss -ltn` cột `Send-Q` cho thấy giá trị này."
+    fix: Đặt hàng đợi đủ lớn, ví dụ `listen(listener, 50)`.
+    lines:
+      - 47

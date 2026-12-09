@@ -1,0 +1,26 @@
+Bộ debug "Đa luồng" (server + client). Làm trong WSL.
+
+Biên dịch (trong thư mục này):
+
+    gcc server.c -o server -pthread
+    gcc client.c -o client -pthread
+
+Chạy (mở hai terminal):
+
+    ./server 9000
+    ./client 127.0.0.1 9000        # gõ dòng, server gửi lại; Ctrl+D để thoát
+
+Công cụ kèm theo (chỉ cần python3):
+
+    python3 tools/slow_echo.py 9000 0.02          # server echo theo dòng nhưng gửi lại từng byte
+    nc -l 9000                                    # tự đóng vai server; Ctrl+C để server đóng kết nối
+    (printf 'ab\0cd\n'; sleep 1) | ./client 127.0.0.1 9000 | xxd    # dữ liệu có byte 0x00 (sleep: để echo về kịp trước khi stdin hết)
+
+Tìm lỗi:
+
+    gcc -g -O0 -fsanitize=address,undefined server.c -o server -pthread      # ASan + UBSan: tràn mảng, dùng bộ nhớ sai
+    gcc -g -O1 -fsanitize=thread -pthread server.c -o server                 # ThreadSanitizer: báo data race
+    gdb ./server                    # break main, run 9000, next, print, bt, info threads
+    strace -f -e trace=network,close,select ./client 127.0.0.1 9000
+
+Server nộp ở bài "Debug 6a: Pthread echo server bị lỗi", client nộp ở bài "Debug 6b: Chat client đa luồng bị lỗi".
