@@ -1,0 +1,81 @@
+- id: send-raw-argv
+  why: "Gửi tham số thô: argv '007' thành BUY 007 thay vì BUY 7"
+  replace: [["snprintf(cmd, sizeof(cmd), \"BUY %ld\\n\", k);", "snprintf(cmd, sizeof(cmd), \"BUY %s\\n\", argv[3]);"]]
+- id: stop-early-when-left-lt-k
+  why: "Thấy còn < k vé thì dừng luôn, không gửi BUY cuối để nhận SOLDOUT"
+  replace: [["            printf(\"ORDER %ld: +%ld LEFT %ld\\n\", orders, k, left);\n", "            printf(\"ORDER %ld: +%ld LEFT %ld\\n\", orders, k, left);\n            if (left < k) break;\n"]]
+- id: single-recv-line
+  why: "Coi một recv là một dòng: trả lời tới từng mảnh bị cắt dở"
+  replace: [["    int len = 0;\n    while (1) {\n        char c;\n        int n = recv(sock, &c, 1, 0);\n        if (n <= 0) return -1;      // server đóng hoặc RST\n        if (c == '\\n') break;\n        if (len >= cap - 1) return -1;  // dòng quá dài: không được tràn bộ đệm\n        line[len++] = c;\n    }\n    line[len] = 0;\n    return len;", "    int n = recv(sock, line, cap - 1, 0);\n    if (n <= 0) return -1;\n    if (line[n - 1] == '\\n') n--;\n    line[n] = 0;\n    return n;"]]
+- id: no-line-cap
+  why: "Không giới hạn độ dài dòng: tràn bộ đệm 256 byte khi server gửi dòng dài"
+  replace: [["        if (len >= cap - 1) return -1;  // dòng quá dài: không được tràn bộ đệm\n", ""]]
+- id: no-wait-bye
+  why: "Gửi QUIT xong thoát ngay, không chờ BYE"
+  replace: [["    if (read_line(line, sizeof(line)) < 0 || strcmp(line, \"BYE\") != 0) fail(\"khong nhan duoc BYE\");\n", ""]]
+- id: bye-not-checked
+  why: "Nhận dòng nào sau QUIT cũng coi là BYE"
+  replace: [["    if (read_line(line, sizeof(line)) < 0 || strcmp(line, \"BYE\") != 0) fail(\"khong nhan duoc BYE\");", "    if (read_line(line, sizeof(line)) < 0) fail(\"khong nhan duoc BYE\");"]]
+- id: error-exit-zero
+  why: "Trả lời sai / mất kết nối vẫn thoát mã 0"
+  replace: [["    exit(2);\n}", "    exit(0);\n}"]]
+- id: error-exit-one
+  why: "Trả lời sai thoát mã 1 (lẫn với lỗi tham số)"
+  replace: [["    exit(2);\n}", "    exit(1);\n}"]]
+- id: mismatch-ignored
+  why: "Không đối chiếu MINE"
+  replace: [["    if (mine != tickets) {", "    if (0) {"]]
+- id: mismatch-exit-one
+  why: "MISMATCH thoát mã 1"
+  replace: [["        return 3;\n", "        return 1;\n"]]
+- id: mismatch-no-print
+  why: "Lệch MINE nhưng không in dòng MISMATCH"
+  replace: [["        printf(\"MISMATCH mine=%ld expected=%ld\\n\", mine, tickets);\n", ""]]
+- id: tickets-from-left
+  why: "Đối chiếu MINE với số vé tính theo kho (left) thay vì orders × k"
+  replace: [["    long tickets = orders * k;", "    long tickets = orders * k + (orders == 0 ? left : 0);"]]
+- id: accept-k-zero
+  why: "Nhận k = 0"
+  replace: [["!parse_uint(argv[3], &k, 4) || k < 1", "!parse_uint(argv[3], &k, 4) || k < 0"]]
+- id: accept-five-digit-k
+  why: "Nhận k có 5 chữ số (10000..99999)"
+  replace: [["!parse_uint(argv[3], &k, 4)", "!parse_uint(argv[3], &k, 5)"]]
+- id: accept-trailing-garbage
+  why: "parse_uint dừng ở ký tự không phải chữ số thay vì từ chối: '5x' thành 5 (như atoi)"
+  replace: [["        if (s[i] < '0' || s[i] > '9') return 0;\n        v = v * 10 + (s[i] - '0');", "        if (s[i] < '0' || s[i] > '9') break;\n        v = v * 10 + (s[i] - '0');"]]
+- id: reply-max-8-digits
+  why: "Số trong trả lời tối đa 8 chữ số (từ chối OK 123456789)"
+  replace: [["parse_uint(line + 3, &left, 9)", "parse_uint(line + 3, &left, 8)"]]
+- id: reply-max-10-digits
+  why: "Nhận số trong trả lời tới 10 chữ số"
+  replace: [["parse_uint(line + 3, &left, 9)", "parse_uint(line + 3, &left, 10)"]]
+- id: ok-number-not-parsed
+  why: "Chỉ kiểm tra tiền tố 'OK ', không kiểm tra phần số (nhận 'OK abc')"
+  replace: [["strncmp(line, \"OK \", 3) == 0 && parse_uint(line + 3, &left, 9)", "strncmp(line, \"OK \", 3) == 0 && ((left = atol(line + 3)) || 1)"]]
+- id: soldout-prefix
+  why: "Nhận mọi dòng bắt đầu bằng SOLDOUT (SOLDOUT!)"
+  replace: [["if (strcmp(line, \"SOLDOUT\") == 0) break;", "if (strncmp(line, \"SOLDOUT\", 7) == 0) break;"]]
+- id: ok-prefix-no-space
+  why: "Nhận 'OK' không có dấu cách rồi số (OK5)"
+  replace: [["strncmp(line, \"OK \", 3) == 0 && parse_uint(line + 3, &left, 9)", "strncmp(line, \"OK\", 2) == 0 && parse_uint(line + 2, &left, 9)"]]
+- id: case-insensitive-prefix
+  why: "So tiền tố không phân biệt hoa thường"
+  replace: [["if (strncmp(line, prefix, pl) != 0 ||", "if (strncasecmp(line, prefix, pl) != 0 ||"]]
+- id: pipelined-buy
+  why: "Gửi hai lệnh BUY liền nhau rồi mới đọc trả lời (pipelining)"
+  replace: [["        snprintf(cmd, sizeof(cmd), \"BUY %ld\\n\", k);\n        send_all(cmd);\n", "        snprintf(cmd, sizeof(cmd), \"BUY %ld\\n\", k);\n        send_all(cmd);\n        send_all(\"LEFT\\n\");\n"]]
+- id: no-quit
+  why: "Không gửi QUIT"
+  replace: [["    send_all(\"QUIT\\n\");\n", ""]]
+- id: connect-before-validate-exit
+  why: "Không kết nối được vẫn thoát mã 0"
+  replace: [["        perror(\"connect\");\n        close(sock);\n        return 1;", "        perror(\"connect\");\n        close(sock);\n        return 0;"]]
+- id: argc-not-checked
+  why: "Không kiểm tra số tham số (thừa tham số vẫn chạy)"
+  replace: [["if (argc != 4 || !parse_uint", "if (argc < 4 || !parse_uint"]]
+- id: orders-from-zero
+  why: "Đánh số đơn từ 0"
+  replace: [["            orders++;\n            printf(\"ORDER %ld: +%ld LEFT %ld\\n\", orders, k, left);", "            printf(\"ORDER %ld: +%ld LEFT %ld\\n\", orders, k, left);\n            orders++;"]]
+- id: done-left-from-last-ok
+  why: "left trong DONE lấy từ dòng OK cuối thay vì trả lời LEFT"
+  replace: [["    long left = ask_number(\"LEFT\\n\", \"LEFT \");", "    long left_srv = ask_number(\"LEFT\\n\", \"LEFT \");\n    long left = orders ? k * 0 + last_left : left_srv * 0;"], ["    char cmd[32], line[256];\n    long orders = 0;", "    char cmd[32], line[256];\n    long orders = 0, last_left = 0;"], ["            orders++;\n", "            orders++;\n            last_left = left;\n"]]

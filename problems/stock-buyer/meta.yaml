@@ -1,0 +1,10 @@
+id: stock-buyer
+title: Client mua vé tự động tới khi hết vé
+difficulty: medium
+chapter: 3
+topics: [TCP, Client, Line Protocol, Request-Response]
+prerequisites: [tcp-client-print, tcp-client-stdin, tcp-read-count]
+ref: "Lecture notes §2.3 (client TCP: connect, send, recv); client ghép cặp với thread-stock (cùng giao thức BUY/LEFT/MINE/QUIT); dạng đề 'client gửi lệnh, đọc đúng một dòng trả lời, kiểm tra trả lời'"
+type: client
+test_timeout: 8
+concepts: [tcp-stream, protocol-design]
