@@ -4,7 +4,7 @@ order: 4
 title: "Client toàn tập"
 subtitle: "Viết client: đọc bàn phím, nhận mạng, đóng gói"
 description: >
-  18 bài, 3 chủ đề. Mười tám bài client đi từ đơn giản đến vừa đọc bàn phím vừa nhận từ server. Ghép cặp với server của các plan khác để tự kiểm tra chéo.
+  19 bài, 3 chủ đề. Mười chín bài client đi từ đơn giản đến vừa đọc bàn phím vừa nhận từ server. Ghép cặp với server của các plan khác để tự kiểm tra chéo.
 suggested_days: 3
 award: "Huy hiệu \"Client chuyên nghiệp\""
 
@@ -18,6 +18,7 @@ sections:
       - {id: tcp-client-print, title: "Client in dữ liệu server gửi ra màn hình", difficulty: easy, ready: true}
       - {id: tcp-read-block, title: "Đọc phản hồi nhiều dòng tới END", difficulty: easy, ready: true}
       - {id: tcp-read-count, title: "Đọc phản hồi có đếm số dòng", difficulty: easy, ready: true}
+      - {id: stock-buyer, title: "Client mua vé tự động tới khi hết vé", difficulty: medium, ready: true}
       - {id: sv-client, title: "Gửi hồ sơ sinh viên dạng nhị phân", difficulty: medium, ready: true}
       - {id: fly-print-client, title: "Client in vé ra tệp", difficulty: medium, ready: true}
       - {id: mock-order-client, title: "Thi thử 4: Đặt hàng qua TCP Socket (client)", difficulty: hard, exam: true, ready: true}

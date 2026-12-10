@@ -873,3 +873,11 @@ debug-final-client:
   - "`python3 tools/fake_park_server.py 9000` (server KHÔNG chào, in từng lệnh client gửi), thử `--close-after 2`; chạy client bằng pipe `printf 'QUIT' | ./client ...` và với cổng không ai nghe."
   - "Năm lỗi: có chờ lời chào không, nhận ra `QUIT`, mã thoát khi server đóng, dòng cuối không `\\n`, và `exit` khi `connect` lỗi."
   - Bỏ đoạn đọc lời chào; `strcmp(input, "QUIT\n")`; server đóng thì `break` rồi `return 0`; thêm `\n` nếu thiếu; `exit(EXIT_FAILURE)`.
+
+stock-buyer:
+  - |-
+    Client này chỉ là một vòng **gửi một lệnh, đọc đúng một dòng, kiểm tra dòng đó**. Viết hai hàm dùng đi dùng lại: `read_line(sock, buf, cap)` (đọc từng byte `recv(sock, &c, 1, 0)` tới `'\n'`; trả `-1` khi `recv <= 0` hoặc dòng dài quá `cap - 1`) và `parse_uint(s, &v, max_digits)` (mọi ký tự phải là `'0'..'9'`, độ dài `1..max_digits`).
+  - |-
+    Vòng mua: `snprintf(cmd, sizeof cmd, "BUY %ld\n", k)` rồi **một** `send`; đọc một dòng; `strcmp(line, "SOLDOUT") == 0` thì `break`; ngược lại phải là `"OK "` + `parse_uint(line + 3, &left, 9)`, rồi `orders++`, `printf("ORDER %ld: +%ld LEFT %ld\n", ...)`; mọi trường hợp khác gọi `fail()` (stderr, `close`, `exit(2)`).
+  - |-
+    Sau vòng: hỏi `LEFT` rồi `MINE` rồi `QUIT`, mỗi lệnh chờ đúng trả lời của nó (`"LEFT "` + số, `"MINE "` + số, `"BYE"`). `tickets = orders * k` tính từ **số đơn client đếm**, so với `mine` của server: lệch thì in `MISMATCH ...` và `return 3`. Kiểm tra `k` bằng `parse_uint(argv[3], &k, 4)` và `k >= 1` **trước** `socket/connect`.

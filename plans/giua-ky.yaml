@@ -6,7 +6,7 @@ order: 0
 title: Giữa kỳ IT4062
 subtitle: Server/client TCP/UDP phục vụ tối đa N client
 description: >
-  76 bài, 10 chủ đề, đi từ địa chỉ socket đến server phục vụ đồng thời tối đa N client,
+  77 bài, 10 chủ đề, đi từ địa chỉ socket đến server phục vụ đồng thời tối đa N client,
   kết thúc bằng 8 đề thi thử tính giờ. Bám lecture notes Chương 2–3.
 exam_date: 2026-12-15
 suggested_days: 16
@@ -78,6 +78,7 @@ sections:
       - {id: prethread-echo, title: "Echo server tạo sẵn K luồng (prethreading)", difficulty: medium, ready: true}
       - {id: thread-client, title: "Chat client đa luồng", difficulty: medium, ready: true}
       - {id: thread-stock, title: "Kho vé dùng chung, bán không quá số vé", difficulty: medium, ready: true}
+      - {id: stock-buyer, title: "Client mua vé tự động tới khi hết vé", difficulty: medium, ready: true}
       - {id: thread-board, title: "Bảng tin chung đa luồng", difficulty: hard, ready: true}
 
   - title: Ghép kênh select
