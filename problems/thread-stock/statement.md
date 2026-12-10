@@ -70,3 +70,4 @@ QUIT     → BYE              BUY 1    → SOLDOUT
 - `usleep` cần `#include <unistd.h>`. Nó chỉ ngủ luồng đang gọi, các luồng khác (không cần khóa) vẫn chạy. Vì `usleep(1000)` nằm **trong** vùng khóa, 20 lệnh `BUY`
   thành công mất khoảng 20 ms: bình thường.
 - Mẫu ghép dòng, `malloc` đối số luồng: xem `thread-echo` và `thread-max-n`.
+- Bài cặp phía client: `stock-buyer` (client tự mua vé tới khi `SOLDOUT`, dùng đúng giao thức này). Chạy nó với server của bạn để thử.
