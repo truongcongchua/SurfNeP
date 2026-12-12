@@ -1,0 +1,4 @@
+user01 ORDER 5
+user01 ORDER x
+
+bank CONFIRM ORD0001 5 FAIL

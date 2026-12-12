@@ -1,0 +1,10 @@
+id: order-state-engine
+title: Máy trạng thái đơn thanh toán (chưa có mạng)
+difficulty: easy
+chapter: 4
+topics: [Protocol Design, State Machine, Idempotency]
+prerequisites: [order-engine]
+ref: "Khởi động cho đề thi thử Cổng thanh toán đơn hàng (mock-payment-tcp); dự án đặt vé máy bay: IPN xác nhận lặp (business-rules §3.4)"
+type: stdio
+test_timeout: 5
+concepts: [protocol-design]

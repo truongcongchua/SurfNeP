@@ -1,0 +1,12 @@
+user01 HELLO
+user01 LOGIN user01 123456
+user01 QUIT
+bank QUIT
+user01 LISTX
+user01 ORDERR 5
+user01 PAY ORD0001
+user01 REFUND ORD0001
+user01 x
+user01 1
+user01 ?
+bank CONFIRMED ORD0001 5 FAIL

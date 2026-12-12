@@ -1,0 +1,106 @@
+# Bản sai sinh tự động từ solution.c (xem docs/TEST-DESIGN.md). Mỗi bản phải bị ít nhất một test giết.
+- id: user-33-ok
+  why: "Chấp nhận user33 (n <= 33)"
+  replace: [["return n >= 1 && n <= 32;", "return n >= 1 && n <= 33;"]]
+- id: user-00-ok
+  why: "Chấp nhận user00 (n >= 0)"
+  replace: [["return n >= 1 && n <= 32;", "return n >= 0 && n <= 32;"]]
+- id: user-prefix-ignored
+  why: "Không kiểm tra tiền tố 'user'"
+  replace: [["if (strlen(s) != 6 || strncmp(s, \"user\", 4) != 0) return 0;", "if (strlen(s) != 6) return 0;"]]
+- id: user-length-ignored
+  why: "Không kiểm tra độ dài đúng 6 ký tự (user011 được coi là user01)"
+  replace: [["if (strlen(s) != 6 || strncmp(s, \"user\", 4) != 0) return 0;", "if (strncmp(s, \"user\", 4) != 0) return 0;"]]
+- id: bank-prefix
+  why: "Nhận 'bankxxx' là bank (chỉ so 4 ký tự đầu)"
+  replace: [["if (strcmp(s, \"bank\") == 0) return 1;", "if (strncmp(s, \"bank\", 4) == 0) return 1;"]]
+- id: code-length-ignored
+  why: "Không kiểm tra độ dài mã đơn (ORD00001, ORD1 chấp nhận)"
+  replace: [["if (strlen(s) != 7 || strncmp(s, \"ORD\", 3) != 0) return -1;", "if (strncmp(s, \"ORD\", 3) != 0) return -1;"]]
+- id: code-prefix-ignored
+  why: "Không kiểm tra tiền tố ORD"
+  replace: [["if (strlen(s) != 7 || strncmp(s, \"ORD\", 3) != 0) return -1;", "if (strlen(s) != 7) return -1;"]]
+- id: code-digits-unchecked
+  why: "Không kiểm tra bốn ký tự cuối của mã là chữ số"
+  replace: [["        if (s[i] < '0' || s[i] > '9') return -1;\n", ""]]
+- id: amount-10-digits
+  why: "Cho phép tới 10 chữ số"
+  replace: [["if (len < 1 || len > 9) return 0;", "if (len < 1 || len > 10) return 0;"]]
+- id: amount-8-digits
+  why: "Chỉ cho phép tới 8 chữ số"
+  replace: [["if (len < 1 || len > 9) return 0;", "if (len < 1 || len > 8) return 0;"]]
+- id: amount-garbage-ok
+  why: "ORDER không kiểm tra số tiền hợp lệ"
+  replace: [["n == 2 && !strcmp(cmd, \"ORDER\") && parse_amount(w[1])) kind = 1;", "n == 2 && !strcmp(cmd, \"ORDER\")) kind = 1;"]]
+- id: confirm-amount-syntax-unchecked
+  why: "CONFIRM không kiểm tra số tiền hợp lệ"
+  replace: [["parse_code(w[1]) >= 0 && parse_amount(w[2]) &&\n", "parse_code(w[1]) >= 0 &&\n"]]
+- id: confirm-prefix-result
+  why: "Chấp nhận kết quả 'SUCCxxx'"
+  replace: [["(!strcmp(w[3], \"SUCCESS\") ||", "(!strncmp(w[3], \"SUCC\", 4) ||"]]
+- id: confirm-fail-prefix
+  why: "Chấp nhận kết quả 'FAILED'"
+  replace: [["!strcmp(w[3], \"FAIL\"))) kind = 5;", "!strncmp(w[3], \"FAIL\", 4))) kind = 5;"]]
+- id: customer-can-confirm
+  why: "Khách cũng được gửi CONFIRM"
+  replace: [["if ((kind == 5 && !bank) || ((kind == 1", "if (((kind == 1"]]
+- id: bank-can-order
+  why: "bank cũng được ORDER / CANCEL / LIST"
+  replace: [["if ((kind == 5 && !bank) || ((kind == 1 || kind == 3 || kind == 4) && bank)) {", "if (kind == 5 && !bank) {"]]
+- id: bank-can-list
+  why: "bank được LIST"
+  replace: [["((kind == 1 || kind == 3 || kind == 4) && bank)", "((kind == 1 || kind == 4) && bank)"]]
+- id: bank-can-cancel
+  why: "bank được CANCEL"
+  replace: [["((kind == 1 || kind == 3 || kind == 4) && bank)", "((kind == 1 || kind == 3) && bank)"]]
+- id: not-found-off-by-one
+  why: "Đơn cuối cùng bị coi là không tồn tại"
+  replace: [["if (k < 1 || k > norders) {", "if (k < 1 || k >= norders) {"]]
+- id: status-owner-unchecked
+  why: "Khách xem được đơn của người khác"
+  replace: [["if (!bank && strcmp(o->owner, who) != 0) puts", "if (0) puts"]]
+- id: status-bank-blocked
+  why: "bank cũng bị chặn xem đơn của khách"
+  replace: [["if (!bank && strcmp(o->owner, who) != 0) puts", "if (strcmp(o->owner, who) != 0) puts"]]
+- id: cancel-owner-unchecked
+  why: "Hủy được đơn của người khác"
+  replace: [["if (strcmp(o->owner, who) != 0) puts(\"409 CONFLICT NOT_YOUR_ORDER\");\n        else if (o->state != PENDING)", "if (o->state != PENDING)"]]
+- id: cancel-after-fail
+  why: "Hủy được đơn đã FAILED"
+  replace: [["else if (o->state != PENDING) puts(\"409 CONFLICT ALREADY_FINAL\");\n        else {\n            o->state = CANCELLED;", "else if (o->state == PAID || o->state == CANCELLED) puts(\"409 CONFLICT ALREADY_FINAL\");\n        else {\n            o->state = CANCELLED;"]]
+- id: cancel-after-paid
+  why: "Hủy được đơn đã PAID"
+  replace: [["else if (o->state != PENDING) puts(\"409 CONFLICT ALREADY_FINAL\");\n        else {\n            o->state = CANCELLED;", "else if (o->state == FAILED || o->state == CANCELLED) puts(\"409 CONFLICT ALREADY_FINAL\");\n        else {\n            o->state = CANCELLED;"]]
+- id: amount-mismatch-ignored
+  why: "CONFIRM không so số tiền"
+  replace: [["if (parse_amount(w[2]) != o->amount) {", "if (0) {"]]
+- id: amount-mismatch-only-pending
+  why: "Chỉ so số tiền khi đơn đang PENDING"
+  replace: [["if (parse_amount(w[2]) != o->amount) {", "if (o->state == PENDING && parse_amount(w[2]) != o->amount) {"]]
+- id: already-word-missing
+  why: "Xác nhận lặp không có chữ ALREADY"
+  replace: [["printf(\"200 OK ORD%04d %s ALREADY\\n\", k, STATE_NAME[result]);", "printf(\"200 OK ORD%04d %s\\n\", k, STATE_NAME[result]);"]]
+- id: repeat-is-conflict
+  why: "Xác nhận lặp cùng kết quả bị coi là ALREADY_FINAL"
+  replace: [["} else if (o->state == result) {", "} else if (0) {"]]
+- id: result-overwrites
+  why: "Kết quả mới ghi đè trạng thái cuối (PAID rồi FAIL thành FAILED)"
+  replace: [["} else if (o->state == PENDING) {\n            o->state = result;", "} else if (o->state != CANCELLED) {\n            o->state = result;"]]
+- id: confirm-cancelled
+  why: "CONFIRM được áp dụng cho đơn đã CANCELLED"
+  replace: [["} else if (o->state == PENDING) {\n            o->state = result;", "} else if (o->state == PENDING || o->state == CANCELLED) {\n            o->state = result;"]]
+- id: list-all-owners
+  why: "LIST hiện cả đơn của người khác"
+  replace: [["            if (strcmp(orders[i].owner, who) != 0) continue;\n", ""]]
+- id: list-none-empty
+  why: "LIST rỗng không in NONE"
+  replace: [["if (first) printf(\"NONE\");", "if (first) (void)0;"]]
+- id: cr-not-stripped
+  why: "Không bỏ '\\r' cuối dòng"
+  replace: [["        if (len && line[len - 1] == '\\r') line[--len] = 0;\n", ""]]
+- id: blank-ignored
+  why: "Dòng trống bị bỏ qua thay vì 400"
+  replace: [["        if (n < 2 || !valid_account(w[0])) {", "        if (n == 0) continue;\n        if (n < 2 || !valid_account(w[0])) {"]]
+- id: order-cap-5000
+  why: "Chỉ chứa 4999 đơn"
+  replace: [["#define MAX_ORDERS 10000", "#define MAX_ORDERS 5000"]]
