@@ -1,0 +1,127 @@
+# Bản sai sinh tự động từ solution.c (xem docs/TEST-DESIGN.md). Mỗi bản phải bị ít nhất một test giết.
+- id: username-min-3
+  why: "Tên đăng nhập tối thiểu 3 ký tự"
+  replace: [["if (len < 4 || len > 32) return false;\n    for (size_t i = 0; i < len; i++)\n        if (!isalnum", "if (len < 3 || len > 32) return false;\n    for (size_t i = 0; i < len; i++)\n        if (!isalnum"]]
+- id: username-max-33
+  why: "Tên đăng nhập tối đa 33 ký tự"
+  replace: [["if (len < 4 || len > 32) return false;\n    for (size_t i = 0; i < len; i++)\n        if (!isalnum", "if (len < 4 || len > 33) return false;\n    for (size_t i = 0; i < len; i++)\n        if (!isalnum"]]
+- id: username-underscore
+  why: "Cho phép dấu gạch dưới trong tên đăng nhập"
+  replace: [["if (!isalnum((unsigned char)username[i])) return false;", "if (!isalnum((unsigned char)username[i]) && username[i] != '_') return false;"]]
+- id: email-max
+  why: "Email tới 255 ký tự"
+  replace: [["if (len < 3 || len >= 255) return false;", "if (len < 3 || len >= 300) return false;"]]
+- id: email-two-at
+  why: "Email có hai dấu @ được nhận"
+  replace: [["at == email || strchr(at + 1, '@') != NULL", "at == email"]]
+- id: email-dot-adjacent-at
+  why: "Dấu chấm ngay sau @ được nhận"
+  replace: [["if (dot == NULL || dot == at + 1 || dot[1] == '\\0') return false;", "if (dot == NULL || dot[1] == '\\0') return false;"]]
+- id: email-dot-last
+  why: "Dấu chấm cuối email được nhận"
+  replace: [["if (dot == NULL || dot == at + 1 || dot[1] == '\\0') return false;", "if (dot == NULL || dot == at + 1) return false;"]]
+- id: email-space
+  why: "Email có khoảng trắng được nhận"
+  replace: [["        if (isspace((unsigned char)email[i])) return false;", "        if (email[i] == '\\n') return false;"]]
+- id: phone-max-21
+  why: "Điện thoại tối đa 21 ký tự"
+  replace: [["if (len > 20) return false;\n    for (size_t i = 0; i < len; i++)\n        if (!isdigit", "if (len > 21) return false;\n    for (size_t i = 0; i < len; i++)\n        if (!isdigit"]]
+- id: phone-plus-anywhere
+  why: "Dấu + được phép ở mọi vị trí"
+  replace: [["!(i == 0 && phone[i] == '+')", "!(phone[i] == '+')"]]
+- id: password-space-allowed
+  why: "Mật khẩu được chứa khoảng trắng"
+  replace: [["if (ch < 0x21 || ch > 0x7E) return false;", "if (ch < 0x20 || ch > 0x7E) return false;"]]
+- id: password-non-ascii-allowed
+  why: "Mật khẩu được chứa ký tự ngoài ASCII"
+  replace: [["if (ch < 0x21 || ch > 0x7E) return false;", "if (ch < 0x21 || ch == 0x7F) return false;"]]
+- id: password-max-129
+  why: "Mật khẩu tối đa 129 ký tự"
+  replace: [["if (password_len > 128 || !is_printable_password(password)) {", "if (password_len > 129 || !is_printable_password(password)) {"]]
+- id: password-min-7
+  why: "Mật khẩu tối thiểu 7 ký tự"
+  replace: [["if (password_len < 8) {", "if (password_len < 7) {"]]
+- id: weak-password-before-format
+  why: "Mật khẩu ngắn được báo trước lỗi định dạng khác"
+  replace: [["    const char *username = fields[2], *email = fields[3], *password = fields[4], *phone = fields[5];\n    if (!is_valid_username(username)", "    const char *username = fields[2], *email = fields[3], *password = fields[4], *phone = fields[5];\n    if (strlen(password) < 8) {\n        send_error(client, request, 204, \"Mật khẩu phải có ít nhất 8 ký tự\");\n        return;\n    }\n    if (!is_valid_username(username)"]]
+- id: email-duplicate-case-sensitive
+  why: "Trùng email phân biệt hoa thường"
+  replace: [["if (strcmp(accounts[i].email, email_lower) == 0) code = 202;", "if (strcmp(accounts[i].email, email) == 0) code = 202;"]]
+- id: username-duplicate-case-insensitive
+  why: "Trùng tên không phân biệt hoa thường"
+  replace: [["if (strcmp(accounts[i].username, username) == 0) {\n            code = 201;", "if (strcasecmp(accounts[i].username, username) == 0) {\n            code = 201;"]]
+- id: duplicate-codes-swapped
+  why: "Trùng tên báo 202"
+  replace: [["            code = 201;\n            break;", "            code = 202;\n            break;"]]
+- id: register-user-id-zero-based
+  why: "user id tính từ 0"
+  replace: [["    char uid[16];\n    snprintf(uid, sizeof(uid), \"%d\", index + 1);\n    const char *extra[] = { uid };", "    char uid[16];\n    snprintf(uid, sizeof(uid), \"%d\", index);\n    const char *extra[] = { uid };"]]
+- id: register-field-count
+  why: "REGISTER nhận 5 trường"
+  replace: [["check_field_count(client, request, field_count, 6)", "check_field_count(client, request, field_count, 5)"]]
+- id: admin-flag-zero
+  why: "Quản trị viên báo is admin = 0"
+  replace: [["accounts[index].is_admin ? \"1\" : \"0\"", "\"0\""]]
+- id: register-allowed-when-authenticated
+  why: "REGISTER dùng được khi đã đăng nhập"
+  replace: [["static void handle_register(client_t *client, const request_t *request, char *fields[], size_t field_count) {\n    if (!check_state(client, request, STATE_READY, STATE_READY)) return;", "static void handle_register(client_t *client, const request_t *request, char *fields[], size_t field_count) {\n    if (!check_state(client, request, STATE_READY, STATE_AUTHENTICATED)) return;"]]
+- id: login-allowed-twice
+  why: "LOGIN dùng được khi đã đăng nhập"
+  replace: [["static void handle_login(client_t *client, const request_t *request, char *fields[], size_t field_count) {\n    if (!check_state(client, request, STATE_READY, STATE_READY)) return;", "static void handle_login(client_t *client, const request_t *request, char *fields[], size_t field_count) {\n    if (!check_state(client, request, STATE_READY, STATE_AUTHENTICATED)) return;"]]
+- id: logout-allowed-when-ready
+  why: "LOGOUT dùng được khi chưa đăng nhập"
+  replace: [["    if (!check_state(client, request, STATE_AUTHENTICATED, STATE_AUTHENTICATED)) return;\n    if (!check_field_count(client, request, field_count, 2)) return;\n    pthread_mutex_lock(&auth_mutex);", "    if (!check_state(client, request, STATE_READY, STATE_AUTHENTICATED)) return;\n    if (!check_field_count(client, request, field_count, 2)) return;\n    pthread_mutex_lock(&auth_mutex);"]]
+- id: password-not-compared
+  why: "Đăng nhập không so mật khẩu"
+  replace: [["if (strcmp(accounts[i].username, username) == 0 && strcmp(accounts[i].password, password) == 0) {", "if (strcmp(accounts[i].username, username) == 0) {"]]
+- id: login-bad-credentials-code
+  why: "Đăng nhập sai trả 201"
+  replace: [["send_error(client, request, 203, \"Sai tên đăng nhập hoặc mật khẩu\");", "send_error(client, request, 201, \"Sai tên đăng nhập hoặc mật khẩu\");"]]
+- id: token-not-valid-after-login
+  why: "Token không được đánh dấu hợp lệ"
+  replace: [["    a->token_valid = true;\n    client->user = index;", "    client->user = index;"]]
+- id: token-not-renewed
+  why: "Không sinh token mới khi đăng nhập"
+  replace: [["    make_token(a->token);\n    a->token_valid = true;", "    if (!a->token_valid) make_token(a->token);\n    a->token_valid = true;"]]
+- id: token-uppercase
+  why: "Token in hoa"
+  replace: [["snprintf(out + i * 2, 3, \"%02x\", bytes[i]);", "snprintf(out + i * 2, 3, \"%02X\", bytes[i]);"]]
+- id: no-kick
+  why: "Đăng nhập nơi mới không đá phiên cũ"
+  replace: [["if (a->owner != NULL && a->owner != client) kick_client(a->owner);", "(void)kick_client;"]]
+- id: kick-without-push
+  why: "Đá phiên cũ nhưng không gửi PUSH"
+  replace: [["        send(old->fd, line, strlen(line), MSG_NOSIGNAL | MSG_DONTWAIT);\n", "        (void)line;\n"]]
+- id: kick-without-shutdown
+  why: "Gửi PUSH nhưng không đóng kết nối cũ (luồng cũ kẹt ở recv)"
+  replace: [["        shutdown(old->fd, SHUT_RDWR);\n", ""]]
+- id: kick-push-text
+  why: "Tin đẩy sai loại"
+  replace: [["\"PUSH|SESSION|KICKED|Tai khoan dang nhap o noi khac\\n\"", "\"PUSH|SESSION|CLOSED|Tai khoan dang nhap o noi khac\\n\""]]
+- id: logout-keeps-token
+  why: "LOGOUT không hủy token"
+  replace: [["        accounts[client->user].token_valid = false;\n        if (accounts[client->user].owner == client) accounts[client->user].owner = NULL;\n    }\n    client->user = -1;\n    pthread_mutex_unlock(&auth_mutex);\n    client->state = STATE_READY;", "        if (accounts[client->user].owner == client) accounts[client->user].owner = NULL;\n    }\n    client->user = -1;\n    pthread_mutex_unlock(&auth_mutex);\n    client->state = STATE_READY;"]]
+- id: logout-keeps-owner
+  why: "LOGOUT không bỏ chủ phiên: đăng nhập lại ở nơi khác đá kết nối không còn đăng nhập"
+  replace: [["        if (accounts[client->user].owner == client) accounts[client->user].owner = NULL;\n    }\n    client->user = -1;\n    pthread_mutex_unlock(&auth_mutex);\n    client->state = STATE_READY;", "    }\n    client->user = -1;\n    pthread_mutex_unlock(&auth_mutex);\n    client->state = STATE_READY;"]]
+- id: resume-ignores-validity
+  why: "RESUME chấp nhận token đã bị hủy"
+  replace: [["if (accounts[i].token_valid && strcmp(accounts[i].token, fields[2]) == 0) {", "if (strcmp(accounts[i].token, fields[2]) == 0 && accounts[i].token[0] != '\\0') {"]]
+- id: resume-bad-code
+  why: "RESUME sai trả 203"
+  replace: [["send_error(client, request, 205, \"Token sai hoặc hết hạn\");", "send_error(client, request, 203, \"Token sai hoặc hết hạn\");"]]
+- id: resume-field-count
+  why: "RESUME nhận 2 trường"
+  replace: [["check_field_count(client, request, field_count, 3)", "check_field_count(client, request, field_count, 2)"]]
+- id: disconnect-keeps-owner
+  why: "Ngắt kết nối không bỏ chủ phiên: con trỏ cũ bị dùng lại cho kết nối khác"
+  replace: [["    if (client->user >= 0 && accounts[client->user].owner == client) accounts[client->user].owner = NULL;\n    client->user = -1;\n    pthread_mutex_unlock(&auth_mutex);\n}", "    client->user = -1;\n    pthread_mutex_unlock(&auth_mutex);\n}"]]
+- id: disconnect-clears-new-owner
+  why: "Phiên bị đá ngắt kết nối làm mất chủ phiên mới"
+  replace: [["if (client->user >= 0 && accounts[client->user].owner == client) accounts[client->user].owner = NULL;\n    client->user = -1;\n    pthread_mutex_unlock(&auth_mutex);\n}", "if (client->user >= 0) accounts[client->user].owner = NULL;\n    client->user = -1;\n    pthread_mutex_unlock(&auth_mutex);\n}"]]
+- id: disconnect-invalidates-token
+  why: "Ngắt kết nối hủy token (RESUME sau rớt mạng không dùng được)"
+  replace: [["if (client->user >= 0 && accounts[client->user].owner == client) accounts[client->user].owner = NULL;", "if (client->user >= 0 && accounts[client->user].owner == client) { accounts[client->user].owner = NULL; accounts[client->user].token_valid = false; }"]]
+- id: auth-no-lock
+  why: "Đăng nhập không khóa và đọc chủ phiên cũ trước khi ghi (hai client cùng tài khoản đua nhau, cả hai đều sống)"
+  replace: [["        pthread_mutex_lock(&auth_mutex);\n        for (int i = 0; i < account_count; i++) {\n            if (strcmp(accounts[i].username, username) == 0 && strcmp(accounts[i].password, password) == 0) {", "        for (int i = 0; i < account_count; i++) {\n            if (strcmp(accounts[i].username, username) == 0 && strcmp(accounts[i].password, password) == 0) {"], ["                break;\n            }\n        }\n        pthread_mutex_unlock(&auth_mutex);\n    }\n    if (found < 0) {\n        send_error(client, request, 203", "                break;\n            }\n        }\n    }\n    if (found < 0) {\n        send_error(client, request, 203"], ["    if (a->owner != NULL && a->owner != client) kick_client(a->owner);\n    a->owner = client;", "    client_t *prev = a->owner;\n    usleep(3000);\n    if (prev != NULL && prev != client) kick_client(prev);\n    a->owner = client;"]]

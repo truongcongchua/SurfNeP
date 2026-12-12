@@ -1,0 +1,10 @@
+id: proj-auth-session
+title: "Dự án: tài khoản và phiên — REGISTER, LOGIN, LOGOUT, RESUME, đá phiên cũ"
+difficulty: hard
+chapter: 4
+topics: [TCP, Session, Authentication, Server Push, Threads, Mutex, Project]
+prerequisites: [proj-log-server]
+ref: "Project đặt vé máy bay, commit #10, #11: server/modules/auth/auth.c — kiểm tra giá trị, một phiên mỗi tài khoản, PUSH|SESSION|KICKED rồi shutdown kết nối cũ, token RESUME"
+type: server
+args: ["{port}", "32", "900", "server.log"]
+test_timeout: 8
