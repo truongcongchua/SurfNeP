@@ -17,18 +17,18 @@ void *memchr(const void *s, int c, size_t n);          // tìm byte c trong n by
 Viết hàm (không viết `main`):
 
 ```c
-int feed(char *buf, int *len, int cap,
-         const char *data, int n,
-         void (*on_line)(const char *line, int len));
+int feed(char *buf, int *buffered_len, int buf_cap,
+         const char *data, int data_len,
+         void (*on_line)(const char *line, int line_len));
 ```
 
-- `buf` là bộ đệm `cap` byte, đang chứa `*len` byte dữ liệu dở (chưa có `'\n'` nào).
-- `data` là `n` byte vừa nhận được (`1 <= n <= 256`), có thể chứa `0x00` và nhiều `'\n'`.
-- Hàm nối `data` vào cuối `buf`, rồi với **mỗi `'\n'`** (theo thứ tự) gọi `on_line(line, L)`:
-  - `line` trỏ tới đầu dòng, `L` là số byte của dòng **không tính `'\n'`** (có thể bằng 0);
-  - `line[L]` phải bằng `'\0'` khi hàm gọi `on_line` (kết thúc dòng bằng `'\0'` thay cho `'\n'`);
+- `buf` là bộ đệm `buf_cap` byte, đang chứa `*buffered_len` byte dữ liệu dở (chưa có `'\n'` nào).
+- `data` là `data_len` byte vừa nhận được (`1 <= data_len <= 256`), có thể chứa `0x00` và nhiều `'\n'`.
+- Hàm nối `data` vào cuối `buf`, rồi với **mỗi `'\n'`** (theo thứ tự) gọi `on_line(line, line_len)`:
+  - `line` trỏ tới đầu dòng, `line_len` là số byte của dòng **không tính `'\n'`** (có thể bằng 0);
+  - `line[line_len]` phải bằng `'\0'` khi hàm gọi `on_line` (kết thúc dòng bằng `'\0'` thay cho `'\n'`);
   - `\r` đứng trước `'\n'` (nếu có) vẫn là một byte của dòng.
-- Sau khi gọi xong, phần byte **sau `'\n'` cuối cùng** (dòng chưa đủ) phải được dời lên **đầu** `buf` và `*len` cập nhật
+- Sau khi gọi xong, phần byte **sau `'\n'` cuối cùng** (dòng chưa đủ) phải được dời lên **đầu** `buf` và `*buffered_len` cập nhật
   đúng số byte đó, để lần gọi sau nối tiếp.
 - Trả về **số dòng** đã gọi `on_line` trong lần này.
 
@@ -46,11 +46,11 @@ LEFT 2 [xy]
 ```
 
 ## Ràng buộc và bộ chấm kiểm tra
-- `cap = 512`. Mỗi dòng dài tối đa 255 byte (không tính `'\n'`), nên bộ đệm không bao giờ đầy.
+- `buf_cap = 512`. Mỗi dòng dài tối đa 255 byte (không tính `'\n'`), nên bộ đệm không bao giờ đầy.
 - Dữ liệu chứa `0x00`, `\r`, mọi giá trị byte khác `'\n'`; dòng rỗng; nhiều dòng trong một mảnh; một dòng chia thành nhiều mảnh; mảnh
   kết thúc đúng tại `'\n'`; mảnh bắt đầu bằng `'\n'`.
 - Tổng dữ liệu tới 600 KB.
-- Bộ chấm kiểm tra `line[L] == '\0'`, giá trị trả về và nội dung phần dư.
+- Bộ chấm kiểm tra `line[line_len] == '\0'`, giá trị trả về và nội dung phần dư.
 
 ## Kiến thức nền
 Sao chép phần dư lên đầu bộ đệm là phép chép giữa hai vùng **chồng lấn** (nguồn nằm ngay sau đích): dùng `memmove`.

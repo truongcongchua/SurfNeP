@@ -1,21 +1,21 @@
 // Lời giải mẫu: memcpy nối vào cuối, memchr tìm '\n', memmove dời phần dư (nguồn và đích chồng lấn).
 #include <string.h>
 
-int feed(char *buf, int *len, int cap, const char *data, int n, void (*on_line)(const char *line, int len)) {
-    (void)cap;
-    memcpy(buf + *len, data, (size_t)n);
-    *len += n;
+int feed(char *buf, int *buffered_len, int buf_cap, const char *data, int data_len, void (*on_line)(const char *line, int line_len)) {
+    (void)buf_cap;
+    memcpy(buf + *buffered_len, data, (size_t)data_len);
+    *buffered_len += data_len;
     int start = 0, lines = 0;
     for (;;) {
-        char *nl = memchr(buf + start, '\n', (size_t)(*len - start));
+        char *nl = memchr(buf + start, '\n', (size_t)(*buffered_len - start));
         if (!nl) break;
-        int L = (int)(nl - (buf + start));
+        int line_len = (int)(nl - (buf + start));
         *nl = 0;
-        on_line(buf + start, L);
+        on_line(buf + start, line_len);
         lines++;
         start = (int)(nl - buf) + 1;
     }
-    memmove(buf, buf + start, (size_t)(*len - start));
-    *len -= start;
+    memmove(buf, buf + start, (size_t)(*buffered_len - start));
+    *buffered_len -= start;
     return lines;
 }
