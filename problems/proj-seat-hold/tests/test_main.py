@@ -377,16 +377,23 @@ def test_expired_is_visible_immediately(ctx):
     a, b = user(ctx, "hien01"), user(ctx, "hien02")
     for rnd in range(8):
         op = ("BOOK", "ORDER", "SEARCH", "SEATMAP")[rnd % 4]
+        got_push = False
         align()
         head, _ = book(a, "ECONOMY", 907, [pax(seat="10E")])
         # chờ tới ngay sau hạn (tính theo giây nguyên): luồng nền (quét mỗi 100 ms) hầu như chưa kịp chạy
-        time.sleep(max(0.0, int(head[4]) + 0.004 - time.time()))
+        time.sleep(max(0.0, int(head[4]) + 0.02 - time.time()))
         if op == "BOOK":
             book(b, "ECONOMY", 907, [pax(seat="10E")])
             time.sleep(1.2)   # đơn của b cũng hết hạn trước vòng sau
             b.expect_push("ORDER", INT, "EXPIRED", INT, REST, timeout=2)
         elif op == "ORDER":
-            a.call("ORDER", head[2], want=[head[2], "BOOKING", "EXPIRED", INT, INT, CODE])
+            id = a.send("ORDER", head[2])
+            f = a.read(2.0)
+            if f[0] == "PUSH":   # luồng nền có thể đẩy tin trước khi phản hồi tới: hợp lệ
+                got_push = True
+                f = a.read(2.0)
+            if f[:3] != ["RES", id, "100"] or f[6] != "EXPIRED":
+                raise Fail(WA, f"ORDER ngay sau hạn: nhận {f!r}, mong đợi trạng thái EXPIRED")
         elif op == "SEARCH":
             want = cat.search("HAN", "SGN", date(1), "", "1", "ECONOMY", "DEPART", "")
             id = b.send("SEARCH", "HAN", "SGN", date(1), "", "1", "ECONOMY", "DEPART", "")
@@ -399,7 +406,8 @@ def test_expired_is_visible_immediately(ctx):
             h = b.expect_any(id, 101)
             if b.expect_rows(id, int(h[0])) != want:
                 raise Fail(WA, "SEATMAP ngay sau khi đơn hết hạn vẫn báo ghế TAKEN")
-        a.expect_push("ORDER", head[2], "EXPIRED", INT, REST, timeout=2)
+        if not got_push:
+            a.expect_push("ORDER", head[2], "EXPIRED", INT, REST, timeout=2)
 
 
 @group("edge")
