@@ -1,0 +1,99 @@
+- id: reads-two-lines
+  why: "Đọc thêm một dòng nữa sau mỗi phản hồi 200 (đoán có phản hồi nhiều dòng)"
+  replace: [["        puts(line);\n        fflush(stdout);\n        if (is_quit) break;", "        puts(line);\n        fflush(stdout);\n        if (strncmp(line, \"200\", 3) == 0 && read_line(client_socket, line)) puts(line);\n        if (is_quit) break;"]]
+- id: reads-greeting
+  why: "Đọc lời chào trước khi gõ lệnh (server không chào)"
+  replace: [["    char line[8192], input[8192];\n", "    char line[8192], input[8192];\n    if (!read_line(client_socket, line)) return 0;\n    puts(line);\n"]]
+- id: no-newline-added
+  why: "Dòng cuối không có '\\n' được gửi nguyên"
+  replace: [["        if (input[n - 1] != '\\n') {  // dòng cuối không có '\\n'\n            input[n++] = '\\n';\n            input[n] = 0;\n        }\n", ""]]
+- id: quit-prefix
+  why: "Coi mọi dòng bắt đầu bằng QUIT là QUIT"
+  replace: [["int is_quit = strcmp(input, \"QUIT\") == 0;", "int is_quit = strncmp(input, \"QUIT\", 4) == 0;"]]
+- id: quit-case-insensitive
+  why: "QUIT không phân biệt hoa thường"
+  replace: [["int is_quit = strcmp(input, \"QUIT\") == 0;", "int is_quit = strcasecmp(input, \"QUIT\") == 0;"]]
+- id: quit-not-exit
+  why: "Không thoát sau phản hồi QUIT (chờ tiếp stdin)"
+  replace: [["        if (is_quit) break;  // QUIT xong: không chờ thêm lệnh\n", ""]]
+- id: skip-blank-lines
+  why: "Bỏ qua dòng trống thay vì gửi cho server"
+  replace: [["        size_t n = strlen(input);\n", "        size_t n = strlen(input);\n        if (input[0] == '\\n') continue;\n"]]
+- id: connect-error-exit-0
+  why: "Không kết nối được vẫn thoát mã 0"
+  replace: [["        exit(EXIT_FAILURE);", "        exit(0);"]]
+- id: server-close-not-exit
+  why: "Server đóng khi đang đợi phản hồi thường thì không thoát (chờ tiếp stdin)"
+  replace: [["        if (!read_line(client_socket, line)) break;  // server đóng\n", "        if (!read_line(client_socket, line)) continue;\n"]]
+- id: wait-not-implemented
+  why: "Dòng WAIT được gửi nguyên văn như lệnh thường"
+  replace: [["if (parse_wait(input, code, &wait_n)) {", "if (0 && parse_wait(input, code, &wait_n)) {"]]
+- id: wait-line-also-sent
+  why: "Gửi cả dòng WAIT cho server trước khi hỏi STATUS"
+  replace: [["            char query[32];\n", "            send(client_socket, input, n - 1, 0);\n            send(client_socket, \"\\n\", 1, 0);\n            char query[32];\n"]]
+- id: wait-no-sleep
+  why: "Hỏi dồn dập, không ngủ giữa hai lần hỏi"
+  replace: [["                polls++;\n                sleep(1);", "                polls++;"]]
+- id: wait-sleep-2
+  why: "Ngủ 2 giây giữa hai lần hỏi"
+  replace: [["                sleep(1);", "                sleep(2);"]]
+- id: wait-initial-sleep
+  why: "Ngủ 1 giây trước lần hỏi đầu tiên"
+  replace: [["            for (;;) {\n                send(client_socket, query", "            sleep(1);\n            for (;;) {\n                send(client_socket, query"]]
+- id: wait-sleeps-after-final
+  why: "Vẫn ngủ 1 giây sau khi đã có kết quả cuối"
+  replace: [["            if (!ok) break;  // server đóng giữa lúc chờ\n            puts(line);", "            if (!ok) break;  // server đóng giữa lúc chờ\n            sleep(1);\n            puts(line);"]]
+- id: wait-prints-every-reply
+  why: "In cả các phản hồi PENDING trung gian"
+  replace: [["                if (!is_pending(line) || polls >= wait_n) break;", "                if (is_pending(line) && polls < wait_n) puts(line);\n                fflush(stdout);\n                if (!is_pending(line) || polls >= wait_n) break;"]]
+- id: wait-one-poll-too-few
+  why: "Hỏi ít hơn một lần so với n"
+  replace: [["if (!is_pending(line) || polls >= wait_n) break;", "if (!is_pending(line) || polls >= wait_n - 1) break;"]]
+- id: wait-one-poll-too-many
+  why: "Hỏi nhiều hơn một lần so với n"
+  replace: [["if (!is_pending(line) || polls >= wait_n) break;", "if (!is_pending(line) || polls > wait_n) break;"]]
+- id: wait-never-gives-up
+  why: "Hỏi mãi tới khi hết PENDING, bỏ qua giới hạn n"
+  replace: [["if (!is_pending(line) || polls >= wait_n) break;", "if (!is_pending(line)) break;"]]
+- id: wait-stops-only-on-paid
+  why: "Chỉ dừng khi PAID (FAILED, lỗi... vẫn hỏi tiếp)"
+  replace: [["if (!is_pending(line) || polls >= wait_n) break;", "if (strstr(line, \" PAID \") || polls >= wait_n) break;"]]
+- id: pending-any-first-token
+  why: "Không kiểm tra thành phần đầu là 200"
+  replace: [["return k == 4 && !strcmp(t[0], \"200\") && !strcmp(t[1], \"OK\") && !strcmp(t[3], \"PENDING\");", "return k == 4 && !strcmp(t[3], \"PENDING\");"]]
+- id: pending-substring
+  why: "Coi là PENDING nếu dòng chứa chữ PENDING ở đâu đó"
+  replace: [["return k == 4 && !strcmp(t[0], \"200\") && !strcmp(t[1], \"OK\") && !strcmp(t[3], \"PENDING\");", "return k > 0 && strstr(resp, \"PENDING\") != NULL;"]]
+- id: pending-needs-amount
+  why: "Chỉ coi là PENDING khi có đủ 5 thành phần (có số tiền)"
+  replace: [["return k == 4 && !strcmp(t[0], \"200\") && !strcmp(t[1], \"OK\") && !strcmp(t[3], \"PENDING\");", "return k == 4 && !strcmp(t[0], \"200\") && !strcmp(t[1], \"OK\") && !strcmp(t[3], \"PENDING\") && strchr(resp + strlen(t[0]) + strlen(t[1]) + strlen(t[2]) + strlen(t[3]) + 3, ' ') != NULL;"]]
+- id: wait-case-insensitive
+  why: "WAIT không phân biệt hoa thường"
+  replace: [["strncmp(line, \"WAIT ORD\", 8) != 0) return 0;", "strncasecmp(line, \"WAIT ORD\", 8) != 0) return 0;"]]
+- id: wait-code-letters-ok
+  why: "Mã có chữ cái sau ORD vẫn được chấp nhận"
+  replace: [["if (line[i] < '0' || line[i] > '9') return 0;\n    if (line[12]", "if (line[i] < '0') return 0;\n    if (line[12]"]]
+- id: wait-no-separator-check
+  why: "Không kiểm tra dấu cách sau mã"
+  replace: [["    if (line[12] != ' ') return 0;\n", ""]]
+- id: wait-leading-zero-ok
+  why: "n có số 0 đứng đầu vẫn hợp lệ (03)"
+  replace: [["if (p[0] < '1' || p[0] > '9') return 0;", "if (p[0] < '0' || p[0] > '9') return 0;"]]
+- id: wait-n-max-99
+  why: "n tối đa 99 thay vì 60"
+  replace: [["if (v < 1 || v > 60) return 0;", "if (v < 1 || v > 99) return 0;"]]
+- id: wait-n-max-59
+  why: "n tối đa 59 thay vì 60"
+  replace: [["if (v < 1 || v > 60) return 0;", "if (v < 1 || v > 59) return 0;"]]
+- id: wait-n-three-digits-ok
+  why: "n có ba chữ số vẫn đọc (100 -> 10)"
+  replace: [["if (p[1] < '0' || p[1] > '9' || p[2] != 0) return 0;", "if (p[1] < '0' || p[1] > '9') return 0;"]]
+- id: wait-code-copy-wrong
+  why: "STATUS gửi đi luôn dùng mã ORD0001"
+  replace: [["    memcpy(code, line + 5, 7);", "    memcpy(code, \"ORD0001\", 7);"]]
+- id: wait-server-close-continues
+  why: "Server đóng giữa lúc WAIT mà client vẫn tiếp tục vòng đọc stdin"
+  replace: [["            if (!ok) break;  // server đóng giữa lúc chờ", "            if (!ok) continue;  // server đóng giữa lúc chờ"]]
+- id: wait-prints-on-close
+  why: "Server đóng giữa lúc WAIT: in dòng cuối cùng nhận được"
+  replace: [["            if (!ok) break;  // server đóng giữa lúc chờ", "            if (!ok) {\n                puts(line);\n                break;\n            }"]]

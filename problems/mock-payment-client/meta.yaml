@@ -1,0 +1,11 @@
+id: mock-payment-client
+title: "Thi thử 9: Cổng thanh toán đơn hàng qua TCP Socket (client)"
+difficulty: medium
+chapter: 3
+topics: [TCP, Client, Stream Framing, Protocol Design, Polling]
+prerequisites: [mock-parking-client]
+ref: "Đề thi thử giữa kỳ Lập trình mạng (cổng thanh toán đơn hàng) — phần client, test ẩn; dự án đặt vé máy bay: client hỏi trạng thái đơn sau khi mở VNPAY (plan #29)"
+type: client
+test_timeout: 10
+hide_details: true
+exam_minutes: 120
