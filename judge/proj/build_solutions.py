@@ -19,6 +19,7 @@ HOLD = SEARCH | {"HOLD"}
 NOTIFY = HOLD | {"NOTIFY"}
 HTTP = HOLD | {"HTTP"}
 IPN = HTTP | {"SIGN", "IPN_ONLY"}
+FULL = NOTIFY | {"HTTP", "SIGN"}
 
 FEATURES = {
     "proj-hello-server": set(),
@@ -29,6 +30,7 @@ FEATURES = {
     "proj-notify": NOTIFY,
     "proj-http-listener": HTTP,
     "proj-ipn": IPN,
+    "proj-mini-server": FULL,
 }
 
 DIRECTIVE = re.compile(r"^\s*//#(if|else|endif)\b\s*(.*)$")
