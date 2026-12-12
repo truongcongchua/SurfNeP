@@ -1,0 +1,16 @@
+FEED 0 free=4099
+FEED 0 free=4097
+LINE len=4093 hash=8cd01dd193f7108a head=aaaaaaaaaaaaaaaaaaaaaaaa
+NEED free=8192
+FEED 0 free=4098
+FEED 0 free=4096
+LINE len=4094 hash=3cb3961e6cd1bf51 head=aaaaaaaaaaaaaaaaaaaaaaaa
+NEED free=8192
+FEED 0 free=4097
+FEED 0 free=4095
+TOOLONG
+NEED free=8192
+FEED 0 free=4098
+FEED 0 free=4096
+LINE len=4095 hash=f6e771b2e8682954 head=aaaaaaaaaaaaaaaaaaaaaaaa
+NEED free=8192

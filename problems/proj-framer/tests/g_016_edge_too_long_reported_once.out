@@ -1,0 +1,9 @@
+FEED 0 free=3192
+TOOLONG
+NEED free=8192
+NEED free=8192
+FEED 0 free=8092
+NEED free=8192
+FEED 0 free=8188
+LINE len=2 hash=9bce5400c6789a9d head=ok
+NEED free=8192

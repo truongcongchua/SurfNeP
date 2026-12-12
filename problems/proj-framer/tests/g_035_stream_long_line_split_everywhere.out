@@ -1,0 +1,6 @@
+LINE len=4095 hash=f6e745b2e867de90 head=aaaaaaaaaaaaaaaaaaaaaaaa
+LINE len=1 hash=44bd89d473cd9753 head=b
+LINE len=1 hash=44bd89d473cd9753 head=b
+TOOLONG
+LINE len=1 hash=44bd8fd473cda185 head=d
+NEED free=8192

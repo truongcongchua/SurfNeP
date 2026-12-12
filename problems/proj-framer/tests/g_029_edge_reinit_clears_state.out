@@ -1,0 +1,10 @@
+FEED 0 free=3192
+TOOLONG
+NEED free=8192
+FEED 0 free=8186
+LINE len=5 hash=005a0d15131ec7a1 head=hello
+NEED free=8192
+FEED 0 free=8189
+FEED 0 free=8190
+LINE len=1 hash=44bda3d473cdc381 head=x
+NEED free=8192

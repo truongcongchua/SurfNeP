@@ -1,0 +1,9 @@
+FEED 0 free=8188
+LINE len=2 hash=9babf200c65b0db1 head=a\r
+NEED free=8192
+FEED 0 free=8187
+LINE len=3 hash=d7a4ce5107e192f5 head=b\r\r
+NEED free=8192
+FEED 0 free=8189
+LINE len=1 hash=44bd36d473cd0a4a head=\r
+NEED free=8192

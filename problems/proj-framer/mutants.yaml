@@ -1,0 +1,73 @@
+# Bản sai sinh tự động từ solution.c (xem docs/TEST-DESIGN.md). Mỗi bản phải bị ít nhất một test giết.
+- id: free-size-minus-one
+  why: "free_size trừ thừa 1"
+  replace: [["return RECV_BUFFER_SIZE - framer->buffered_length;", "return RECV_BUFFER_SIZE - framer->buffered_length - 1;"]]
+- id: feed-rejects-exact-fit
+  why: "feed từ chối khi data_size đúng bằng chỗ trống"
+  replace: [["if (data_size > framer_free_size(framer)) return", "if (data_size >= framer_free_size(framer)) return"]]
+- id: feed-unchecked
+  why: "feed không kiểm tra chỗ trống (ghi tràn bộ đệm)"
+  replace: [["    if (data_size > framer_free_size(framer)) return STATUS_TRUNCATED;\n", ""]]
+- id: feed-accepts-partial
+  why: "feed vượt chỗ trống thì nhận phần vừa rồi báo lỗi"
+  replace: [["    if (data_size > framer_free_size(framer)) return STATUS_TRUNCATED;\n", "    if (data_size > framer_free_size(framer)) {\n        size_t room = framer_free_size(framer);\n        memcpy(framer->buffer + framer->buffered_length, data, room);\n        framer->buffered_length += room;\n        return STATUS_TRUNCATED;\n    }\n"]]
+- id: window-unbounded
+  why: "Tìm LF trong cả bộ đệm: nhận dòng dài hơn 4095 byte"
+  replace: [["    if (search_size > MAX_LINE_SIZE) search_size = MAX_LINE_SIZE;\n", ""]]
+- id: window-one-short
+  why: "Cửa sổ tìm LF ngắn 1 byte: dòng 4095 byte bị coi là quá dài"
+  replace: [["if (search_size > MAX_LINE_SIZE) search_size = MAX_LINE_SIZE;", "if (search_size > MAX_LINE_SIZE - 1) search_size = MAX_LINE_SIZE - 1;"]]
+- id: window-one-long
+  why: "Cửa sổ tìm LF dài thêm 1 byte: dòng 4096 byte được nhận"
+  replace: [["if (search_size > MAX_LINE_SIZE) search_size = MAX_LINE_SIZE;", "if (search_size > MAX_LINE_SIZE + 1) search_size = MAX_LINE_SIZE + 1;"]]
+- id: too-long-waits-one-more
+  why: "Chờ thêm một byte mới báo dòng quá dài"
+  replace: [["if (framer->buffered_length < MAX_LINE_SIZE) return FRAMER_NEED_MORE_DATA;", "if (framer->buffered_length <= MAX_LINE_SIZE) return FRAMER_NEED_MORE_DATA;"]]
+- id: too-long-reported-early
+  why: "Báo quá dài khi mới có 4095 byte chưa LF"
+  replace: [["if (framer->buffered_length < MAX_LINE_SIZE) return FRAMER_NEED_MORE_DATA;", "if (framer->buffered_length < MAX_LINE_SIZE - 1) return FRAMER_NEED_MORE_DATA;"]]
+- id: no-discard-flag
+  why: "Không nhớ đang bỏ dòng quá dài: phần đến sau bị coi là dòng mới"
+  replace: [["        framer->is_discarding_long_line = true;\n        discard_through_newline(framer);", "        discard_through_newline(framer);"]]
+- id: discard-keeps-bytes
+  why: "Chưa thấy LF mà không bỏ byte đã nhận"
+  replace: [["        framer->buffered_length = 0;\n        return false;", "        return false;"]]
+- id: discard-keeps-lf
+  why: "Bỏ dòng quá dài nhưng để lại LF (sinh dòng rỗng giả)"
+  replace: [["remove_leading_bytes(framer, (size_t)(newline - framer->buffer) + 1);\n    framer->is_discarding_long_line = false;", "remove_leading_bytes(framer, (size_t)(newline - framer->buffer));\n    framer->is_discarding_long_line = false;"]]
+- id: discard-flag-never-cleared
+  why: "Bỏ dòng quá dài xong vẫn giữ cờ bỏ"
+  replace: [["    framer->is_discarding_long_line = false;\n    return true;", "    return true;"]]
+- id: discarding-reports-again
+  why: "Đang bỏ dòng dài mà báo TOO_LONG lần nữa thay vì NEED_MORE_DATA"
+  replace: [["if (!discard_through_newline(framer)) return FRAMER_NEED_MORE_DATA;", "if (!discard_through_newline(framer)) return FRAMER_LINE_TOO_LONG;"]]
+- id: strip-always
+  why: "Bỏ CR kể cả khi strip_cr = false"
+  replace: [["if (framer->strip_cr && length > 0", "if (length > 0"]]
+- id: strip-all-cr
+  why: "Bỏ mọi CR liền trước LF thay vì một"
+  replace: [["if (framer->strip_cr && length > 0", "while (framer->strip_cr && length > 0"]]
+- id: strip-underflow
+  why: "Không kiểm tra length > 0 trước khi nhìn byte trước LF"
+  replace: [["if (framer->strip_cr && length > 0 && framer->buffer[length - 1]", "if (framer->strip_cr && framer->buffer[length - 1]"]]
+- id: lf-not-consumed
+  why: "Không bỏ LF khỏi bộ đệm sau khi trả dòng"
+  replace: [["size_t consumed = length + 1;   // tính cả LF", "size_t consumed = length;"]]
+- id: consumed-after-strip
+  why: "Tính số byte bỏ sau khi đã trừ CR: để lại LF"
+  replace: [["    if (framer->strip_cr && length > 0 && framer->buffer[length - 1] == '\\r') length--;", "    if (framer->strip_cr && length > 0 && framer->buffer[length - 1] == '\\r') { length--; consumed--; }"]]
+- id: no-terminator
+  why: "Quên '\\0' cuối dòng"
+  replace: [["    line[length] = '\\0';\n", ""]]
+- id: line-length-includes-lf
+  why: "line_length tính cả LF"
+  replace: [["*line_length = length;", "*line_length = length + 1;"]]
+- id: init-keeps-buffer
+  why: "init không xóa bộ đệm"
+  replace: [["    framer->buffered_length = 0;\n    framer->is_discarding_long_line = false;\n    framer->strip_cr = strip_cr;", "    framer->is_discarding_long_line = false;\n    framer->strip_cr = strip_cr;"]]
+- id: init-keeps-discard-flag
+  why: "init không xóa cờ đang bỏ dòng dài"
+  replace: [["    framer->buffered_length = 0;\n    framer->is_discarding_long_line = false;\n    framer->strip_cr = strip_cr;", "    framer->buffered_length = 0;\n    framer->strip_cr = strip_cr;"]]
+- id: init-ignores-strip
+  why: "init không ghi nhớ strip_cr"
+  replace: [["    framer->strip_cr = strip_cr;\n", ""]]

@@ -1,0 +1,10 @@
+id: proj-framer
+title: "Dự án: framer.c — tách dòng từ luồng byte TCP"
+difficulty: medium
+chapter: 4
+topics: [Stream Framing, TCP, Buffer, Project]
+prerequisites: [proj-codec]
+ref: "Project đặt vé máy bay, commit #7: common/framer.c (bộ đệm 8192, dòng tối đa 4096 byte tính cả LF, dòng quá dài báo một lần rồi bỏ tới LF, bỏ CR ở server)"
+type: function
+test_timeout: 8
+concepts: [tcp-stream, protocol-design]

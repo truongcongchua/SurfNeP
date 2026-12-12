@@ -1,0 +1,6 @@
+FEED 0 free=4192
+FEED 0 free=0
+TOOLONG
+NEED free=8192
+FEED 0 free=8191
+NEED free=8192
