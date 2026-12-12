@@ -1,0 +1,2 @@
+ENC 0 Cha+thanh+toan
+BUILD 0 https://sandbox.vnpayment.vn/paymentv2/vpcpay.html?vnp_Amount=250000000&vnp_Command=pay&vnp_CreateDate=20261215090140&vnp_CurrCode=VND&vnp_ExpireDate=20261215091640&vnp_IpAddr=127.0.0.1&vnp_Locale=vn&vnp_OrderInfo=Thanh+toan+d&vnp_OrderType=other&vnp_ReturnUrl=http%3A%2F%2Flocalhost%3A8081%2Fvnpay%2Freturn&vnp_TmnCode=ABC12345&vnp_TxnRef=55-1797300100&vnp_Version=2.1.0&vnp_SecureHash=a985157a4e6718c73a00c4ced8d81f776e4b4ed343d84cab8b242f2e6c887b89602feba20a541bfa2fbd176d0e02010c02499aef3306f6d6dcadd8265a5772e9

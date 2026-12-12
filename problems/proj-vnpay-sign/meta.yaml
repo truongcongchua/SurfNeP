@@ -1,0 +1,10 @@
+id: proj-vnpay-sign
+title: "Dự án: ký và kiểm tra URL thanh toán VNPAY (HMAC-SHA512)"
+difficulty: medium
+chapter: 4
+topics: [Security, HMAC, URL Encoding, Payment, Project]
+prerequisites: [proj-codec]
+ref: "Project đặt vé máy bay, commit #20: ký URL VNPAY (tham số sắp xếp, urlencode kiểu PHP, HMAC-SHA512) và kiểm tra chữ ký của IPN (vnpay-readiness.md)"
+type: function
+test_timeout: 6
+concepts: [protocol-design]

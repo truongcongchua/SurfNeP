@@ -1,0 +1,3 @@
+BUILD 4096 ABC12345 SECRETKEYSECRETKEYSECRETKEY123456 https://sandbox.vnpayment.vn/paymentv2/vpcpay.html http://localhost:8081/vnpay/return 900 55 2500000 1797300100 127.0.0.1 .
+BUILD 4096 ABC12345 SECRETKEYSECRETKEYSECRETKEY123456 https://sandbox.vnpayment.vn/paymentv2/vpcpay.html http://localhost:8081/vnpay/return 900 55 2500000 1797300100 127.0.0.1 78
+BUILD 4096 ABC12345 SECRETKEYSECRETKEYSECRETKEY123456 https://sandbox.vnpayment.vn/paymentv2/vpcpay.html http://localhost:8081/vnpay/return 900 55 2500000 1797300100 127.0.0.1 202020

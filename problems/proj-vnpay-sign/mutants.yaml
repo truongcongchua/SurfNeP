@@ -1,0 +1,85 @@
+# Bản sai sinh tự động từ solution.c (xem docs/TEST-DESIGN.md). Mỗi bản phải bị ít nhất một test giết.
+- id: encode-dot-escaped
+  why: "Dấu '.' bị mã hóa"
+  replace: [["|| c == '-' || c == '_' || c == '.';", "|| c == '-' || c == '_';"]]
+- id: encode-dash-escaped
+  why: "Dấu '-' bị mã hóa"
+  replace: [["|| c == '-' || c == '_' || c == '.';", "|| c == '_' || c == '.';"]]
+- id: encode-underscore-escaped
+  why: "Dấu '_' bị mã hóa"
+  replace: [["|| c == '-' || c == '_' || c == '.';", "|| c == '-' || c == '.';"]]
+- id: encode-tilde-plain
+  why: "Dấu '~' giữ nguyên (kiểu rawurlencode, không phải urlencode của PHP)"
+  replace: [["|| c == '-' || c == '_' || c == '.';", "|| c == '-' || c == '_' || c == '.' || c == '~';"]]
+- id: encode-space-percent20
+  why: "Khoảng trắng thành %20 thay vì '+'"
+  replace: [["        size_t need = plain || c == ' ' ? 1 : 3;", "        size_t need = plain ? 1 : 3;"]]
+- id: encode-lowercase-hex
+  why: "Hex thường"
+  replace: [["snprintf(out + length, 4, \"%%%02X\", c);", "snprintf(out + length, 4, \"%%%02x\", c);"]]
+- id: encode-size-off-by-one
+  why: "Kết quả chạm sát cuối bộ đệm (thiếu chỗ cho \\0)"
+  replace: [["if (length + need >= out_size) return VNPAY_TRUNCATED;", "if (length + need > out_size) return VNPAY_TRUNCATED;"]]
+- id: encode-zero-size
+  why: "Không kiểm tra out_size = 0"
+  replace: [["    if (out_size == 0) return VNPAY_TRUNCATED;\n    for (; *in != '\\0'; in++) {", "    for (; *in != '\\0'; in++) {"]]
+- id: timezone-utc
+  why: "Giờ tạo tính theo UTC thay vì giờ Việt Nam"
+  replace: [["(time_t)(unix_time + 7 * 3600);", "(time_t)(unix_time);"]]
+- id: expire-missing-hold
+  why: "vnp_ExpireDate bằng vnp_CreateDate"
+  replace: [["format_stamp(created_at + cfg->hold_seconds, expires);", "format_stamp(created_at, expires);"]]
+- id: amount-not-times-100
+  why: "vnp_Amount không nhân 100"
+  replace: [["snprintf(amount_text, sizeof(amount_text), \"%ld\", amount * 100);", "snprintf(amount_text, sizeof(amount_text), \"%ld\", amount);"]]
+- id: txnref-format
+  why: "vnp_TxnRef chỉ có mã đơn"
+  replace: [["snprintf(txn_ref, sizeof(txn_ref), \"%ld-%ld\", order_id, created_at);", "snprintf(txn_ref, sizeof(txn_ref), \"%ld\", order_id);"]]
+- id: amount-zero-allowed
+  why: "amount = 0 được nhận"
+  replace: [["if (order_id < 1 || amount < 1 || amount > 9999999999L) return VNPAY_INVALID_VALUE;", "if (order_id < 1 || amount < 0 || amount > 9999999999L) return VNPAY_INVALID_VALUE;"]]
+- id: amount-upper-unchecked
+  why: "Không giới hạn amount trên"
+  replace: [["if (order_id < 1 || amount < 1 || amount > 9999999999L) return VNPAY_INVALID_VALUE;", "if (order_id < 1 || amount < 1) return VNPAY_INVALID_VALUE;"]]
+- id: order-zero-allowed
+  why: "order_id = 0 được nhận"
+  replace: [["if (order_id < 1 || amount < 1 || amount > 9999999999L) return VNPAY_INVALID_VALUE;", "if (order_id < 0 || amount < 1 || amount > 9999999999L) return VNPAY_INVALID_VALUE;"]]
+- id: sort-descending
+  why: "Tham số sắp xếp giảm dần"
+  replace: [["return strcmp(((const param_t *)a)->key, ((const param_t *)b)->key);", "return strcmp(((const param_t *)b)->key, ((const param_t *)a)->key);"]]
+- id: empty-values-signed
+  why: "Tham số rỗng vẫn được ký (vnp_OrderInfo=)"
+  replace: [["        if (params[i].value[0] == '\\0') continue;\n", ""]]
+- id: build-size-off-by-one
+  why: "URL chạm sát cuối bộ đệm (thiếu \\0)"
+  replace: [["if (needed > out_size) status = VNPAY_TRUNCATED;", "if (needed > out_size + 1) status = VNPAY_TRUNCATED;"]]
+- id: build-size-strict
+  why: "URL vừa khít bộ đệm bị từ chối"
+  replace: [["if (needed > out_size) status = VNPAY_TRUNCATED;", "if (needed >= out_size) status = VNPAY_TRUNCATED;"]]
+- id: hash-uppercase
+  why: "Chữ ký in hoa"
+  replace: [["snprintf(out + i * 2, 3, \"%02x\", bytes[i]);", "snprintf(out + i * 2, 3, \"%02X\", bytes[i]);"]]
+- id: hash-secret-truncated
+  why: "Khóa HMAC bị cụt 1 byte"
+  replace: [["hmac_sha512((const unsigned char *)cfg->secret, strlen(cfg->secret),", "hmac_sha512((const unsigned char *)cfg->secret, strlen(cfg->secret) - 1,"]]
+- id: verify-hash-case-sensitive
+  why: "Chữ ký so phân biệt hoa thường"
+  replace: [["result = strcasecmp(hex, hash) == 0;", "result = strcmp(hex, hash) == 0;"]]
+- id: verify-hash-type-signed
+  why: "vnp_SecureHashType bị đưa vào dữ liệu ký"
+  replace: [["        else if (strcmp(params[i].key, \"vnp_SecureHashType\") != 0) params[kept++] = params[i];", "        else params[kept++] = params[i];"]]
+- id: verify-duplicates-allowed
+  why: "Khóa trùng được chấp nhận"
+  replace: [["            if (strcmp(params[i].key, cursor) == 0) ok = false;   // khóa trùng: mập mờ nên từ chối", "            (void)i;"]]
+- id: verify-plus-not-decoded
+  why: "'+' không được giải thành khoảng trắng"
+  replace: [["        if (*src == '+') {\n            *dst++ = ' ';\n            src++;\n        }\n        else if (*src == '%') {", "        if (0) {\n        }\n        else if (*src == '%') {"]]
+- id: verify-bad-percent-ok
+  why: "% hỏng được bỏ qua"
+  replace: [["            if (!isxdigit((unsigned char)src[1]) || !isxdigit((unsigned char)src[2])) return false;", "            if (!isxdigit((unsigned char)src[1]) || !isxdigit((unsigned char)src[2])) {\n                *dst++ = *src++;\n                continue;\n            }"]]
+- id: verify-percent00-ok
+  why: "%00 được chấp nhận"
+  replace: [["            if (v == 0) return false;\n", ""]]
+- id: verify-no-equals-ok
+  why: "Tham số không có '=' được chấp nhận"
+  replace: [["        if (eq == NULL) {\n            ok = false;\n            break;\n        }\n        *eq = '\\0';", "        if (eq == NULL) {\n            if (amp == NULL) break;\n            cursor = amp + 1;\n            continue;\n        }\n        *eq = '\\0';"]]
