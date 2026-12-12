@@ -1,0 +1,148 @@
+# Bản sai sinh tự động từ solution.c (xem docs/TEST-DESIGN.md). Mỗi bản phải bị ít nhất một test giết.
+- id: three-hours-exclusive
+  why: "Chuyến còn đúng 3 giờ bị loại"
+  replace: [["if (fl->depart < flight_now() + 3 * 3600) return false;", "if (fl->depart <= flight_now() + 3 * 3600) return false;"]]
+- id: two-hours-enough
+  why: "Chỉ cần còn 2 giờ"
+  replace: [["if (fl->depart < flight_now() + 3 * 3600) return false;", "if (fl->depart < flight_now() + 2 * 3600) return false;"]]
+- id: no-time-check
+  why: "Không kiểm tra thời gian còn lại"
+  replace: [["    if (fl->depart < flight_now() + 3 * 3600) return false;\n", ""]]
+- id: delayed-excluded
+  why: "Chuyến DELAYED bị loại"
+  replace: [["if (strcmp(fl->status, \"SCHEDULED\") != 0 && strcmp(fl->status, \"DELAYED\") != 0) return false;", "if (strcmp(fl->status, \"SCHEDULED\") != 0) return false;"]]
+- id: all-statuses
+  why: "Không lọc theo trạng thái chuyến"
+  replace: [["    if (strcmp(fl->status, \"SCHEDULED\") != 0 && strcmp(fl->status, \"DELAYED\") != 0) return false;\n", ""]]
+- id: rescheduled-allowed
+  why: "Chuyến RESCHEDULED được bán"
+  replace: [["strcmp(fl->status, \"DELAYED\") != 0) return false;", "strcmp(fl->status, \"DELAYED\") != 0 && strcmp(fl->status, \"RESCHEDULED\") != 0) return false;"]]
+- id: day-utc
+  why: "Ngày của chuyến tính theo UTC thay vì giờ Việt Nam"
+  replace: [["(fl->depart + 25200) / 86400 != day", "fl->depart / 86400 != day"]]
+- id: today-utc
+  why: "Hôm nay tính theo UTC"
+  replace: [["return (flight_now() + 25200) / 86400;", "return flight_now() / 86400;"]]
+- id: today-excluded
+  why: "Ngày hôm nay bị coi là quá khứ"
+  replace: [["parse_date(fields[4], &day_out) && day_out >= today_vn()", "parse_date(fields[4], &day_out) && day_out > today_vn()"]]
+- id: past-allowed
+  why: "Cho tìm ngày quá khứ"
+  replace: [["parse_date(fields[4], &day_out) && day_out >= today_vn()", "parse_date(fields[4], &day_out)"]]
+- id: compare-past-allowed
+  why: "COMPARE cho ngày quá khứ"
+  replace: [["parse_date(fields[4], &day) && day >= today_vn()", "parse_date(fields[4], &day)"]]
+- id: return-before-out-allowed
+  why: "Ngày về trước ngày đi được nhận"
+  replace: [["(parse_date(fields[5], &day_ret) && day_ret >= day_out)", "parse_date(fields[5], &day_ret)"]]
+- id: return-same-day-rejected
+  why: "Ngày về bằng ngày đi bị từ chối"
+  replace: [["(parse_date(fields[5], &day_ret) && day_ret >= day_out)", "(parse_date(fields[5], &day_ret) && day_ret > day_out)"]]
+- id: same-airport-allowed
+  why: "Điểm đi trùng điểm đến được nhận"
+  replace: [["is_airport(from) && is_airport(to) && strcmp(from, to) != 0 && parse_date", "is_airport(from) && is_airport(to) && parse_date"]]
+- id: lowercase-airport
+  why: "Mã sân bay chữ thường được nhận"
+  replace: [["return strlen(s) == 3 && isupper((unsigned char)s[0]) && isupper((unsigned char)s[1]) && isupper((unsigned char)s[2]);", "return strlen(s) == 3 && isalpha((unsigned char)s[0]) && isalpha((unsigned char)s[1]) && isalpha((unsigned char)s[2]);"]]
+- id: passengers-ten
+  why: "Số khách tới 10"
+  replace: [["if (strlen(s) != 1 || s[0] < '1' || s[0] > '9') return false;", "if (strlen(s) > 2 || s[0] < '1' || s[0] > '9') return false;"]]
+- id: passengers-zero
+  why: "Số khách 0 được nhận"
+  replace: [["if (strlen(s) != 1 || s[0] < '1' || s[0] > '9') return false;", "if (strlen(s) != 1 || s[0] < '0' || s[0] > '9') return false;"]]
+- id: free-seats-strict
+  why: "Cần nhiều ghế trống hơn số khách"
+  replace: [["return free_seats(fl, business) >= n;", "return free_seats(fl, business) > n;"]]
+- id: free-seats-any
+  why: "Chỉ cần còn một ghế"
+  replace: [["return free_seats(fl, business) >= n;", "return free_seats(fl, business) >= 1;"]]
+- id: economy-first-row
+  why: "Hàng ghế phổ thông bắt đầu từ 11"
+  replace: [["snprintf(out, 8, \"%d%c\", (k - 1) / 6 + 10, \"ABCDEF\"[(k - 1) % 6]);", "snprintf(out, 8, \"%d%c\", (k - 1) / 6 + 11, \"ABCDEF\"[(k - 1) % 6]);"]]
+- id: economy-letters
+  why: "Hàng phổ thông chỉ 5 ghế"
+  replace: [["snprintf(out, 8, \"%d%c\", (k - 1) / 6 + 10, \"ABCDEF\"[(k - 1) % 6]);", "snprintf(out, 8, \"%d%c\", (k - 1) / 5 + 10, \"ABCDEF\"[(k - 1) % 5]);"]]
+- id: business-letters
+  why: "Ghế thương gia A B C D"
+  replace: [["\"ACDF\"[(k - 1) % 4]", "\"ABCD\"[(k - 1) % 4]"]]
+- id: taken-ignored
+  why: "Không xét ghế đã có người"
+  replace: [["        if (!seat_unavailable(fl, business, k, seat)) free_count++;", "        free_count++;"]]
+- id: price-tiebreak-missing
+  why: "Cùng giá không xếp theo giờ đi"
+  replace: [["    if (a->depart != b->depart) return a->depart < b->depart ? -1 : 1;\n", ""]]
+- id: duration-sort-as-price
+  why: "DURATION sắp theo giá"
+  replace: [["if (strcmp(sort, \"DURATION\") == 0) mode = 1;", "if (strcmp(sort, \"DURATION\") == 0) mode = 0;"]]
+- id: depart-sort-as-price
+  why: "DEPART sắp theo giá"
+  replace: [["else if (strcmp(sort, \"DEPART\") == 0) mode = 2;", "else if (strcmp(sort, \"DEPART\") == 0) mode = 0;"]]
+- id: sort-descending
+  why: "Sắp theo giá giảm dần"
+  replace: [["if (mode == 0 && pa != pb) return pa < pb ? -1 : 1;", "if (mode == 0 && pa != pb) return pa < pb ? 1 : -1;"]]
+- id: business-price-ignored
+  why: "Hạng thương gia dùng giá phổ thông"
+  replace: [["snprintf(price, sizeof(price), \"%d\", business ? fl->bus_price : fl->econ_price);", "snprintf(price, sizeof(price), \"%d\", fl->econ_price);"]]
+- id: arrival-wrong
+  why: "Giờ đến tính sai (phút thay vì giây)"
+  replace: [["fl->depart + fl->minutes * 60L", "fl->depart + fl->minutes * 6L"]]
+- id: airline-filter-ignored
+  why: "Không lọc theo hãng"
+  replace: [["    if (airline[0] != '\\0' && strcmp(fl->airline, airline) != 0) return false;\n", ""]]
+- id: return-direction-same
+  why: "Chiều về tìm cùng chiều đi"
+  replace: [["collect_flights(to, from, day_ret, passengers, business, airline, mode, picked, &count);", "collect_flights(from, to, day_ret, passengers, business, airline, mode, picked, &count);"]]
+- id: return-label
+  why: "Dòng chiều về mang nhãn OUT"
+  replace: [["add_flight_row(rows, &used, request->id, \"RET\", picked[i], business, &n);", "add_flight_row(rows, &used, request->id, \"OUT\", picked[i], business, &n);"]]
+- id: row-limit
+  why: "Cho tới 201 dòng ROW"
+  replace: [["if (*n < MAX_ROWS && append_row(rows, 4096 * 64, used, parts, sizeof(parts) / sizeof(parts[0]))) (*n)++;", "if (*n < MAX_ROWS + 1 && append_row(rows, 4096 * 64, used, parts, sizeof(parts) / sizeof(parts[0]))) (*n)++;"]]
+- id: seatmap-row-limit
+  why: "SEATMAP không giới hạn 200 dòng"
+  replace: [["if (n < MAX_ROWS && append_row(rows, 4096 * 64, &used, parts, 4)) n++;", "if (append_row(rows, 4096 * 64, &used, parts, 4)) n++;"]]
+- id: compare-average-rounds-up
+  why: "Giá trung bình làm tròn lên"
+  replace: [["snprintf(avg, sizeof(avg), \"%ld\", total / flights_n);", "snprintf(avg, sizeof(avg), \"%ld\", (total + flights_n - 1) / flights_n);"]]
+- id: compare-lowest-is-highest
+  why: "Giá thấp nhất lấy nhầm giá cao nhất"
+  replace: [["if (flights_n == 0 || price < lowest) lowest = price;", "if (flights_n == 0 || price > lowest) lowest = price;"]]
+- id: compare-shortest-wrong
+  why: "Thời gian bay ngắn nhất lấy nhầm dài nhất"
+  replace: [["if (flights_n == 0 || picked[i]->minutes < shortest) shortest = picked[i]->minutes;", "if (flights_n == 0 || picked[i]->minutes > shortest) shortest = picked[i]->minutes;"]]
+- id: compare-earliest-wrong
+  why: "Giờ đi sớm nhất lấy nhầm muộn nhất"
+  replace: [["if (flights_n == 0 || picked[i]->depart < earliest) earliest = picked[i]->depart;", "if (flights_n == 0 || picked[i]->depart > earliest) earliest = picked[i]->depart;"]]
+- id: compare-airlines-unsorted
+  why: "Các hãng không sắp theo mã"
+  replace: [["while (b > 0 && strcmp(codes[b - 1], key) > 0) {", "while (b > 0 && strcmp(codes[b - 1], key) < 0) {"]]
+- id: compare-count
+  why: "Số chuyến đếm thiếu"
+  replace: [["            total += price;\n            flights_n++;", "            total += price;\n            flights_n += 1;\n            if (flights_n > 2) flights_n = 2;"]]
+- id: search-field-count
+  why: "SEARCH nhận 9 trường"
+  replace: [["check_field_count(client, request, field_count, 10)", "check_field_count(client, request, field_count, 9)"]]
+- id: compare-field-count
+  why: "COMPARE nhận 8 trường"
+  replace: [["check_field_count(client, request, field_count, 7)", "check_field_count(client, request, field_count, 8)"]]
+- id: seatmap-unknown-code
+  why: "Chuyến không có trả 200"
+  replace: [["send_error(client, request, 210, \"Không có chuyến bay\");", "send_error(client, request, 200, \"Không có chuyến bay\");"]]
+- id: seatmap-bad-id-code
+  why: "flight id sai khuôn trả 210"
+  replace: [["if (!digits || !is_class(fields[3], &business)) {\n        send_error(client, request, 200,", "if (!digits || !is_class(fields[3], &business)) {\n        send_error(client, request, 210,"]]
+- id: seatmap-all-free
+  why: "SEATMAP coi mọi ghế là FREE"
+  replace: [["seat_unavailable(&flights[i], business, k, seat) ? \"TAKEN\" : \"FREE\"", "\"FREE\""]]
+- id: state-ready-only
+  why: "SEARCH không dùng được khi đã đăng nhập"
+  replace: [["static void handle_search(client_t *client, const request_t *request, char *fields[], size_t field_count) {\n    if (!check_state(client, request, STATE_READY, STATE_AUTHENTICATED)) return;", "static void handle_search(client_t *client, const request_t *request, char *fields[], size_t field_count) {\n    if (!check_state(client, request, STATE_READY, STATE_READY)) return;"]]
+- id: state-no-hello
+  why: "COMPARE dùng được trước HELLO"
+  replace: [["static void handle_compare(client_t *client, const request_t *request, char *fields[], size_t field_count) {\n    if (!check_state(client, request, STATE_READY, STATE_AUTHENTICATED)) return;", "static void handle_compare(client_t *client, const request_t *request, char *fields[], size_t field_count) {\n    if (!check_state(client, request, STATE_CONNECTED, STATE_AUTHENTICATED)) return;"]]
+- id: leap-century
+  why: "Năm chia hết cho 100 mà không chia hết cho 400 vẫn là năm nhuận"
+  replace: [["(y % 4 == 0 && (y % 100 != 0 || y % 400 == 0))", "(y % 4 == 0)"]]
+- id: day-of-month-unchecked
+  why: "Không kiểm tra số ngày của tháng"
+  replace: [["    if (d > max) return false;", "    if (d > 31) return false;"]]

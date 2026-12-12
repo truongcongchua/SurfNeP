@@ -1,0 +1,10 @@
+id: proj-search
+title: "Dự án: SEARCH, COMPARE, SEATMAP — trả danh sách nhiều dòng ROW"
+difficulty: hard
+chapter: 4
+topics: [TCP, Protocol Design, Multi-line Response, Data Filtering, Project]
+prerequisites: [proj-auth-session]
+ref: "Project đặt vé máy bay, commit #12, #13: protocol.md mục 7.2 (RES 101 + n dòng ROW), business-rules mục 2 (điều kiện chuyến hợp lệ), mọi dòng phản hồi gửi trong một lần send"
+type: server
+args: ["{port}", "32", "900", "server.log", "1797355800"]
+test_timeout: 8
