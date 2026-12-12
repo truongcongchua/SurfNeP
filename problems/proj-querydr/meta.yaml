@@ -1,0 +1,9 @@
+id: proj-querydr
+title: "Dự án: đối soát đơn VERIFYING bằng API querydr (client HTTP, lỗi mạng giữ nguyên trạng thái)"
+difficulty: medium
+chapter: 4
+topics: [TCP, HTTP, Client, Timeout, Error Handling, Idempotency, Project]
+prerequisites: [proj-ipn]
+ref: "Project đặt vé máy bay, commit #23: luồng nền hỏi VNPAY (querydr) về các đơn VERIFYING; không nhả ghế khi chưa chắc; lỗi liên tục quá 15 phút thì EXPIRED (business-rules 3.4 quy tắc 2)"
+type: client
+test_timeout: 10
