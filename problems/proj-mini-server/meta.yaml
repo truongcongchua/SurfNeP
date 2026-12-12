@@ -1,0 +1,10 @@
+id: proj-mini-server
+title: "Dự án: ghép tất cả — đặt vé, thanh toán VNPAY (IPN có chữ ký), PUSH ORDER và TICKET"
+difficulty: hard
+chapter: 4
+topics: [TCP, HTTP, Threads, HMAC, Payment, Server Push, Integration, Project]
+prerequisites: [proj-notify, proj-ipn, proj-http-listener]
+ref: "Project đặt vé máy bay: ghép các commit #5–#25 — HELLO → LOGIN → SEARCH → BOOK → PAY (link đã ký) → IPN có chữ ký ở cổng HTTP → PUSH|ORDER + PUSH|TICKET (protocol.md mục 10)"
+type: server
+args: ["{port}", "32", "3", "server.log", "1797355800", "{port2}", "IPNSECRETKEY0123456789ABCDEFGHIJ"]
+test_timeout: 12

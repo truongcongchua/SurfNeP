@@ -1,0 +1,37 @@
+# Bản sai sinh tự động từ solution.c (xem docs/TEST-DESIGN.md). Mỗi bản phải bị ít nhất một test giết.
+- id: pay-link-unsigned
+  why: "Link thanh toán ký bằng khóa rỗng"
+  replace: [["hmac_sha512((const unsigned char *)g_secret, strlen(g_secret), (const unsigned char *)data, strlen(data), mac);\n    vnpay_to_hex(mac, 64, hex);\n    size_t needed = strlen(pay_url)", "hmac_sha512((const unsigned char *)\"x\", 1, (const unsigned char *)data, strlen(data), mac);\n    vnpay_to_hex(mac, 64, hex);\n    size_t needed = strlen(pay_url)"]]
+- id: pay-amount-not-times-100
+  why: "vnp_Amount không nhân 100"
+  replace: [["snprintf(amount_text, sizeof(amount_text), \"%ld\", amount * 100);", "snprintf(amount_text, sizeof(amount_text), \"%ld\", amount);"]]
+- id: pay-other-user-ok
+  why: "PAY cho đơn của người khác"
+  replace: [["        if (o->id != oid || o->user != client->user) continue;\n        if (strcmp(o->status, \"EXPIRED\") == 0) code = 224;", "        if (o->id != oid) continue;\n        if (strcmp(o->status, \"EXPIRED\") == 0) code = 224;"]]
+- id: pay-expired-code
+  why: "Đơn hết hạn trả 225"
+  replace: [["if (strcmp(o->status, \"EXPIRED\") == 0) code = 224;", "if (strcmp(o->status, \"EXPIRED\") == 0) code = 225;"]]
+- id: pay-state-not-changed
+  why: "PAY không chuyển đơn sang PENDING_PAYMENT"
+  replace: [["                snprintf(o->status, sizeof(o->status), \"PENDING_PAYMENT\");\n                snprintf(expires", "                snprintf(expires"]]
+- id: ticket-push-missing
+  why: "Không đẩy PUSH|TICKET"
+  replace: [["        push_to_user(ticket_user, parts, 6);", "        (void)parts;"]]
+- id: ticket-push-count
+  why: "PUSH|TICKET báo sai số vé"
+  replace: [["snprintf(count, sizeof(count), \"%d\", ticket_count_n);", "snprintf(count, sizeof(count), \"%d\", ticket_count_n + 1);"]]
+- id: ipn-signature-skipped
+  why: "Không kiểm tra chữ ký IPN"
+  replace: [["    if (!vnpay_verify(g_secret, query)) return \"97\";", "    (void)vnpay_verify;"]]
+- id: ipn-amount-skipped
+  why: "Không kiểm tra số tiền IPN"
+  replace: [["        if (strcmp(amount, want) != 0) {", "        if (0) {"]]
+- id: late-ipn-issues-ticket
+  why: "IPN muộn vẫn cấp vé"
+  replace: [["            o->late_recorded = true;\n            o->refund = o->total;", "            o->late_recorded = true;\n            o->refund = o->total;\n            snprintf(o->status, sizeof(o->status), \"PAID\");"]]
+- id: failed-keeps-seats
+  why: "Thanh toán thất bại không nhả ghế"
+  replace: [["                if (o->flight >= 0) release_order_seats(o);", "                (void)0;"]]
+- id: order-status-truncated
+  why: "ORDER cắt trạng thái còn 11 ký tự"
+  replace: [["snprintf(status, sizeof(status), \"%s\", orders[i].status);", "snprintf(status, 12, \"%s\", orders[i].status);"]]
