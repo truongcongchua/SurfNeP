@@ -1,0 +1,10 @@
+id: proj-ipn
+title: "Dự án: xử lý IPN của VNPAY — chữ ký, đối chiếu đơn, số tiền, lặp, đến muộn"
+difficulty: hard
+chapter: 4
+topics: [HTTP, Webhook, HMAC, Idempotency, Payment, State Machine, Project]
+prerequisites: [proj-http-listener, proj-vnpay-sign]
+ref: "Project đặt vé máy bay, commit #21: IPN thật — kiểm tra chữ ký (97) → đơn (01) → số tiền (04) → đã xác nhận (02) → cấp vé (00); IPN đến sau EXPIRED/FAILED thì hoàn 100% (business-rules 3.4 quy tắc 3–5)"
+type: server
+args: ["{port}", "IPNSECRETKEY0123456789ABCDEFGHIJ"]
+test_timeout: 8

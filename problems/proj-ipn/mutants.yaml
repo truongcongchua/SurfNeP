@@ -1,0 +1,100 @@
+# Bản sai sinh tự động từ solution.c (xem docs/TEST-DESIGN.md). Mỗi bản phải bị ít nhất một test giết.
+- id: signature-not-checked
+  why: "Không kiểm tra chữ ký"
+  replace: [["    if (!vnpay_verify(g_secret, query)) return \"97\";", "    (void)vnpay_verify;"]]
+- id: signature-code
+  why: "Sai chữ ký trả 99"
+  replace: [["    if (!vnpay_verify(g_secret, query)) return \"97\";", "    if (!vnpay_verify(g_secret, query)) return \"99\";"]]
+- id: signature-hash-case
+  why: "Chữ ký phân biệt hoa thường"
+  replace: [["result = strcasecmp(hex, hash) == 0;", "result = strcmp(hex, hash) == 0;"]]
+- id: hash-type-signed
+  why: "vnp_SecureHashType đưa vào dữ liệu ký"
+  replace: [["        else if (strcmp(params[i].key, \"vnp_SecureHashType\") != 0) params[kept++] = params[i];", "        else params[kept++] = params[i];"]]
+- id: unknown-params-ignored
+  why: "Chỉ ký các tham số vnp_ đã biết (bỏ qua tham số lạ)"
+  replace: [["        else if (strcmp(params[i].key, \"vnp_SecureHashType\") != 0) params[kept++] = params[i];", "        else if (strcmp(params[i].key, \"vnp_SecureHashType\") != 0 && strncmp(params[i].key, \"vnp_Extra\", 9) != 0) params[kept++] = params[i];"]]
+- id: plus-not-decoded
+  why: "'+' không giải thành khoảng trắng"
+  replace: [["        if (*src == '+') {\n            *dst++ = ' ';\n            src++;\n        }\n        else if (*src == '%') {\n            if (!isxdigit((unsigned char)src[1]) || !isxdigit((unsigned char)src[2])) return false;\n            int v = hex_value", "        if (0) {\n        }\n        else if (*src == '%') {\n            if (!isxdigit((unsigned char)src[1]) || !isxdigit((unsigned char)src[2])) return false;\n            int v = hex_value"]]
+- id: encode-space-percent20
+  why: "Khoảng trắng mã hóa thành %20 khi ký lại"
+  replace: [["        else if (c == ' ') out[length++] = '+';", "        else if (c == ' ') {\n            snprintf(out + length, 4, \"%%20\");\n            length += 3;\n        }"]]
+- id: encode-tilde-plain
+  why: "'~' giữ nguyên khi ký lại"
+  replace: [["|| c == '-' || c == '_' || c == '.';\n        size_t need = plain || c == ' ' ? 1 : 3;\n        if (length + need >= out_size) return S_TRUNCATED;\n        if (plain) out[length++] = (char)c;\n        else if (c == ' ') out[length++] = '+';", "|| c == '-' || c == '_' || c == '.' || c == '~';\n        size_t need = plain || c == ' ' ? 1 : 3;\n        if (length + need >= out_size) return S_TRUNCATED;\n        if (plain) out[length++] = (char)c;\n        else if (c == ' ') out[length++] = '+';"]]
+- id: created-not-compared
+  why: "Không đối chiếu giờ tạo trong TxnRef"
+  replace: [["if (o->id != order_id || o->created != created) continue;", "if (o->id != order_id) continue;"]]
+- id: txnref-garbage-suffix
+  why: "Chấp nhận phần sau dấu '-' không phải số"
+  replace: [["    long created = strtol(dash + 1, &end, 10);\n    if (*end != '\\0') return \"01\";", "    long created = strtol(dash + 1, &end, 10);\n    (void)end;"]]
+- id: order-id-not-number
+  why: "Mã đơn không phải số được chấp nhận"
+  replace: [["    if (!is_number_text(txn)) return \"01\";\n", ""]]
+- id: amount-not-times-100
+  why: "So số tiền chưa nhân 100"
+  replace: [["snprintf(want, sizeof(want), \"%ld\", o->total * 100);", "snprintf(want, sizeof(want), \"%ld\", o->total);"]]
+- id: amount-prefix-compare
+  why: "Chỉ so tiền theo tiền tố"
+  replace: [["        if (strcmp(amount, want) != 0) {", "        if (strncmp(amount, want, strlen(want) > 4 ? strlen(want) - 1 : strlen(want)) != 0) {"]]
+- id: amount-code
+  why: "Sai số tiền trả 99"
+  replace: [["            rsp = \"04\";\n            break;", "            rsp = \"99\";\n            break;"]]
+- id: amount-checked-after-status
+  why: "Trạng thái đã xác nhận được kiểm tra trước số tiền"
+  replace: [["        if (strcmp(amount, want) != 0) {\n            rsp = \"04\";\n            break;\n        }\n        bool success = strcmp(response_code, \"00\") == 0 && strcmp(status_code, \"00\") == 0;\n        if (strcmp(o->status, \"PAID\") == 0) {\n            rsp = \"02\";\n            break;\n        }", "        bool success = strcmp(response_code, \"00\") == 0 && strcmp(status_code, \"00\") == 0;\n        if (strcmp(o->status, \"PAID\") == 0) {\n            rsp = \"02\";\n            break;\n        }\n        if (strcmp(amount, want) != 0) {\n            rsp = \"04\";\n            break;\n        }"]]
+- id: paid-not-detected
+  why: "Đơn PAID không bị từ chối: rơi vào nhánh hoàn tiền muộn"
+  replace: [["        if (strcmp(o->status, \"PAID\") == 0) {\n            rsp = \"02\";\n            break;\n        }\n        char text[200];", "        char text[200];"]]
+- id: verifying-not-pending
+  why: "Đơn VERIFYING không nhận IPN thành công"
+  replace: [[" || strcmp(o->status, \"VERIFYING\") == 0;", " ;"]]
+- id: pending-code-not-pending
+  why: "Đơn PENDING_PAYMENT không được coi là chờ thanh toán"
+  replace: [["strcmp(o->status, \"HOLD\") == 0 || strcmp(o->status, \"PENDING_PAYMENT\") == 0 ||", "strcmp(o->status, \"HOLD\") == 0 ||"]]
+- id: transaction-status-ignored
+  why: "Không xét vnp_TransactionStatus"
+  replace: [["bool success = strcmp(response_code, \"00\") == 0 && strcmp(status_code, \"00\") == 0;", "bool success = strcmp(response_code, \"00\") == 0;"]]
+- id: response-code-ignored
+  why: "Không xét vnp_ResponseCode"
+  replace: [["bool success = strcmp(response_code, \"00\") == 0 && strcmp(status_code, \"00\") == 0;", "bool success = strcmp(status_code, \"00\") == 0;"]]
+- id: failure-marks-paid
+  why: "IPN thất bại cũng thành PAID"
+  replace: [["                snprintf(o->status, sizeof(o->status), \"FAILED\");\n                if (o->flight >= 0) release_order_seats(o);", "                snprintf(o->status, sizeof(o->status), \"PAID\");\n                o->tickets = o->passengers;"]]
+- id: tickets-one
+  why: "Chỉ cấp 1 vé"
+  replace: [["                o->tickets = o->passengers;\n                snprintf(text, sizeof(text), \"Đơn %d đã thanh toán\", o->id);", "                o->tickets = 1;\n                snprintf(text, sizeof(text), \"Đơn %d đã thanh toán\", o->id);"]]
+- id: late-payment-issues-tickets
+  why: "IPN tới muộn vẫn cấp vé"
+  replace: [["            o->late_recorded = true;\n            o->refund = o->total;", "            o->late_recorded = true;\n            o->refund = o->total;\n            o->tickets = o->passengers;"]]
+- id: late-refund-half
+  why: "Hoàn 50% thay vì 100%"
+  replace: [["            o->refund = o->total;", "            o->refund = o->total / 2;"]]
+- id: late-no-refund
+  why: "IPN tới muộn không tạo yêu cầu hoàn"
+  replace: [["            o->refund = o->total;\n", ""]]
+- id: late-revives-order
+  why: "IPN tới muộn đổi đơn thành PAID"
+  replace: [["            o->late_recorded = true;\n            o->refund = o->total;", "            o->late_recorded = true;\n            snprintf(o->status, sizeof(o->status), \"PAID\");\n            o->refund = o->total;"]]
+- id: late-twice
+  why: "IPN tới muộn lặp vẫn được ghi nhận lần nữa"
+  replace: [["        else if (success && !o->late_recorded) {", "        else if (success) {"]]
+- id: late-failure-recorded
+  why: "IPN thất bại tới muộn cũng tạo hoàn tiền"
+  replace: [["        else if (success && !o->late_recorded) {", "        else if (!o->late_recorded) {"]]
+- id: not-found-code
+  why: "Không có đơn trả 02"
+  replace: [["    const char *rsp = \"01\";\n    pending_push_t pushes[2];", "    const char *rsp = \"02\";\n    pending_push_t pushes[2];"]]
+- id: already-code
+  why: "Đã xác nhận trả 00"
+  replace: [["        else {\n            rsp = \"02\";\n        }\n        break;", "        else {\n            rsp = \"00\";\n        }\n        break;"]]
+- id: no-lock-race
+  why: "Không khóa khi kiểm tra và đổi trạng thái (hai IPN giống nhau cùng thắng)"
+  replace: [["    pthread_mutex_lock(&flights_mutex);\n    sweep_orders();\n    for (int i = 0; i < order_count; i++) {\n        order_t *o = &orders[i];\n        if (o->id != order_id || o->created != created) continue;", "    sweep_orders();\n    for (int i = 0; i < order_count; i++) {\n        order_t *o = &orders[i];\n        if (o->id != order_id || o->created != created) continue;"], ["    pthread_mutex_unlock(&flights_mutex);\n    for (int i = 0; i < push_count; i++) push_order_event(&pushes[i]);\n    return rsp;", "    for (int i = 0; i < push_count; i++) push_order_event(&pushes[i]);\n    return rsp;"], ["                snprintf(o->status, sizeof(o->status), \"PAID\");\n                o->tickets = o->passengers;", "                usleep(5000);\n                snprintf(o->status, sizeof(o->status), \"PAID\");\n                o->tickets += o->passengers;"]]
+- id: status-endpoint-tickets
+  why: "/status báo sai số vé"
+  replace: [["orders[i].status, orders[i].tickets,\n                                 orders[i].refund);", "orders[i].status, orders[i].tickets * 2,\n                                 orders[i].refund);"]]
+- id: ipn-json-content-type
+  why: "IPN trả text/plain"
+  replace: [["http_reply(fd, 200, \"OK\", \"application/json\", body, \"\");\n            }\n            else {\n                // Return URL", "http_reply(fd, 200, \"OK\", \"text/plain\", body, \"\");\n            }\n            else {\n                // Return URL"]]
