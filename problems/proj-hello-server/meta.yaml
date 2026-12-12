@@ -1,0 +1,10 @@
+id: proj-hello-server
+title: "Dự án: khung server — HELLO, PING, QUIT, giới hạn client"
+difficulty: medium
+chapter: 4
+topics: [TCP, Stream Framing, Protocol Design, Client Limit, Project]
+prerequisites: [proj-codec, proj-framer]
+ref: "Project đặt vé máy bay, commit #5 và #7: server/client.c + core/dispatch.c + core/net.c (thread mỗi client, máy trạng thái CONNECTED/READY, mã 3xx, 903)"
+type: server
+args: ["{port}", "32", "900"]
+test_timeout: 8

@@ -1,0 +1,103 @@
+# Bản sai sinh tự động từ solution.c (xem docs/TEST-DESIGN.md). Mỗi bản phải bị ít nhất một test giết.
+- id: version-not-checked
+  why: "HELLO không kiểm tra phiên bản giao thức"
+  replace: [["if (strcmp(fields[2], \"1\") != 0) {", "if (0) {"]]
+- id: hello-allowed-twice
+  why: "HELLO được chấp nhận ở trạng thái READY"
+  replace: [["if (!check_state(client, request, STATE_CONNECTED, STATE_CONNECTED)) return;", "if (!check_state(client, request, STATE_CONNECTED, STATE_AUTHENTICATED)) return;"]]
+- id: ping-before-hello
+  why: "PING dùng được khi chưa HELLO"
+  replace: [["if (!check_state(client, request, STATE_READY, STATE_AUTHENTICATED)) return;\n    if (!check_field_count(client, request, field_count, 2)) return;\n    char now[32];", "if (!check_state(client, request, STATE_CONNECTED, STATE_AUTHENTICATED)) return;\n    if (!check_field_count(client, request, field_count, 2)) return;\n    char now[32];"]]
+- id: hello-field-count
+  why: "HELLO nhận 3 trường"
+  replace: [["check_field_count(client, request, field_count, 4)", "check_field_count(client, request, field_count, 3)"]]
+- id: ping-field-count-unchecked
+  why: "PING không kiểm tra số trường"
+  replace: [["    if (!check_field_count(client, request, field_count, 2)) return;\n    char now[32];", "    char now[32];"]]
+- id: quit-field-count-unchecked
+  why: "QUIT không kiểm tra số trường"
+  replace: [["    if (!check_field_count(client, request, field_count, 2)) return;\n    send_response(client, request, 100, \"BYE\"", "    send_response(client, request, 100, \"BYE\""]]
+- id: quit-keeps-connection
+  why: "QUIT trả BYE nhưng không đóng kết nối"
+  replace: [["send_response(client, request, 100, \"BYE\", NULL, 0);\n    client->should_close = true;", "send_response(client, request, 100, \"BYE\", NULL, 0);"]]
+- id: field-count-before-state
+  why: "Kiểm tra số trường trước trạng thái trong HELLO"
+  replace: [["    if (!check_state(client, request, STATE_CONNECTED, STATE_CONNECTED)) return;\n    if (!check_field_count(client, request, field_count, 4)) return;", "    if (!check_field_count(client, request, field_count, 4)) return;\n    if (!check_state(client, request, STATE_CONNECTED, STATE_CONNECTED)) return;"]]
+- id: hold-seconds-fixed
+  why: "HELLO luôn báo 900"
+  replace: [["snprintf(hold, sizeof(hold), \"%d\", g_hold_seconds);", "snprintf(hold, sizeof(hold), \"%d\", 900);"]]
+- id: hold-zero-allowed
+  why: "hold_seconds = 0 được nhận"
+  replace: [["value < 1 || value > 86400", "value < 0 || value > 86400"]]
+- id: hold-upper-limit
+  why: "hold_seconds = 86401 được nhận"
+  replace: [["value < 1 || value > 86400", "value < 1 || value > 86401"]]
+- id: hold-trailing-garbage
+  why: "hold_seconds = 12x được nhận (không kiểm tra phần thừa)"
+  replace: [["errno != 0 || end == text || *end != '\\0' ||", "errno != 0 || end == text ||"]]
+- id: id-leading-zero
+  why: "request id có số 0 đứng đầu được nhận"
+  replace: [["length == 0 || length > 10 || text[0] == '0'", "length == 0 || length > 10"]]
+- id: id-empty
+  why: "request id rỗng được nhận"
+  replace: [["length == 0 || length > 10 ||", "length > 10 ||"]]
+- id: id-max
+  why: "request id tới 2147483648"
+  replace: [["atoll(text) <= 2147483647LL", "atoll(text) <= 2147483648LL"]]
+- id: id-not-digit
+  why: "Chấp nhận ký tự không phải chữ số trong id"
+  replace: [["if (text[i] < '0' || text[i] > '9') return false;", "if (text[i] < '0') return false;"]]
+- id: command-limit
+  why: "Tên lệnh 16 byte được nhận"
+  replace: [["strlen(command) >= COMMAND_NAME_SIZE", "strlen(command) > COMMAND_NAME_SIZE"]]
+- id: command-empty
+  why: "Tên lệnh rỗng được nhận"
+  replace: [["command[0] == '\\0' || strlen(command)", "strlen(command)"]]
+- id: unreadable-id-kept
+  why: "Lỗi cú pháp ở dispatch dùng lại id đã đọc thay vì 0"
+  replace: [["        request_t unreadable = { \"0\", command };\n        send_error(client, &unreadable, S_BAD_SYNTAX", "        request_t unreadable = { fields[field_count > 1 ? 1 : 0], command };\n        send_error(client, &unreadable, S_BAD_SYNTAX"]]
+- id: bad-percent-code
+  why: "% hỏng trả 302 thay vì 300"
+  replace: [["    if (status != S_OK) {\n        send_error(client, &unreadable, S_BAD_SYNTAX, \"Sai cú pháp\");", "    if (status != S_OK) {\n        send_error(client, &unreadable, S_WRONG_FIELD_COUNT, \"Sai cú pháp\");"]]
+- id: too-many-fields-code
+  why: "Quá 64 trường trả 300 thay vì 302"
+  replace: [["send_error(client, &unreadable, S_WRONG_FIELD_COUNT, \"Quá nhiều trường\");", "send_error(client, &unreadable, S_BAD_SYNTAX, \"Quá nhiều trường\");"]]
+- id: too-long-code
+  why: "Dòng quá dài trả 300 thay vì 303"
+  replace: [["send_error(client, &too_long, S_LINE_TOO_LONG, \"Dòng quá dài\");", "send_error(client, &too_long, S_BAD_SYNTAX, \"Dòng quá dài\");"]]
+- id: too-long-no-reply
+  why: "Dòng quá dài không được báo"
+  replace: [["                send_error(client, &too_long, S_LINE_TOO_LONG, \"Dòng quá dài\");\n", ""]]
+- id: cr-not-stripped
+  why: "Không bỏ CR trước LF"
+  replace: [["framer_init(&framer, true);", "framer_init(&framer, false);"]]
+- id: unknown-code
+  why: "Lệnh lạ trả 300"
+  replace: [["send_error(client, &request, S_UNKNOWN_COMMAND, \"Lệnh không tồn tại\");", "send_error(client, &request, S_BAD_SYNTAX, \"Lệnh không tồn tại\");"]]
+- id: percent-decoded-twice
+  why: "Giải mã %XX hai lần"
+  replace: [["        status_t status = decode_field(field);\n        if (status != S_OK) return status;", "        status_t status = decode_field(field);\n        if (status == S_OK) status = decode_field(field);\n        if (status != S_OK) return status;"]]
+- id: split-limit
+  why: "Tối đa 63 trường"
+  replace: [["if (count == max_fields) return S_WRONG_FIELD_COUNT;", "if (count + 1 == max_fields) return S_WRONG_FIELD_COUNT;"]]
+- id: client-limit-off-by-one
+  why: "Cho thêm một client vượt giới hạn"
+  replace: [["if (active_clients < g_max_clients) {", "if (active_clients <= g_max_clients) {"]]
+- id: busy-code
+  why: "Từ chối client thứ N+1 bằng mã 900 thay vì 903"
+  replace: [["\"RES|0|903|Server da du so client toi da\\n\"", "\"RES|0|900|Server da du so client toi da\\n\""]]
+- id: busy-no-close
+  why: "Từ chối nhưng không đóng kết nối"
+  replace: [["    send_all(fd, message, strlen(message));\n    close(fd);", "    send_all(fd, message, strlen(message));"]]
+- id: slot-not-released
+  why: "Không trả chỗ khi client ngắt"
+  replace: [["    client->in_use = false;\n    active_clients--;\n    pthread_mutex_unlock(&clients_mutex);\n    return NULL;", "    client->in_use = false;\n    pthread_mutex_unlock(&clients_mutex);\n    return NULL;"]]
+- id: sigpipe-not-ignored
+  why: "send không có MSG_NOSIGNAL: client ngắt làm server chết vì SIGPIPE"
+  replace: [["send(fd, data + sent, size - sent, MSG_NOSIGNAL)", "send(fd, data + sent, size - sent, 0)"]]
+- id: ping-time-wrong
+  why: "PING không kèm giờ thật"
+  replace: [["snprintf(now, sizeof(now), \"%ld\", (long)time(NULL));\n    const char *extra[] = { now };\n    send_response(client, request, 100, \"PONG\"", "snprintf(now, sizeof(now), \"%ld\", (long)0);\n    const char *extra[] = { now };\n    send_response(client, request, 100, \"PONG\""]]
+- id: hello-version-field
+  why: "HELLO trả phiên bản server sai"
+  replace: [["#define SERVER_VERSION \"1.0\"", "#define SERVER_VERSION \"1\""]]

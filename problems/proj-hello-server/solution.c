@@ -1,0 +1,476 @@
+// Lời giải mẫu proj-hello-server — sinh từ judge/proj/mini_server.c (tính năng: lõi)
+// Nguồn chung của các bài proj-* (server). KHÔNG chấm trực tiếp: judge/proj/build_solutions.py chọn các khối
+// "//#if TÍNH_NĂNG ... //#endif" rồi sinh problems/proj-*/solution.c. Tính năng: LOG, AUTH, SEARCH, HOLD, NOTIFY, ...
+#include <arpa/inet.h>
+#include <ctype.h>
+#include <errno.h>
+#include <netinet/in.h>
+#include <pthread.h>
+#include <stdarg.h>
+#include <stdbool.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <strings.h>
+#include <sys/socket.h>
+#include <sys/time.h>
+#include <time.h>
+#include <unistd.h>
+
+#define MAX_CLIENTS 64
+#define MAX_LINE_SIZE 4096
+#define MAX_FIELD_COUNT 64
+#define RECV_BUFFER_SIZE 8192
+#define COMMAND_NAME_SIZE 16
+#define LOG_REDACTED_SIZE (MAX_LINE_SIZE * 2)
+#define SERVER_VERSION "1.0"
+#define DEFAULT_HOLD_SECONDS 900
+
+enum {
+    S_OK = 0,
+    S_BAD_SYNTAX = 300, S_UNKNOWN_COMMAND = 301, S_WRONG_FIELD_COUNT = 302, S_LINE_TOO_LONG = 303,
+    S_NEED_HELLO = 304, S_NOT_AUTHENTICATED = 305, S_FORBIDDEN = 306, S_ALREADY_AUTHENTICATED = 307,
+    S_SERVER_FULL = 903,
+    S_TRUNCATED = 1002
+};
+typedef int status_t;
+
+// ---------------------------------------------------------------- codec (bài proj-codec)
+static int hex_value(int c) {
+    if (c >= '0' && c <= '9') return c - '0';
+    if (c >= 'a' && c <= 'f') return c - 'a' + 10;
+    if (c >= 'A' && c <= 'F') return c - 'A' + 10;
+    return -1;
+}
+
+static status_t decode_field(char *field) {
+    char *src = field, *dst = field;
+    while (*src != '\0') {
+        if (*src != '%') {
+            *dst++ = *src++;
+            continue;
+        }
+        if (!isxdigit((unsigned char)src[1]) || !isxdigit((unsigned char)src[2])) return S_BAD_SYNTAX;
+        int value = hex_value(src[1]) * 16 + hex_value(src[2]);
+        if (value == 0) return S_BAD_SYNTAX;
+        *dst++ = (char)value;
+        src += 3;
+    }
+    *dst = '\0';
+    return S_OK;
+}
+
+static status_t codec_split(char *line, char *fields[], size_t max_fields, size_t *field_count) {
+    size_t count = 0;
+    char *field = line;
+    while (1) {
+        if (count == max_fields) return S_WRONG_FIELD_COUNT;
+        fields[count++] = field;
+        char *separator = strchr(field, '|');
+        if (separator != NULL) *separator = '\0';
+        status_t status = decode_field(field);
+        if (status != S_OK) return status;
+        if (separator == NULL) break;
+        field = separator + 1;
+    }
+    *field_count = count;
+    return S_OK;
+}
+
+static status_t codec_escape(const char *field, char *out, size_t out_size) {
+    if (out_size == 0) return S_TRUNCATED;
+    size_t length = 0;
+    for (size_t i = 0; field[i] != '\0'; i++) {
+        unsigned char c = (unsigned char)field[i];
+        if (c == '%' || c == '|' || c < 0x20 || c == 0x7F) {
+            if (length + 3 >= out_size) return S_TRUNCATED;
+            snprintf(out + length, 4, "%%%02X", c);
+            length += 3;
+        }
+        else {
+            if (length + 1 >= out_size) return S_TRUNCATED;
+            out[length++] = (char)c;
+        }
+    }
+    out[length] = '\0';
+    return S_OK;
+}
+
+static status_t codec_join(const char *const fields[], size_t field_count, char *out, size_t out_size, size_t *out_len) {
+    size_t limit = out_size;
+    if (limit > MAX_LINE_SIZE + 1) limit = MAX_LINE_SIZE + 1;
+    size_t length = 0;
+    for (size_t i = 0; i < field_count; i++) {
+        if (i > 0) {
+            if (length + 1 >= limit) return S_LINE_TOO_LONG;
+            out[length++] = '|';
+        }
+        if (codec_escape(fields[i], out + length, limit - length) != S_OK) return S_LINE_TOO_LONG;
+        length += strlen(out + length);
+    }
+    if (length + 1 >= limit) return S_LINE_TOO_LONG;
+    out[length++] = '\n';
+    out[length] = '\0';
+    *out_len = length;
+    return S_OK;
+}
+
+// ---------------------------------------------------------------- framer (bài proj-framer)
+typedef struct {
+    char buffer[RECV_BUFFER_SIZE];
+    size_t buffered_length;
+    bool is_discarding_long_line;
+    bool strip_cr;
+} framer_t;
+
+typedef enum { FRAMER_LINE_READY, FRAMER_NEED_MORE_DATA, FRAMER_LINE_TOO_LONG } framer_result_t;
+
+static void remove_leading_bytes(framer_t *framer, size_t count) {
+    framer->buffered_length -= count;
+    memmove(framer->buffer, framer->buffer + count, framer->buffered_length);
+}
+
+static bool discard_through_newline(framer_t *framer) {
+    char *newline = memchr(framer->buffer, '\n', framer->buffered_length);
+    if (newline == NULL) {
+        framer->buffered_length = 0;
+        return false;
+    }
+    remove_leading_bytes(framer, (size_t)(newline - framer->buffer) + 1);
+    framer->is_discarding_long_line = false;
+    return true;
+}
+
+static void framer_init(framer_t *framer, bool strip_cr) {
+    framer->buffered_length = 0;
+    framer->is_discarding_long_line = false;
+    framer->strip_cr = strip_cr;
+}
+
+static size_t framer_free_size(const framer_t *framer) { return RECV_BUFFER_SIZE - framer->buffered_length; }
+
+static status_t framer_feed(framer_t *framer, const char *data, size_t data_size) {
+    if (data_size > framer_free_size(framer)) return S_TRUNCATED;
+    memcpy(framer->buffer + framer->buffered_length, data, data_size);
+    framer->buffered_length += data_size;
+    return S_OK;
+}
+
+static framer_result_t framer_next_line(framer_t *framer, char *line, size_t *line_length) {
+    if (framer->is_discarding_long_line) {
+        if (!discard_through_newline(framer)) return FRAMER_NEED_MORE_DATA;
+    }
+    size_t search_size = framer->buffered_length;
+    if (search_size > MAX_LINE_SIZE) search_size = MAX_LINE_SIZE;
+    char *newline = memchr(framer->buffer, '\n', search_size);
+    if (newline == NULL) {
+        if (framer->buffered_length < MAX_LINE_SIZE) return FRAMER_NEED_MORE_DATA;
+        framer->is_discarding_long_line = true;
+        discard_through_newline(framer);
+        return FRAMER_LINE_TOO_LONG;
+    }
+    size_t length = (size_t)(newline - framer->buffer);
+    size_t consumed = length + 1;
+    if (framer->strip_cr && length > 0 && framer->buffer[length - 1] == '\r') length--;
+    memcpy(line, framer->buffer, length);
+    line[length] = '\0';
+    *line_length = length;
+    remove_leading_bytes(framer, consumed);
+    return FRAMER_LINE_READY;
+}
+
+// ---------------------------------------------------------------- cấu hình
+static int g_port = 0;
+static int g_max_clients = MAX_CLIENTS;
+static int g_hold_seconds = DEFAULT_HOLD_SECONDS;
+static const char *g_log_path = "server.log";
+static long g_fixed_now = 0;   // 0: dùng đồng hồ thật cho kiểm tra chuyến bay
+
+static int parse_hold_seconds(const char *text) {
+    if (text == NULL) return DEFAULT_HOLD_SECONDS;
+    char *end;
+    errno = 0;
+    long value = strtol(text, &end, 10);
+    if (errno != 0 || end == text || *end != '\0' || value < 1 || value > 86400) return DEFAULT_HOLD_SECONDS;
+    return (int)value;
+}
+
+static long flight_now(void) { return g_fixed_now != 0 ? g_fixed_now : (long)time(NULL); }
+
+// ---------------------------------------------------------------- kết nối
+typedef enum { STATE_CONNECTED, STATE_READY, STATE_AUTHENTICATED } session_state_t;
+
+typedef struct {
+    bool in_use;                  // giữ bởi clients_mutex
+    int fd;
+    char peer[48];
+    session_state_t state;
+    int user;                     // chỉ số tài khoản, -1 nếu chưa đăng nhập
+    bool should_close;
+    bool open;                    // còn gửi được; giữ bởi send_mutex
+    pthread_mutex_t send_mutex;   // mọi thao tác gửi (kể cả tin đẩy của luồng khác) đều qua đây
+} client_t;
+
+static client_t clients[MAX_CLIENTS];
+static int active_clients = 0;
+static pthread_mutex_t clients_mutex = PTHREAD_MUTEX_INITIALIZER;
+
+static bool send_all(int fd, const char *data, size_t size) {
+    size_t sent = 0;
+    while (sent < size) {
+        ssize_t n = send(fd, data + sent, size - sent, MSG_NOSIGNAL);
+        if (n <= 0) return false;
+        sent += (size_t)n;
+    }
+    return true;
+}
+
+// ---------------------------------------------------------------- log (bài proj-log-redact, proj-log-server)
+#define log_info(...) ((void)0)
+static void log_message(int fd, const char *peer, bool is_send, const char *command, const char *line) {
+    (void)fd; (void)peer; (void)is_send; (void)command; (void)line;
+}
+
+// ---------------------------------------------------------------- gửi phản hồi
+typedef struct {
+    const char *id;
+    const char *command;
+} request_t;
+
+static void conn_send(client_t *client, const char *data, size_t size) {
+    pthread_mutex_lock(&client->send_mutex);
+    if (client->open && !send_all(client->fd, data, size)) client->should_close = true;
+    pthread_mutex_unlock(&client->send_mutex);
+}
+
+#define MAX_EXTRA_FIELDS 12
+
+static void send_response(client_t *client, const request_t *request, int code, const char *text, const char *const extra[], size_t extra_count) {
+    char code_text[8];
+    snprintf(code_text, sizeof(code_text), "%d", code);
+    const char *parts[4 + MAX_EXTRA_FIELDS] = { "RES", request->id, code_text, text };
+    for (size_t i = 0; i < extra_count && i < MAX_EXTRA_FIELDS; i++) parts[4 + i] = extra[i];
+    char line[MAX_LINE_SIZE + 1];
+    size_t length;
+    if (codec_join(parts, 4 + extra_count, line, sizeof(line), &length) != S_OK) return;
+    log_message(client->fd, client->peer, true, request->command, line);
+    conn_send(client, line, length);
+}
+
+static void send_error(client_t *client, const request_t *request, int code, const char *text) {
+    send_response(client, request, code, text, NULL, 0);
+}
+
+// ---------------------------------------------------------------- phiên và lệnh nền
+
+// ---------------------------------------------------------------- dispatch
+static bool is_valid_request_id(const char *text) {
+    size_t length = strlen(text);
+    if (length == 0 || length > 10 || text[0] == '0') return false;
+    for (size_t i = 0; i < length; i++)
+        if (text[i] < '0' || text[i] > '9') return false;
+    return atoll(text) <= 2147483647LL;
+}
+
+static bool check_state(client_t *client, const request_t *request, session_state_t min_state, session_state_t max_state) {
+    if (client->state >= min_state && client->state <= max_state) return true;
+    if (client->state == STATE_CONNECTED) send_error(client, request, S_NEED_HELLO, "Cần gửi HELLO trước");
+    else if (client->state == STATE_READY) send_error(client, request, S_NOT_AUTHENTICATED, "Lệnh này cần đăng nhập");
+    else send_error(client, request, S_ALREADY_AUTHENTICATED, "Lệnh này không dùng được khi đã đăng nhập");
+    return false;
+}
+
+static bool check_field_count(client_t *client, const request_t *request, size_t field_count, size_t expected) {
+    if (field_count == expected) return true;
+    send_error(client, request, S_WRONG_FIELD_COUNT, "Sai số trường của lệnh");
+    return false;
+}
+
+static void handle_hello(client_t *client, const request_t *request, char *fields[], size_t field_count) {
+    if (!check_state(client, request, STATE_CONNECTED, STATE_CONNECTED)) return;
+    if (!check_field_count(client, request, field_count, 4)) return;
+    if (strcmp(fields[2], "1") != 0) {
+        send_error(client, request, S_NEED_HELLO, "Phiên bản giao thức không được hỗ trợ");
+        return;
+    }
+    client->state = STATE_READY;
+    char now[32], hold[16];
+    snprintf(now, sizeof(now), "%ld", (long)time(NULL));
+    snprintf(hold, sizeof(hold), "%d", g_hold_seconds);
+    const char *extra[] = { SERVER_VERSION, now, hold };
+    send_response(client, request, 100, "OK", extra, 3);
+}
+
+static void handle_ping(client_t *client, const request_t *request, size_t field_count) {
+    if (!check_state(client, request, STATE_READY, STATE_AUTHENTICATED)) return;
+    if (!check_field_count(client, request, field_count, 2)) return;
+    char now[32];
+    snprintf(now, sizeof(now), "%ld", (long)time(NULL));
+    const char *extra[] = { now };
+    send_response(client, request, 100, "PONG", extra, 1);
+}
+
+static void handle_quit(client_t *client, const request_t *request, size_t field_count) {
+    if (!check_field_count(client, request, field_count, 2)) return;
+    send_response(client, request, 100, "BYE", NULL, 0);
+    client->should_close = true;
+}
+
+static void dispatch_command(client_t *client, char *fields[], size_t field_count) {
+    const char *command = fields[0];
+    if (field_count < 2 || command[0] == '\0' || strlen(command) >= COMMAND_NAME_SIZE || !is_valid_request_id(fields[1])) {
+        request_t unreadable = { "0", command };
+        send_error(client, &unreadable, S_BAD_SYNTAX, "Sai cú pháp");
+        return;
+    }
+    request_t request = { fields[1], command };
+    if (strcmp(command, "HELLO") == 0) handle_hello(client, &request, fields, field_count);
+    else if (strcmp(command, "PING") == 0) handle_ping(client, &request, field_count);
+    else if (strcmp(command, "QUIT") == 0) handle_quit(client, &request, field_count);
+    else send_error(client, &request, S_UNKNOWN_COMMAND, "Lệnh không tồn tại");
+}
+
+static void process_line(client_t *client, char *line) {
+    char *fields[MAX_FIELD_COUNT];
+    size_t field_count;
+    char command[COMMAND_NAME_SIZE];
+    command[0] = '\0';
+    log_message(client->fd, client->peer, false, command, line);
+    request_t unreadable = { "0", command };
+    status_t status = codec_split(line, fields, MAX_FIELD_COUNT, &field_count);
+    if (status == S_WRONG_FIELD_COUNT) {
+        send_error(client, &unreadable, S_WRONG_FIELD_COUNT, "Quá nhiều trường");
+        return;
+    }
+    if (status != S_OK) {
+        send_error(client, &unreadable, S_BAD_SYNTAX, "Sai cú pháp");
+        return;
+    }
+    dispatch_command(client, fields, field_count);
+}
+
+static void handle_client(client_t *client) {
+    framer_t framer;
+    framer_init(&framer, true);
+    char buffer[RECV_BUFFER_SIZE];
+    char line[MAX_LINE_SIZE];
+    log_info("fd=%d %s CONNECT", client->fd, client->peer);
+    while (!client->should_close) {
+        ssize_t received = recv(client->fd, buffer, framer_free_size(&framer), 0);
+        if (received <= 0) break;
+        if (framer_feed(&framer, buffer, (size_t)received) != S_OK) break;
+        while (!client->should_close) {
+            size_t length;
+            framer_result_t result = framer_next_line(&framer, line, &length);
+            if (result == FRAMER_NEED_MORE_DATA) break;
+            if (result == FRAMER_LINE_TOO_LONG) {
+                log_info("fd=%d %s RECV (dòng quá dài, bỏ qua)", client->fd, client->peer);
+                request_t too_long = { "0", "" };
+                send_error(client, &too_long, S_LINE_TOO_LONG, "Dòng quá dài");
+                continue;
+            }
+            process_line(client, line);
+        }
+    }
+    log_info("fd=%d %s CLOSE", client->fd, client->peer);
+}
+
+static void *client_thread(void *arg) {
+    client_t *client = arg;
+    handle_client(client);
+    pthread_mutex_lock(&client->send_mutex);
+    client->open = false;
+    close(client->fd);
+    pthread_mutex_unlock(&client->send_mutex);
+    pthread_mutex_lock(&clients_mutex);
+    client->in_use = false;
+    active_clients--;
+    pthread_mutex_unlock(&clients_mutex);
+    return NULL;
+}
+
+static client_t *reserve_client(void) {
+    client_t *found = NULL;
+    pthread_mutex_lock(&clients_mutex);
+    if (active_clients < g_max_clients) {
+        for (int i = 0; i < MAX_CLIENTS; i++) {
+            if (!clients[i].in_use) {
+                found = &clients[i];
+                found->in_use = true;
+                active_clients++;
+                break;
+            }
+        }
+    }
+    pthread_mutex_unlock(&clients_mutex);
+    return found;
+}
+
+static void reject_full(int fd) {
+    const char *message = "RES|0|903|Server da du so client toi da\n";
+    send_all(fd, message, strlen(message));
+    close(fd);
+}
+
+int main(int argc, char *argv[]) {
+    if (argc < 2 || (g_port = atoi(argv[1])) < 1 || g_port > 65535) {
+        fprintf(stderr, "Usage: %s <port> [max_clients] [hold_seconds] [log_file] [now]\n", argv[0]);
+        return 1;
+    }
+    if (argc > 2) {
+        g_max_clients = atoi(argv[2]);
+        if (g_max_clients < 1 || g_max_clients > MAX_CLIENTS) g_max_clients = MAX_CLIENTS;
+    }
+    if (argc > 3) g_hold_seconds = parse_hold_seconds(argv[3]);
+    if (argc > 4) g_log_path = argv[4];
+    if (argc > 5) g_fixed_now = atol(argv[5]);
+    for (int i = 0; i < MAX_CLIENTS; i++) pthread_mutex_init(&clients[i].send_mutex, NULL);
+
+    int listener = socket(AF_INET, SOCK_STREAM, 0);
+    int enable = 1;
+    setsockopt(listener, SOL_SOCKET, SO_REUSEADDR, &enable, sizeof(enable));
+    struct sockaddr_in addr;
+    memset(&addr, 0, sizeof(addr));
+    addr.sin_family = AF_INET;
+    addr.sin_port = htons((uint16_t)g_port);
+    addr.sin_addr.s_addr = INADDR_ANY;
+    if (bind(listener, (struct sockaddr *)&addr, sizeof(addr)) == -1 || listen(listener, 64) == -1) {
+        perror("bind/listen");
+        return 1;
+    }
+    while (1) {
+        struct sockaddr_in peer_addr;
+        socklen_t peer_len = sizeof(peer_addr);
+        int fd = accept(listener, (struct sockaddr *)&peer_addr, &peer_len);
+        if (fd == -1) {
+            if (errno != EINTR && errno != ECONNABORTED) usleep(100000);
+            continue;
+        }
+        client_t *client = reserve_client();
+        if (client == NULL) {
+            reject_full(fd);
+            continue;
+        }
+        client->fd = fd;
+        client->state = STATE_CONNECTED;
+        client->user = -1;
+        client->should_close = false;
+        client->open = true;
+        char ip[INET_ADDRSTRLEN];
+        inet_ntop(AF_INET, &peer_addr.sin_addr, ip, sizeof(ip));
+        snprintf(client->peer, sizeof(client->peer), "%s:%d", ip, ntohs(peer_addr.sin_port));
+        pthread_t thread;
+        if (pthread_create(&thread, NULL, client_thread, client) != 0) {
+            pthread_mutex_lock(&client->send_mutex);
+            client->open = false;
+            close(fd);
+            pthread_mutex_unlock(&client->send_mutex);
+            pthread_mutex_lock(&clients_mutex);
+            client->in_use = false;
+            active_clients--;
+            pthread_mutex_unlock(&clients_mutex);
+            continue;
+        }
+        pthread_detach(thread);
+    }
+}
