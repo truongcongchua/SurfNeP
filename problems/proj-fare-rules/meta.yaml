@@ -1,0 +1,10 @@
+id: proj-fare-rules
+title: "Dự án: phí hủy và đổi vé (CANCEL_QUOTE, CHANGE_QUOTE)"
+difficulty: medium
+chapter: 4
+topics: [Business Rules, State Machine, Pure Functions, Project]
+prerequisites: []
+ref: "Project đặt vé máy bay, commit #27, #28: business-rules mục 4–5 — mốc 24 giờ/3 giờ theo hạng, phí 500k/300k/350k/0, hoàn không âm, không hoàn chênh lệch, hãng hủy/đổi lịch/trễ ≥ 3 giờ thì phí 0 (ADR-008: tính phí là hàm thuần)"
+type: stdio
+test_timeout: 4
+concepts: [protocol-design]

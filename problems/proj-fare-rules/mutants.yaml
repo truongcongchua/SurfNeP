@@ -1,0 +1,103 @@
+# Bản sai sinh tự động từ solution.c (xem docs/TEST-DESIGN.md). Mỗi bản phải bị ít nhất một test giết.
+- id: cancel-economy-24h-exclusive
+  why: "Phổ thông còn đúng 24 giờ bị từ chối hủy"
+  replace: [["(rank == 0 && secs < 24 * HOUR)", "(rank == 0 && secs <= 24 * HOUR)"]]
+- id: cancel-economy-12h
+  why: "Phổ thông hủy được từ 12 giờ"
+  replace: [["(rank == 0 && secs < 24 * HOUR)", "(rank == 0 && secs < 12 * HOUR)"]]
+- id: cancel-3h-exclusive
+  why: "Còn đúng 3 giờ không được hủy"
+  replace: [["if (secs < 3 * HOUR || (rank == 0", "if (secs <= 3 * HOUR || (rank == 0"]]
+- id: cancel-2h
+  why: "Hủy được khi còn từ 2 giờ"
+  replace: [["if (secs < 3 * HOUR || (rank == 0", "if (secs < 2 * HOUR || (rank == 0"]]
+- id: cancel-business-also-24h
+  why: "Thương gia cũng bị giới hạn 24 giờ"
+  replace: [["if (secs < 3 * HOUR || (rank == 0 && secs < 24 * HOUR)) {", "if (secs < 24 * HOUR) {"]]
+- id: cancel-fee-economy
+  why: "Phí hoàn phổ thông 400.000"
+  replace: [["long fee = rank == 0 ? 500000 : 300000;", "long fee = rank == 0 ? 400000 : 300000;"]]
+- id: cancel-fee-business
+  why: "Phí hoàn thương gia 500.000"
+  replace: [["long fee = rank == 0 ? 500000 : 300000;", "long fee = rank == 0 ? 500000 : 500000;"]]
+- id: cancel-refund-negative
+  why: "Số tiền hoàn có thể âm"
+  replace: [["long refund = price - fee > 0 ? price - fee : 0;", "long refund = price - fee;"]]
+- id: cancel-fee-capped
+  why: "Phí bị cắt bằng giá vé"
+  replace: [["    printf(\"OK %ld %ld\\n\", fee, refund);", "    printf(\"OK %ld %ld\\n\", fee > price ? price : fee, refund);"]]
+- id: cancel-state-unchecked
+  why: "Không kiểm tra vé ISSUED khi hủy"
+  replace: [["static void cancel_quote(const char *cls, long price, long secs, const char *status, long delay, const char *state) {\n    if (strcmp(state, \"ISSUED\") != 0) {\n        puts(\"ERR 245\");\n        return;\n    }", "static void cancel_quote(const char *cls, long price, long secs, const char *status, long delay, const char *state) {\n    (void)state;"]]
+- id: change-state-unchecked
+  why: "Không kiểm tra vé ISSUED khi đổi"
+  replace: [["    if (strcmp(state, \"ISSUED\") != 0) {\n        puts(\"ERR 245\");\n        return;\n    }\n    int event = airline_event(status, delay);", "    (void)state;\n    int event = airline_event(status, delay);"]]
+- id: airline-delay-threshold
+  why: "Trễ 3 giờ chưa được coi là hãng đổi"
+  replace: [["(strcmp(status, \"DELAYED\") == 0 && delay >= 3 * HOUR);", "(strcmp(status, \"DELAYED\") == 0 && delay > 3 * HOUR);"]]
+- id: airline-delay-2h
+  why: "Trễ từ 2 giờ đã được coi là hãng đổi"
+  replace: [["(strcmp(status, \"DELAYED\") == 0 && delay >= 3 * HOUR);", "(strcmp(status, \"DELAYED\") == 0 && delay >= 2 * HOUR);"]]
+- id: airline-rescheduled-ignored
+  why: "Đổi lịch không được coi là hãng đổi"
+  replace: [["strcmp(status, \"CANCELLED\") == 0 || strcmp(status, \"RESCHEDULED\") == 0 ||", "strcmp(status, \"CANCELLED\") == 0 ||"]]
+- id: airline-delayed-always
+  why: "Mọi chuyến trễ đều được coi là hãng đổi"
+  replace: [["(strcmp(status, \"DELAYED\") == 0 && delay >= 3 * HOUR);", "(strcmp(status, \"DELAYED\") == 0);"]]
+- id: airline-cancel-after-departure
+  why: "Hãng hủy mà chuyến đã bay (secs = 0) vẫn được hủy vé"
+  replace: [["        if (secs <= 0) puts(\"ERR 241\");\n        else printf(\"OK 0 %ld\\n\", price);", "        if (secs < 0) puts(\"ERR 241\");\n        else printf(\"OK 0 %ld\\n\", price);"]]
+- id: airline-cancel-fee
+  why: "Hãng hủy mà vẫn thu phí"
+  replace: [["        else printf(\"OK 0 %ld\\n\", price);   // hoàn 100%, không phí", "        else printf(\"OK %ld %ld\\n\", price > 500000 ? 500000L : price, price > 500000 ? price - 500000 : 0L);"]]
+- id: change-3h-exclusive
+  why: "Còn đúng 3 giờ không đổi được"
+  replace: [["(!event && secs < 3 * HOUR)", "(!event && secs <= 3 * HOUR)"]]
+- id: change-2h
+  why: "Đổi được khi còn từ 2 giờ"
+  replace: [["(!event && secs < 3 * HOUR)", "(!event && secs < 2 * HOUR)"]]
+- id: change-airline-after-departure
+  why: "Hãng đổi lịch mà chuyến đã bay (secs = 0) vẫn đổi được"
+  replace: [["if ((event && secs <= 0) ||", "if ((event && secs < 0) ||"]]
+- id: change-fee-economy
+  why: "Phí đổi phổ thông 300.000"
+  replace: [["long fee = event ? 0 : (class_rank(cls) == 0 ? 350000 : 0);", "long fee = event ? 0 : (class_rank(cls) == 0 ? 300000 : 0);"]]
+- id: change-fee-business
+  why: "Thương gia mất phí đổi 350.000"
+  replace: [["long fee = event ? 0 : (class_rank(cls) == 0 ? 350000 : 0);", "long fee = event ? 0 : 350000;"]]
+- id: change-diff-negative
+  why: "Chênh lệch có thể âm (hoàn khi giá mới thấp hơn)"
+  replace: [["long diff = new_price > price ? new_price - price : 0;", "long diff = new_price - price;"]]
+- id: change-total
+  why: "Tổng phải trả thiếu phí"
+  replace: [["printf(\"OK %ld %ld %ld\\n\", fee, diff, fee + diff);", "printf(\"OK %ld %ld %ld\\n\", fee, diff, diff);"]]
+- id: change-route-unchecked
+  why: "Không kiểm tra cùng tuyến"
+  replace: [["    if (!same_route) {\n        puts(\"ERR 243\");\n        return;\n    }", ""]]
+- id: change-downgrade-allowed
+  why: "Cho đổi xuống hạng thấp hơn"
+  replace: [["    if (class_rank(new_cls) < class_rank(cls)) {\n        puts(\"ERR 244\");\n        return;\n    }", ""]]
+- id: change-error-order-route-first
+  why: "Kiểm tra tuyến trước thời hạn"
+  replace: [["    int event = airline_event(status, delay);\n    if ((event && secs <= 0) || (!event && secs < 3 * HOUR)) {\n        puts(\"ERR 242\");\n        return;\n    }\n    if (!same_route) {\n        puts(\"ERR 243\");\n        return;\n    }", "    int event = airline_event(status, delay);\n    if (!same_route) {\n        puts(\"ERR 243\");\n        return;\n    }\n    if ((event && secs <= 0) || (!event && secs < 3 * HOUR)) {\n        puts(\"ERR 242\");\n        return;\n    }"]]
+- id: change-error-order-downgrade-first
+  why: "Kiểm tra hạng trước tuyến"
+  replace: [["    if (!same_route) {\n        puts(\"ERR 243\");\n        return;\n    }\n    if (class_rank(new_cls) < class_rank(cls)) {\n        puts(\"ERR 244\");\n        return;\n    }", "    if (class_rank(new_cls) < class_rank(cls)) {\n        puts(\"ERR 244\");\n        return;\n    }\n    if (!same_route) {\n        puts(\"ERR 243\");\n        return;\n    }"]]
+- id: airline-change-charges-diff
+  why: "Hãng đổi mà vẫn thu chênh lệch (cùng hạng)"
+  replace: [["    if (event && class_rank(new_cls) == class_rank(cls)) {\n        puts(\"OK 0 0 0\");   // hãng đổi: đổi miễn phí, không thu chênh lệch (cùng hạng)\n        return;\n    }", ""]]
+- id: airline-upgrade-free
+  why: "Hãng đổi nhưng nâng hạng cũng miễn chênh lệch"
+  replace: [["    if (event && class_rank(new_cls) == class_rank(cls)) {", "    if (event) {"]]
+- id: invalid-class-accepted
+  why: "Hạng lạ được chấp nhận khi hủy"
+  replace: [["if (n != 6 || class_rank(cls) < 0 || price < 0", "if (n != 6 || price < 0"]]
+- id: invalid-status-accepted
+  why: "Trạng thái chuyến lạ được chấp nhận"
+  replace: [["if (n != 6 || class_rank(cls) < 0 || price < 0 || !valid_status(status) || delay < 0)", "if (n != 6 || class_rank(cls) < 0 || price < 0 || delay < 0)"]]
+- id: extra-token-accepted
+  why: "Token thừa ở cuối dòng CANCEL được chấp nhận"
+  replace: [["if (n != 6 || class_rank(cls) < 0", "if (n < 6 || class_rank(cls) < 0"]]
+- id: change-same-route-any
+  why: "same_route bất kỳ số nguyên nào được chấp nhận"
+  replace: [["|| delay < 0 || (same != 0 && same != 1))", "|| delay < 0)"]]
