@@ -1,0 +1,10 @@
+id: proj-log-server
+title: "Dự án: ghi log có che mật khẩu và token (server)"
+difficulty: medium
+chapter: 4
+topics: [TCP, Logging, Security, Threads, Project]
+prerequisites: [proj-hello-server, proj-log-redact]
+ref: "Project đặt vé máy bay, commit #8: server/core/log.c — mỗi RECV/SEND một dòng log có giờ ISO, fd, ip:cổng; che mật khẩu/token (protocol.md mục 11); khóa để các luồng không chen dòng"
+type: server
+args: ["{port}", "32", "900", "server.log"]
+test_timeout: 8

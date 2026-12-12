@@ -1,0 +1,79 @@
+# Bản sai sinh tự động từ solution.c (xem docs/TEST-DESIGN.md). Mỗi bản phải bị ít nhất một test giết.
+- id: rule-register-index
+  why: "REGISTER che nhầm trường 3"
+  replace: [["{ \"REGISTER\", false, 4 }", "{ \"REGISTER\", false, 3 }"]]
+- id: rule-login-index
+  why: "LOGIN che nhầm trường 2"
+  replace: [["{ \"LOGIN\", false, 3 }", "{ \"LOGIN\", false, 2 }"]]
+- id: rule-resume-index
+  why: "RESUME che nhầm trường 3"
+  replace: [["{ \"RESUME\", false, 2 }", "{ \"RESUME\", false, 3 }"]]
+- id: book-first-document-index
+  why: "Giấy tờ đầu tiên của BOOK ở trường 8"
+  replace: [["#define BOOK_FIRST_DOCUMENT_INDEX 9", "#define BOOK_FIRST_DOCUMENT_INDEX 8"]]
+- id: book-passenger-stride
+  why: "Mỗi hành khách 4 trường thay vì 5"
+  replace: [["#define BOOK_PASSENGER_FIELD_COUNT 5", "#define BOOK_PASSENGER_FIELD_COUNT 4"]]
+- id: book-only-first-passenger
+  why: "Chỉ che hành khách đầu"
+  replace: [["(index - BOOK_FIRST_DOCUMENT_INDEX) % BOOK_PASSENGER_FIELD_COUNT == 0;", "index == BOOK_FIRST_DOCUMENT_INDEX;"]]
+- id: command-case-sensitive
+  why: "So tên lệnh phân biệt hoa thường"
+  replace: [["rule->field_index == index && strcasecmp(rule->command, command) == 0", "rule->field_index == index && strcmp(rule->command, command) == 0"]]
+- id: book-case-sensitive
+  why: "BOOK phân biệt hoa thường"
+  replace: [["strcasecmp(command, \"BOOK\") == 0", "strcmp(command, \"BOOK\") == 0"]]
+- id: empty-field-masked
+  why: "Che cả trường rỗng"
+  replace: [["bool mask = field_length > 0 && is_sensitive_field", "bool mask = is_sensitive_field"]]
+- id: extract-no-percent-decoding
+  why: "Không giải mã %XX trong tên lệnh"
+  replace: [["if (c == '%' && isxdigit((unsigned char)line[position + 1]) && isxdigit((unsigned char)line[position + 2])) {", "if (0) {"]]
+- id: extract-percent00-continues
+  why: "%00 không dừng"
+  replace: [["            if (value == 0) break;\n", "            if (value == 0) { position += 3; continue; }\n"]]
+- id: control-bytes-kept
+  why: "Không thay byte điều khiển bằng '?'"
+  replace: [["        if (c < 0x20 || c == 0x7F) safe[i] = '?';", "        if (c == 0x7F) safe[i] = '?';"]]
+- id: del-kept
+  why: "Không thay 0x7F"
+  replace: [["if (c < 0x20 || c == 0x7F) safe[i] = '?';", "if (c < 0x20) safe[i] = '?';"]]
+- id: trailing-crlf-kept
+  why: "Không bỏ CR/LF cuối dòng khi ghi log"
+  replace: [["    while (length > 0 && (safe[length - 1] == '\\n' || safe[length - 1] == '\\r')) safe[--length] = '\\0';\n", ""]]
+- id: no-flush
+  why: "Không đẩy log xuống file ngay"
+  replace: [["    fflush(out);\n", ""]]
+- id: log-truncates
+  why: "Mở file log ở chế độ ghi đè"
+  replace: [["fopen(path, \"a\")", "fopen(path, \"w\")"]]
+- id: direction-swapped
+  why: "Nhầm nhãn RECV/SEND"
+  replace: [["is_send ? \"SEND\" : \"RECV\"", "is_send ? \"RECV\" : \"SEND\""]]
+- id: timestamp-no-colon
+  why: "Độ lệch múi giờ thiếu dấu ':'"
+  replace: [["\"%s%c%02ld:%02ld\"", "\"%s%c%02ld%02ld\""]]
+- id: timestamp-no-sign
+  why: "Thiếu dấu của độ lệch múi giờ"
+  replace: [["\"%s%c%02ld:%02ld\", base, sign,", "\"%s%c%02ld:%02ld\", base, ' ',"]]
+- id: send-not-logged
+  why: "Không ghi dòng SEND"
+  replace: [["    log_message(client->fd, client->peer, true, request->command, line);\n", ""]]
+- id: recv-not-logged
+  why: "Không ghi dòng RECV"
+  replace: [["    log_message(client->fd, client->peer, false, command, line);\n", ""]]
+- id: connect-not-logged
+  why: "Không ghi dòng CONNECT"
+  replace: [["    log_info(\"fd=%d %s CONNECT\", client->fd, client->peer);\n", ""]]
+- id: close-not-logged
+  why: "Không ghi dòng CLOSE"
+  replace: [["    log_info(\"fd=%d %s CLOSE\", client->fd, client->peer);\n", ""]]
+- id: long-line-not-logged
+  why: "Không ghi gì cho dòng quá dài"
+  replace: [["                log_info(\"fd=%d %s RECV (dòng quá dài, bỏ qua)\", client->fd, client->peer);\n", ""]]
+- id: peer-wrong
+  why: "Ghi ip:cổng của server thay vì của client (dùng tên cố định)"
+  replace: [["snprintf(client->peer, sizeof(client->peer), \"%s:%d\", ip, ntohs(peer_addr.sin_port));", "snprintf(client->peer, sizeof(client->peer), \"%s:%d\", ip, g_port);"]]
+- id: command-extracted-after-split
+  why: "Lấy tên lệnh sau khi codec_split đã sửa dòng: dòng ghi log bị cụt ở dấu | đầu tiên"
+  replace: [["    log_message(client->fd, client->peer, false, command, line);\n    request_t unreadable = { \"0\", command };\n    status_t status = codec_split(line, fields, MAX_FIELD_COUNT, &field_count);", "    request_t unreadable = { \"0\", command };\n    status_t status = codec_split(line, fields, MAX_FIELD_COUNT, &field_count);\n    log_message(client->fd, client->peer, false, command, line);"]]
