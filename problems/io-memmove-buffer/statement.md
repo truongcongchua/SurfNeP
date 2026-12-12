@@ -22,6 +22,8 @@ int feed(char *buf, int *buffered_len, int buf_cap,
          void (*on_line)(const char *line, int line_len));
 ```
 
+- `on_line` là hàm **do bộ chấm truyền vào** (callback): bạn không viết nó, chỉ cần gọi nó **một lần cho mỗi dòng hoàn
+  chỉnh**; bộ chấm sẽ tự in dòng đó ra. Không gọi `on_line` thì bộ chấm không nhận được dòng nào.
 - `buf` là bộ đệm `buf_cap` byte, đang chứa `*buffered_len` byte dữ liệu dở (chưa có `'\n'` nào).
 - `data` là `data_len` byte vừa nhận được (`1 <= data_len <= 256`), có thể chứa `0x00` và nhiều `'\n'`.
 - Hàm nối `data` vào cuối `buf`, rồi với **mỗi `'\n'`** (theo thứ tự) gọi `on_line(line, line_len)`:
