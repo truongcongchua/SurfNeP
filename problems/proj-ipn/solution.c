@@ -1190,6 +1190,8 @@ static const char *process_ipn(const char *query) {
     const char *rsp = "01";
     pending_push_t pushes[2];
     int push_count = 0;
+    int ticket_user = -1, ticket_oid = 0, ticket_count_n = 0, ticket_nid = 0;
+    char ticket_booking[7] = "";
     pthread_mutex_lock(&flights_mutex);
     sweep_orders();
     for (int i = 0; i < order_count; i++) {
@@ -1213,6 +1215,16 @@ static const char *process_ipn(const char *query) {
                 snprintf(o->status, sizeof(o->status), "PAID");
                 o->tickets = o->passengers;
                 snprintf(text, sizeof(text), "Đơn %d đã thanh toán", o->id);
+                if (o->user >= 0) {
+                    char ticket_text[200];
+                    snprintf(ticket_text, sizeof(ticket_text), "Đã cấp %d vé cho đơn %d (mã đặt chỗ %s)", o->tickets, o->id, o->booking);
+                    ticket_user = o->user;
+                    ticket_oid = o->id;
+                    ticket_count_n = o->tickets;
+                    snprintf(ticket_booking, sizeof(ticket_booking), "%s", o->booking);
+                    ticket_nid = 0;   // gán sau khi tạo thông báo ORDER để notification id tăng dần ORDER rồi TICKET
+                    (void)ticket_text;
+                }
             }
             else {
                 snprintf(o->status, sizeof(o->status), "FAILED");
@@ -1250,6 +1262,19 @@ static const char *process_ipn(const char *query) {
     }
     pthread_mutex_unlock(&flights_mutex);
     for (int i = 0; i < push_count; i++) push_order_event(&pushes[i]);
+    if (ticket_user >= 0) {
+        char text[200];
+        snprintf(text, sizeof(text), "Đã cấp %d vé cho đơn %d (mã đặt chỗ %s)", ticket_count_n, ticket_oid, ticket_booking);
+        pthread_mutex_lock(&flights_mutex);
+        ticket_nid = add_notification(ticket_user, "TICKET", text);
+        pthread_mutex_unlock(&flights_mutex);
+        char oid[16], count[16], nid[16];
+        snprintf(oid, sizeof(oid), "%d", ticket_oid);
+        snprintf(count, sizeof(count), "%d", ticket_count_n);
+        snprintf(nid, sizeof(nid), "%d", ticket_nid);
+        const char *parts[] = { "PUSH", "TICKET", ticket_booking, oid, count, nid };
+        push_to_user(ticket_user, parts, 6);
+    }
     return rsp;
 }
 
@@ -1925,7 +1950,7 @@ static void handle_order(client_t *client, const request_t *request, char *field
     }
     sweep_lazy();
     int oid = atoi(fields[2]);
-    char order_id[16], amount[24], expires[24], status[12], booking[7];
+    char order_id[16], amount[24], expires[24], status[20], booking[7];
     bool found = false;
     pthread_mutex_lock(&flights_mutex);
     for (int i = 0; i < order_count; i++) {

@@ -1521,7 +1521,7 @@ static void handle_order(client_t *client, const request_t *request, char *field
     }
     sweep_lazy();
     int oid = atoi(fields[2]);
-    char order_id[16], amount[24], expires[24], status[12], booking[7];
+    char order_id[16], amount[24], expires[24], status[20], booking[7];
     bool found = false;
     pthread_mutex_lock(&flights_mutex);
     for (int i = 0; i < order_count; i++) {

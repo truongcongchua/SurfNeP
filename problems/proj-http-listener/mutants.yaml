@@ -19,7 +19,7 @@
   replace: [["bool is_ipn = strcmp(target, \"/vnpay/ipn\") == 0, is_return = strcmp(target, \"/vnpay/return\") == 0;", "bool is_ipn = strcasecmp(target, \"/vnpay/ipn\") == 0, is_return = strcasecmp(target, \"/vnpay/return\") == 0;"]]
 - id: method-before-path
   why: "Kiểm tra phương thức trước đường dẫn (POST vào đường dẫn lạ trả 405)"
-  replace: [["        if (!is_ipn && !is_return) {\n            status = 404;", "        if (strcmp(method, \"GET\") != 0 && (is_ipn || is_return || 1)) {\n            status = 405;\n            http_reply(fd, 405, \"Method Not Allowed\", \"text/plain\", \"Chi ho tro GET\\n\", \"Allow: GET\\r\\n\");\n        }\n        else if (!is_ipn && !is_return) {\n            status = 404;"]]
+  replace: [["        if (!is_ipn && !is_return && !is_status) {\n            status = 404;", "        if (strcmp(method, \"GET\") != 0 && (is_ipn || is_return || 1)) {\n            status = 405;\n            http_reply(fd, 405, \"Method Not Allowed\", \"text/plain\", \"Chi ho tro GET\\n\", \"Allow: GET\\r\\n\");\n        }\n        else if (!is_ipn && !is_return && !is_status) {\n            status = 404;"]]
 - id: post-allowed
   why: "POST cũng được chấp nhận"
   replace: [["        else if (strcmp(method, \"GET\") != 0) {", "        else if (strcmp(method, \"GET\") != 0 && strcmp(method, \"POST\") != 0) {"]]
