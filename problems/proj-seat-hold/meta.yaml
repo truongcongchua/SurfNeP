@@ -1,0 +1,10 @@
+id: proj-seat-hold
+title: "Dự án: giữ ghế có thời hạn — BOOK, ORDER, luồng nền và tin PUSH"
+difficulty: hard
+chapter: 4
+topics: [TCP, Threads, Mutex, Concurrency, Server Push, Timeout, Project]
+prerequisites: [proj-search]
+ref: "Project đặt vé máy bay, commit #15, #16, #19: BOOK giữ ghế nguyên tử, tối đa 2 đơn chờ, luồng nền mỗi giây đổi đơn quá hạn thành EXPIRED + PUSH|ORDER, gửi cả phản hồi nhiều dòng dưới send_mutex"
+type: server
+args: ["{port}", "32", "2", "server.log", "1797355800"]
+test_timeout: 10

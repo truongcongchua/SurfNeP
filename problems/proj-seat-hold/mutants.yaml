@@ -1,0 +1,127 @@
+# Bản sai sinh tự động từ solution.c (xem docs/TEST-DESIGN.md). Mỗi bản phải bị ít nhất một test giết.
+- id: book-three-hours-exclusive
+  why: "BOOK từ chối chuyến còn đúng 3 giờ"
+  replace: [["|| fl->depart < flight_now() + 3 * 3600) code = 211;", "|| fl->depart <= flight_now() + 3 * 3600) code = 211;"]]
+- id: book-no-time-check
+  why: "BOOK không kiểm tra thời gian còn lại"
+  replace: [["|| fl->depart < flight_now() + 3 * 3600) code = 211;", ") code = 211;"]]
+- id: book-delayed-rejected
+  why: "BOOK từ chối chuyến DELAYED"
+  replace: [["else if ((strcmp(fl->status, \"SCHEDULED\") != 0 && strcmp(fl->status, \"DELAYED\") != 0) ||", "else if ((strcmp(fl->status, \"SCHEDULED\") != 0) ||"]]
+- id: book-cancelled-allowed
+  why: "BOOK cho đặt chuyến đã hủy"
+  replace: [["else if ((strcmp(fl->status, \"SCHEDULED\") != 0 && strcmp(fl->status, \"DELAYED\") != 0) ||", "else if ("]]
+- id: pending-limit-three
+  why: "Cho tối đa 3 đơn chờ"
+  replace: [["if (code == 0 && pending >= 2) code = 222;", "if (code == 0 && pending >= 3) code = 222;"]]
+- id: pending-limit-one
+  why: "Chỉ cho 1 đơn chờ"
+  replace: [["if (code == 0 && pending >= 2) code = 222;", "if (code == 0 && pending >= 1) code = 222;"]]
+- id: pending-counts-expired
+  why: "Đơn đã hết hạn vẫn tính vào 2 đơn chờ"
+  replace: [["if (orders[i].user == user && strcmp(orders[i].status, \"HOLD\") == 0) pending++;", "if (orders[i].user == user) pending++;"]]
+- id: pending-counts-all-users
+  why: "Giới hạn 2 đơn tính chung mọi người"
+  replace: [["if (orders[i].user == user && strcmp(orders[i].status, \"HOLD\") == 0) pending++;", "if (strcmp(orders[i].status, \"HOLD\") == 0) pending++;"]]
+- id: partial-hold-on-failure
+  why: "Giữ từng ghế ngay khi kiểm tra: ghế đã giữ không được nhả khi một ghế sau thất bại"
+  replace: [["            else used[seat_k[k]] = true;", "            else {\n                used[seat_k[k]] = true;\n                if (business) fl->held_bus[seat_k[k]] = true;\n                else fl->held_econ[seat_k[k]] = true;\n            }"]]
+- id: auto-seat-reuses-chosen
+  why: "Ghế tự chọn có thể trùng ghế người khác trong cùng đơn đã chỉ định"
+  replace: [["if (!used[j] && !seat_unavailable(fl, business, j, name)) {", "if (!seat_unavailable(fl, business, j, name)) {"]]
+- id: auto-seat-skips-first
+  why: "Ghế tự chọn bắt đầu từ ghế thứ 2"
+  replace: [["        for (int j = 1; j <= total_seats; j++) {\n            char name[8];\n            seat_name(business, j, name);\n            if (!used[j]", "        for (int j = 2; j <= total_seats; j++) {\n            char name[8];\n            seat_name(business, j, name);\n            if (!used[j]"]]
+- id: seat-codes-swapped
+  why: "Ghế không còn trống trả 221"
+  replace: [["if (seat_unavailable(fl, business, seat_k[k], name)) code = 220;", "if (seat_unavailable(fl, business, seat_k[k], name)) code = 221;"]]
+- id: not-enough-code
+  why: "Không đủ ghế tự chọn trả 220"
+  replace: [["        if (seat_k[k] == 0) code = 221;", "        if (seat_k[k] == 0) code = 220;"]]
+- id: nonexistent-seat-ok
+  why: "Ghế không có trong hạng được chấp nhận (ghế 0)"
+  replace: [["        if (seat_k[k] == 0) code = 220;\n        else {", "        if (seat_k[k] == 0) seat_k[k] = 1;\n        {"]]
+- id: duplicate-seat-allowed
+  why: "Hai hành khách chọn cùng một ghế được nhận"
+  replace: [["            if (chosen[k][0] != '\\0' && strcmp(chosen[j], chosen[k]) == 0) {", "            if (0) {"]]
+- id: return-flight-allowed
+  why: "Chuyến về không rỗng được nhận"
+  replace: [["|| !is_flight_id(fields[4]) || fields[5][0] != '\\0') {", "|| !is_flight_id(fields[4])) {"]]
+- id: name-empty-allowed
+  why: "Tên hành khách rỗng được nhận"
+  replace: [["if (g[0][0] == '\\0' || strlen(g[0]) > 150 ||", "if (strlen(g[0]) > 150 ||"]]
+- id: document-too-short-allowed
+  why: "Số giấy tờ ngắn được nhận"
+  replace: [["if (len < 9 || len > 20) return false;", "if (len > 20) return false;"]]
+- id: field-count-lenient
+  why: "Số trường thừa được nhận"
+  replace: [["if (field_count != 7 + 5 * (size_t)n) {", "if (field_count < 7 + 5 * (size_t)n) {"]]
+- id: book-allowed-when-ready
+  why: "BOOK dùng được khi chưa đăng nhập"
+  replace: [["static void handle_book(client_t *client, const request_t *request, char *fields[], size_t field_count) {\n    if (!check_state(client, request, STATE_AUTHENTICATED, STATE_AUTHENTICATED)) return;", "static void handle_book(client_t *client, const request_t *request, char *fields[], size_t field_count) {\n    if (!check_state(client, request, STATE_CONNECTED, STATE_AUTHENTICATED)) return;"]]
+- id: order-id-skips
+  why: "order id bắt đầu từ 2"
+  replace: [["        o->id = order_count;\n        o->user = user;", "        o->id = order_count + 1;\n        o->user = user;"]]
+- id: total-single-price
+  why: "Tổng tiền không nhân số khách"
+  replace: [["o->total = price * n;", "o->total = price;"]]
+- id: expiry-fixed
+  why: "Hạn giữ cố định 900 giây"
+  replace: [["o->expires = o->created + g_hold_seconds;", "o->expires = o->created + 900;"]]
+- id: expiry-one-second-late
+  why: "Đơn chỉ hết hạn khi đã quá hạn thêm 1 giây"
+  replace: [["if (strcmp(o->status, \"HOLD\") != 0 || o->expires > now) continue;", "if (strcmp(o->status, \"HOLD\") != 0 || o->expires + 1 > now) continue;"]]
+- id: expiry-seats-not-released
+  why: "Đơn hết hạn không nhả ghế"
+  replace: [["        snprintf(o->status, sizeof(o->status), \"EXPIRED\");\n        release_order_seats(o);", "        snprintf(o->status, sizeof(o->status), \"EXPIRED\");"]]
+- id: release-wrong-class
+  why: "Nhả nhầm mảng ghế của hạng kia"
+  replace: [["        if (o->business) fl->held_bus[o->seats[i]] = false;\n        else fl->held_econ[o->seats[i]] = false;", "        if (!o->business) fl->held_bus[o->seats[i]] = false;\n        else fl->held_econ[o->seats[i]] = false;"]]
+- id: held-economy-not-marked
+  why: "Ghế phổ thông được giữ nhưng không đánh dấu"
+  replace: [["            else fl->held_econ[seat_k[k]] = true;\n            char index[8]", "            char index[8]"]]
+- id: held-ignored-in-availability
+  why: "Ghế đang giữ vẫn tính là trống"
+  replace: [["    if (business ? fl->held_bus[k] : fl->held_econ[k]) return true;", "    (void)k;"]]
+- id: push-not-sent
+  why: "Không gửi PUSH khi đơn hết hạn"
+  replace: [["        for (int i = 0; i < n; i++) push_order_event(&batch[i]);", "        (void)n;"]]
+- id: push-wrong-status
+  why: "PUSH báo trạng thái sai"
+  replace: [["            snprintf(p->status, sizeof(p->status), \"EXPIRED\");", "            snprintf(p->status, sizeof(p->status), \"FAILED\");"]]
+- id: push-to-everyone
+  why: "PUSH gửi cho mọi tài khoản đang online"
+  replace: [["    client_t *owner = accounts[user].owner;\n    if (owner != NULL) conn_send(owner, line, length);", "    for (int u = 0; u < account_count; u++)\n        if (accounts[u].owner != NULL) conn_send(accounts[u].owner, line, length);"]]
+- id: notification-id-zero-based
+  why: "notification id bắt đầu từ 0"
+  replace: [["    n->id = notification_count;", "    n->id = notification_count - 1;"]]
+- id: no-sweeper-thread
+  why: "Không có luồng nền: đơn hết hạn mà không ai gửi lệnh thì không có PUSH"
+  replace: [["    pthread_create(&sweeper, NULL, expiry_thread, NULL);\n    pthread_detach(sweeper);", "    (void)sweeper;"]]
+- id: sweeper-too-slow
+  why: "Luồng nền quét mỗi 2 giây"
+  replace: [["        usleep(100000);\n        pending_push_t batch[64];", "        usleep(2000000);\n        pending_push_t batch[64];"]]
+- id: book-no-lazy-sweep
+  why: "BOOK không tự quét đơn hết hạn trước khi kiểm tra ghế"
+  replace: [["    sweep_lazy();\n    int fid = atoi(fields[4]);\n    int user = client->user;", "    int fid = atoi(fields[4]);\n    int user = client->user;"]]
+- id: order-other-user-visible
+  why: "ORDER cho xem đơn của người khác"
+  replace: [["if (orders[i].id != oid || orders[i].user != client->user) continue;", "if (orders[i].id != oid) continue;"]]
+- id: order-bad-id-code
+  why: "Mã đơn sai khuôn trả 223"
+  replace: [["        send_error(client, request, 200, \"Mã đơn sai định dạng\");", "        send_error(client, request, 223, \"Mã đơn sai định dạng\");"]]
+- id: order-no-sweep
+  why: "ORDER không quét đơn hết hạn"
+  replace: [["    sweep_lazy();\n    int oid = atoi(fields[2]);", "    int oid = atoi(fields[2]);"]]
+- id: order-amount-wrong
+  why: "ORDER báo số tiền sai"
+  replace: [["snprintf(amount, sizeof(amount), \"%ld\", orders[i].total);", "snprintf(amount, sizeof(amount), \"%ld\", orders[i].total / 2);"]]
+- id: booking-code-length
+  why: "Mã đặt chỗ 5 ký tự"
+  replace: [["    out[6] = '\\0';", "    out[5] = '\\0';"]]
+- id: search-no-sweep
+  why: "SEARCH không quét đơn hết hạn"
+  replace: [["static void handle_search(client_t *client, const request_t *request, char *fields[], size_t field_count) {\n    if (!check_state(client, request, STATE_READY, STATE_AUTHENTICATED)) return;\n    sweep_lazy();", "static void handle_search(client_t *client, const request_t *request, char *fields[], size_t field_count) {\n    if (!check_state(client, request, STATE_READY, STATE_AUTHENTICATED)) return;"]]
+- id: multi-send
+  why: "Gửi RES và các ROW bằng hai lần send riêng (PUSH có thể chen vào giữa)"
+  replace: [["    conn_send(client, all, head_length + rows_len);   // một lần gửi: tin PUSH không chen vào giữa các dòng ROW", "    conn_send(client, all, head_length);\n    usleep(15000);\n    conn_send(client, all + head_length, rows_len);"]]
