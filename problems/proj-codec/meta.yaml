@@ -1,0 +1,10 @@
+id: proj-codec
+title: "Dự án: codec.c — tách, thoát và ghép trường của giao thức"
+difficulty: easy
+chapter: 4
+topics: [Protocol Design, Escaping, Framing, Project]
+prerequisites: [length-prefix]
+ref: "Project đặt vé máy bay, commit #7: common/codec.c theo docs/protocol.md mục 3-4 (trường ngăn bằng |, %XX, %00 bị từ chối, 64 trường, dòng 4096 byte)"
+type: function
+test_timeout: 6
+concepts: [protocol-design]

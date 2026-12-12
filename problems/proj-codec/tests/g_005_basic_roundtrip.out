@@ -1,0 +1,3 @@
+ROUND 0 len=14 hash=4ad80fe062cd312f text=a|b%7Cc|d%25e\n split=0 n=3 61,627c63,642565
+ROUND 0 len=22 hash=e9a31a8760bdf287 text=RES|7|100|xin chao%0A\n split=0 n=4 524553,37,313030,78696e206368616f0a
+ROUND 0 len=3 hash=dafcb7519aa0df0b text=||\n split=0 n=3 .,.,.

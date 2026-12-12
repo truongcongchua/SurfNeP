@@ -1,0 +1,82 @@
+# Bản sai sinh tự động từ solution.c (xem docs/TEST-DESIGN.md). Mỗi bản phải bị ít nhất một test giết.
+- id: split-limit-off-by-one-low
+  why: "Báo quá số trường sớm một trường (chỉ nhận 63)"
+  replace: [["if (count == max_fields) return", "if (count + 1 == max_fields) return"]]
+- id: split-limit-never
+  why: "Không bao giờ báo quá số trường: ghi lấn mảng fields"
+  replace: [["if (count == max_fields) return", "if (count > max_fields) return"]]
+- id: split-ignores-decode-error
+  why: "Bỏ qua lỗi giải mã %XX"
+  replace: [["        if (status != STATUS_OK) return status;\n\n        if (separator", "        (void)status;\n\n        if (separator"]]
+- id: decode-whole-line-first
+  why: "Giải mã cả dòng rồi mới tách: %7C bị tách nhầm và bị giải mã hai lần"
+  replace: [["    size_t count = 0;\n    char *field = line;\n    while (1) {", "    size_t count = 0;\n    char *field = line;\n    { status_t pre = decode_field(line); if (pre != STATUS_OK) return pre; }\n    while (1) {"]]
+- id: percent00-allowed
+  why: "Không từ chối %00"
+  replace: [["if (value == 0) return STATUS_BAD_SYNTAX;", "(void)value;"]]
+- id: percent01-rejected
+  why: "Từ chối cả %01"
+  replace: [["if (value == 0) return STATUS_BAD_SYNTAX;", "if (value <= 1) return STATUS_BAD_SYNTAX;"]]
+- id: second-hex-digit-unchecked
+  why: "Chỉ kiểm tra chữ số hex đầu: %4 hay %4G được nhận"
+  replace: [["if (!isxdigit((unsigned char)src[1]) || !isxdigit((unsigned char)src[2])) return", "if (!isxdigit((unsigned char)src[1])) return"]]
+- id: first-hex-digit-unchecked
+  why: "Chỉ kiểm tra chữ số hex sau: %G4 được nhận"
+  replace: [["if (!isxdigit((unsigned char)src[1]) || !isxdigit((unsigned char)src[2])) return", "if (!isxdigit((unsigned char)src[2])) return"]]
+- id: percent-skips-two
+  why: "Sau %XX chỉ nhảy 2 ký tự"
+  replace: [["src += 3;", "src += 2;"]]
+- id: split-count-wrong
+  why: "field_count thiếu một"
+  replace: [["*field_count = count;", "*field_count = count - 1;"]]
+- id: escape-pipe-missing
+  why: "Không thoát '|'"
+  replace: [["c == '%' || c == '|' || c < 0x20", "c == '%' || c < 0x20"]]
+- id: escape-percent-missing
+  why: "Không thoát '%'"
+  replace: [["c == '%' || c == '|' || c < 0x20", "c == '|' || c < 0x20"]]
+- id: escape-control-limit
+  why: "Chỉ thoát byte điều khiển < 0x1F (bỏ 0x1F)"
+  replace: [["c < 0x20 || c == 0x7F", "c < 0x1F || c == 0x7F"]]
+- id: escape-del-missing
+  why: "Không thoát 0x7F"
+  replace: [["c < 0x20 || c == 0x7F", "c < 0x20"]]
+- id: escape-utf8
+  why: "Thoát cả byte UTF-8 (>= 0x80)"
+  replace: [["c < 0x20 || c == 0x7F", "c < 0x20 || c == 0x7F || c >= 0x80"]]
+- id: escape-lowercase-hex
+  why: "Hex thường thay vì hex hoa"
+  replace: [["\"%%%02X\"", "\"%%%02x\""]]
+- id: escape-special-bound
+  why: "Cho phép ký tự thoát chạm sát cuối bộ đệm (ghi lấn '\\0')"
+  replace: [["if (length + 3 >= out_size) return STATUS_TRUNCATED;", "if (length + 3 > out_size) return STATUS_TRUNCATED;"]]
+- id: escape-plain-bound
+  why: "Cho phép byte thường chạm sát cuối bộ đệm (ghi lấn '\\0')"
+  replace: [["if (length + 1 >= out_size) return STATUS_TRUNCATED;\n            out[length] = (char)c;", "if (length + 1 > out_size) return STATUS_TRUNCATED;\n            out[length] = (char)c;"]]
+- id: escape-zero-size-unchecked
+  why: "Không kiểm tra out_size == 0"
+  replace: [["    if (out_size == 0) return STATUS_TRUNCATED;\n", ""]]
+- id: join-cap-too-low
+  why: "Giới hạn dòng 4095 thay vì 4096 byte tính cả LF"
+  replace: [["if (limit > MAX_LINE_SIZE + 1) {", "if (limit > MAX_LINE_SIZE) {"], ["limit = MAX_LINE_SIZE + 1;", "limit = MAX_LINE_SIZE;"]]
+- id: join-no-cap
+  why: "Không giới hạn 4096 byte: chỉ tôn trọng out_size"
+  replace: [["if (limit > MAX_LINE_SIZE + 1) {", "if (0) {"]]
+- id: join-cap-too-high
+  why: "Giới hạn dòng 4097 byte"
+  replace: [["limit = MAX_LINE_SIZE + 1;", "limit = MAX_LINE_SIZE + 2;"]]
+- id: join-lf-bound
+  why: "Cho phép LF và '\\0' chạm sát cuối bộ đệm"
+  replace: [["if (length + 1 >= limit) return STATUS_LINE_TOO_LONG;   // cần chỗ", "if (length + 1 > limit) return STATUS_LINE_TOO_LONG;   // cần chỗ"]]
+- id: join-separator-first
+  why: "Thêm '|' trước cả trường đầu"
+  replace: [["if (i > 0) {", "if (i >= 0) {"]]
+- id: join-separator-missing-second
+  why: "Thiếu '|' trước trường thứ hai"
+  replace: [["if (i > 0) {", "if (i > 1) {"]]
+- id: join-out-len-short
+  why: "out_len thiếu LF"
+  replace: [["*out_len = length;", "*out_len = length - 1;"]]
+- id: join-escape-error-code
+  why: "Lỗi thoát trả mã TRUNCATED thay vì LINE_TOO_LONG"
+  replace: [["if (codec_escape(fields[i], out + length, limit - length) != STATUS_OK) return STATUS_LINE_TOO_LONG;", "if (codec_escape(fields[i], out + length, limit - length) != STATUS_OK) return STATUS_TRUNCATED;"]]

@@ -1,0 +1,6 @@
+SPLIT 0 n=1 .
+SPLIT 0 n=2 .,.
+SPLIT 0 n=3 .,.,.
+SPLIT 0 n=2 61,.
+SPLIT 0 n=2 .,61
+SPLIT 0 n=3 61,.,62

@@ -1,0 +1,4 @@
+SPLIT 0 n=2 617c62,632564
+SPLIT 300
+JOIN 0 len=12 hash=99165eddd22e5c8e text=a|b%7Cc|%25\n
+ROUND 0 len=13 hash=4fb816ec25124d42 text=a|b%7Cc|%25d\n split=0 n=3 61,627c63,2564

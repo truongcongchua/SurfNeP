@@ -1,0 +1,3 @@
+JOIN 0 len=13 hash=e63df8a684606ad7 text=RES|1|100|OK\n
+JOIN 0 len=12 hash=99165eddd22e5c8e text=a|b%7Cc|%25\n
+JOIN 0 len=2 hash=9c00ed00c6a34531 text=x\n
