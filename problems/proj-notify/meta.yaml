@@ -1,0 +1,10 @@
+id: proj-notify
+title: "Dự án: thông báo và quản trị chuyến bay — ADMIN_FLIGHT, NOTIFICATIONS, PUSH|FLIGHT"
+difficulty: hard
+chapter: 4
+topics: [TCP, Server Push, Threads, Mutex, Notification, Authorization, Project]
+prerequisites: [proj-seat-hold]
+ref: "Project đặt vé máy bay, commit #25: protocol.md mục 7.5, 7.6, 8 — ADMIN_FLIGHT, NOTIFICATIONS, NOTIFY_READ, PUSH|FLIGHT (online nhận ngay, offline thấy khi đăng nhập lại)"
+type: server
+args: ["{port}", "32", "2", "server.log", "1797355800"]
+test_timeout: 10

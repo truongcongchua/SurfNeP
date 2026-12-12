@@ -1,0 +1,103 @@
+# Bản sai sinh tự động từ solution.c (xem docs/TEST-DESIGN.md). Mỗi bản phải bị ít nhất một test giết.
+- id: admin-not-checked
+  why: "Người thường cũng dùng được ADMIN_*"
+  replace: [["if (client->user < 0 || !accounts[client->user].is_admin) send_error", "if (client->user < 0) send_error"]]
+- id: forbidden-code
+  why: "Thiếu quyền trả 305"
+  replace: [["send_error(client, &request, S_FORBIDDEN, \"Cần quyền quản trị\");", "send_error(client, &request, S_NOT_AUTHENTICATED, \"Cần quyền quản trị\");"]]
+- id: admin-unknown-code
+  why: "ADMIN_ lạ trả 300"
+  replace: [["            else send_error(client, &request, S_UNKNOWN_COMMAND, \"Lệnh không tồn tại\");\n        }\n    }\n    else send_error", "            else send_error(client, &request, S_BAD_SYNTAX, \"Lệnh không tồn tại\");\n        }\n    }\n    else send_error"]]
+- id: admin-prefix-case
+  why: "Chỉ nhận ADMIN_FLIGHT, mọi ADMIN_ khác rơi vào 301 ngay cả với người thường"
+  replace: [["else if (strncmp(command, \"ADMIN_\", 6) == 0) {", "else if (strcmp(command, \"ADMIN_FLIGHT\") == 0) {"]]
+- id: admin-field-count
+  why: "ADMIN_FLIGHT nhận 5 trường"
+  replace: [["static void handle_admin_flight(client_t *client, const request_t *request, char *fields[], size_t field_count) {\n    if (!check_field_count(client, request, field_count, 6)) return;", "static void handle_admin_flight(client_t *client, const request_t *request, char *fields[], size_t field_count) {\n    if (!check_field_count(client, request, field_count, 5)) return;"]]
+- id: reason-may-be-empty
+  why: "Lý do rỗng được nhận"
+  replace: [["&& reason[0] != '\\0' && strlen(reason) <= 500;", "&& strlen(reason) <= 500;"]]
+- id: reason-limit-501
+  why: "Lý do tối đa 501 byte"
+  replace: [["strlen(reason) <= 500;", "strlen(reason) <= 501;"]]
+- id: reason-limit-499
+  why: "Lý do tối đa 499 byte"
+  replace: [["strlen(reason) <= 500;", "strlen(reason) <= 499;"]]
+- id: cancel-with-time-ok
+  why: "CANCEL kèm giờ mới được nhận"
+  replace: [["if (ok && is_cancel) ok = new_text[0] == '\\0';", "if (ok && is_cancel) ok = true;"]]
+- id: new-time-zero-ok
+  why: "Giờ mới bằng 0 được nhận"
+  replace: [["ok = ok && new_depart > 0;", "ok = ok && new_depart >= 0;"]]
+- id: new-time-not-digits
+  why: "Giờ mới không phải chữ số được nhận"
+  replace: [["            if (!isdigit((unsigned char)new_text[i])) ok = false;", "            if (new_text[i] == ' ') ok = false;"]]
+- id: delay-not-later-ok
+  why: "DELAY cho giờ bằng giờ cũ"
+  replace: [["else if (strcmp(type, \"DELAY\") == 0 && new_depart <= fl->depart) code = 200;", "else if (strcmp(type, \"DELAY\") == 0 && new_depart < fl->depart) code = 200;"]]
+- id: reschedule-same-ok
+  why: "RESCHEDULE cho giờ trùng giờ cũ"
+  replace: [["    else if (strcmp(type, \"RESCHEDULE\") == 0 && new_depart == fl->depart) code = 200;\n", ""]]
+- id: cancelled-can-change
+  why: "Chuyến đã hủy vẫn đổi được"
+  replace: [["    else if (strcmp(fl->status, \"CANCELLED\") == 0) code = 211;\n", ""]]
+- id: status-names-swapped
+  why: "DELAY đặt trạng thái RESCHEDULED"
+  replace: [["strcmp(type, \"DELAY\") == 0 ? \"DELAYED\" : \"RESCHEDULED\"", "strcmp(type, \"DELAY\") == 0 ? \"RESCHEDULED\" : \"DELAYED\""]]
+- id: departure-not-updated
+  why: "Không cập nhật giờ đi"
+  replace: [["            fl->depart = new_depart;\n", ""]]
+- id: affected-registered-only
+  why: "Chỉ đếm vé của người đã đăng ký"
+  replace: [["            affected++;\n            int user = find_account(tickets[i].username);", "            int user = find_account(tickets[i].username);\n            if (user >= 0) affected++;"]]
+- id: refunded-tickets-counted
+  why: "Vé không còn ISSUED vẫn bị tính"
+  replace: [["if (tickets[i].flight_id != fid || strcmp(tickets[i].status, \"ISSUED\") != 0) continue;", "if (tickets[i].flight_id != fid) continue;"]]
+- id: one-notification-per-ticket
+  why: "Một người nhiều vé nhận nhiều thông báo"
+  replace: [["if (user < 0 || seen) continue;", "if (user < 0) continue;"]]
+- id: notification-type
+  why: "Thông báo chuyến bay mang loại ORDER"
+  replace: [["add_notification(user, \"FLIGHT\", text)", "add_notification(user, \"ORDER\", text)"]]
+- id: push-not-sent
+  why: "Không gửi PUSH|FLIGHT"
+  replace: [["        push_to_user(sent[j].user, parts, 9);", "        (void)parts;"]]
+- id: push-old-time-wrong
+  why: "PUSH báo giờ đi cũ sai"
+  replace: [["snprintf(old_text, sizeof(old_text), \"%ld\", fl->depart);", "snprintf(old_text, sizeof(old_text), \"%ld\", new_depart);"]]
+- id: push-new-time-always
+  why: "PUSH luôn báo giờ mới (kể cả CANCEL)"
+  replace: [["const char *parts[] = { \"PUSH\", \"FLIGHT\", fid_text, number, type, old_text, new_out, nid, reason };", "const char *parts[] = { \"PUSH\", \"FLIGHT\", fid_text, number, type, old_text, old_text, nid, reason };"]]
+- id: push-reason-missing
+  why: "PUSH thiếu lý do"
+  replace: [["const char *parts[] = { \"PUSH\", \"FLIGHT\", fid_text, number, type, old_text, new_out, nid, reason };\n        push_to_user(sent[j].user, parts, 9);", "const char *parts[] = { \"PUSH\", \"FLIGHT\", fid_text, number, type, old_text, new_out, nid, \"\" };\n        push_to_user(sent[j].user, parts, 9);"]]
+- id: notifications-everyone
+  why: "NOTIFICATIONS trả thông báo của mọi người"
+  replace: [["if (nt->user != client->user || (unread_only && nt->read)) continue;", "if ((unread_only && nt->read)) continue;"]]
+- id: unread-filter-ignored
+  why: "Cờ chưa đọc không có tác dụng"
+  replace: [["if (nt->user != client->user || (unread_only && nt->read)) continue;", "if (nt->user != client->user) continue;"]]
+- id: unread-filter-inverted
+  why: "Cờ chưa đọc trả thông báo đã đọc"
+  replace: [["if (nt->user != client->user || (unread_only && nt->read)) continue;", "if (nt->user != client->user || (unread_only && !nt->read)) continue;"]]
+- id: read-flag-wrong
+  why: "Cột đã đọc luôn 0"
+  replace: [["nt->read ? \"1\" : \"0\", nt->text };", "\"0\", nt->text };"]]
+- id: notifications-flag-unchecked
+  why: "Cờ chưa đọc không được kiểm tra"
+  replace: [["    if (strcmp(fields[2], \"0\") != 0 && strcmp(fields[2], \"1\") != 0) {\n        send_error(client, request, 200, \"Giá trị sai định dạng\");\n        return;\n    }\n    bool unread_only", "    bool unread_only"]]
+- id: read-others-ok
+  why: "NOTIFY_READ đánh dấu được thông báo của người khác"
+  replace: [["if (notifications[i].id == nid && notifications[i].user == client->user) {", "if (notifications[i].id == nid) {"]]
+- id: read-not-saved
+  why: "NOTIFY_READ không đánh dấu"
+  replace: [["                notifications[i].read = true;\n", ""]]
+- id: read-unknown-ok
+  why: "NOTIFY_READ thông báo không có vẫn OK"
+  replace: [["    if (!ok) {\n        send_error(client, request, 200, \"Không có thông báo này\");\n        return;\n    }\n    send_response(client, request, 100, \"OK\", NULL, 0);", "    send_response(client, request, 100, \"OK\", NULL, 0);"]]
+- id: notifications-state
+  why: "NOTIFICATIONS dùng được khi chưa đăng nhập"
+  replace: [["static void handle_notifications(client_t *client, const request_t *request, char *fields[], size_t field_count) {\n    if (!check_state(client, request, STATE_AUTHENTICATED, STATE_AUTHENTICATED)) return;", "static void handle_notifications(client_t *client, const request_t *request, char *fields[], size_t field_count) {\n    if (!check_state(client, request, STATE_READY, STATE_AUTHENTICATED)) return;"]]
+- id: push-multi-send
+  why: "Phản hồi NOTIFICATIONS gửi thành hai lần"
+  replace: [["    conn_send(client, all, head_length + rows_len);   // một lần gửi: tin PUSH không chen vào giữa các dòng ROW", "    conn_send(client, all, head_length);\n    usleep(15000);\n    conn_send(client, all + head_length, rows_len);"]]
