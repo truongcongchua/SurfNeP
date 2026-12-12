@@ -1,0 +1,12 @@
+id: mock-seat-hold-tcp
+title: "Thi thử 10: Giữ ghế máy bay có thời hạn qua TCP Socket (server)"
+difficulty: hard
+chapter: 3
+topics: [TCP, Stream Framing, Protocol Design, Client Limit, Shared State, Time Expiry]
+prerequisites: [seat-hold-engine, mock-payment-tcp]
+ref: "Đề thi thử giữa kỳ Lập trình mạng (giữ ghế có thời hạn) — phần server, test ẩn; dự án đặt vé máy bay: giữ ghế có hạn, nhả khi hết hạn (business-rules §3.2)"
+type: server
+args: ["{port}", "3600"]
+test_timeout: 8
+hide_details: true
+exam_minutes: 120

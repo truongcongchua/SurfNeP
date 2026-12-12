@@ -1,0 +1,192 @@
+- id: limit-33
+  why: "Cho tối đa 33 client"
+  replace: [["nclients >= MAX_CLIENTS", "nclients > MAX_CLIENTS"]]
+- id: limit-31
+  why: "Chỉ cho 31 client"
+  replace: [["#define MAX_CLIENTS 32", "#define MAX_CLIENTS 31"]]
+- id: busy-not-closed
+  why: "Gửi báo bận nhưng không đóng kết nối"
+  replace: [["                reply(fd, \"500 SERVER_ERROR SERVER_BUSY\");\n                close(fd);\n", "                reply(fd, \"500 SERVER_ERROR SERVER_BUSY\");\n"]]
+- id: busy-503
+  why: "Báo bận bằng 503 SERVER_BUSY của các đề trước"
+  replace: [["\"500 SERVER_ERROR SERVER_BUSY\"", "\"503 SERVER_BUSY\""]]
+- id: greeting-sent
+  why: "Gửi lời chào 200 OK khi vừa nhận kết nối (đề không có lời chào)"
+  replace: [["                        nclients++;\n                        break;", "                        nclients++;\n                        reply(fd, \"200 OK\");\n                        break;"]]
+- id: user-not-reset
+  why: "Chỗ dùng lại vẫn giữ tài khoản đăng nhập của client cũ"
+  replace: [["                        cl[i].user = -1;\n", ""]]
+- id: user-not-released-on-drop
+  why: "Mất kết nối không trả tài khoản (không đăng nhập lại được)"
+  replace: [["        online[c->user] = 0;\n", ""]]
+- id: release-never
+  why: "Không bao giờ trả tài khoản và ghế khi client rời đi"
+  replace: [["static void drop(Client *c) {\n    release(c);\n", "static void drop(Client *c) {\n    if (c->fd < 0) release(c);\n"]]
+- id: holds-not-released-on-drop
+  why: "Mất kết nối không nhả các lượt HELD"
+  replace: [["        for (int i = 0; i < nholds; i++)\n            if (holds[i].user == c->user && holds[i].state == HELD) holds[i].state = REMOVED;\n", ""]]
+- id: paid-removed-on-drop
+  why: "Rời đi cũng thu hồi lượt đã PAID"
+  replace: [["if (holds[i].user == c->user && holds[i].state == HELD) holds[i].state = REMOVED;", "if (holds[i].user == c->user && (holds[i].state == HELD || holds[i].state == PAID)) holds[i].state = REMOVED;"]]
+- id: expired-removed-on-drop
+  why: "Rời đi cũng làm biến mất lượt EXPIRED"
+  replace: [["if (holds[i].user == c->user && holds[i].state == HELD) holds[i].state = REMOVED;", "if (holds[i].user == c->user && holds[i].state != PAID) holds[i].state = REMOVED;"]]
+- id: drop-without-sweep
+  why: "Lượt đã quá hạn nhưng chưa ai gửi lệnh vẫn bị coi là HELD khi chủ rời đi (biến mất thay vì EXPIRED)"
+  replace: [["    sweep();  // lượt đã quá hạn là EXPIRED (ở lại), không phải HELD (biến mất)\n", ""]]
+- id: no-expiry-at-all
+  why: "Không bao giờ hết hạn"
+  replace: [["if (holds[i].state == HELD && holds[i].expire_ms <= now) holds[i].state = EXPIRED;", "if (0) holds[i].state = EXPIRED;"]]
+- id: sweep-only-on-hold
+  why: "Chỉ nhả lượt hết hạn khi có lệnh HOLD (SEATS, MYHOLDS, PAY không nhả)"
+  replace: [["    char out[512];\n    sweep();\n", "    char out[512];\n"], ["        int idx[MAX_SEATS];\n", "        sweep();\n        int idx[MAX_SEATS];\n"]]
+- id: T-ignored
+  why: "T cố định 2 giây, không đọc từ tham số"
+  replace: [["hold_ms = t * 1000LL;", "hold_ms = 2000LL;"]]
+- id: T-in-milliseconds
+  why: "Coi T là mili giây"
+  replace: [["hold_ms = t * 1000LL;", "hold_ms = t;"]]
+- id: T-plus-one
+  why: "Hạn = T + 1 giây"
+  replace: [["hold_ms = t * 1000LL;", "hold_ms = t * 1000LL + 1000;"]]
+- id: clock-seconds
+  why: "Đồng hồ chỉ có độ phân giải 1 giây (time())"
+  replace: [["    return (long long)ts.tv_sec * 1000 + ts.tv_nsec / 1000000;", "    (void)ts;\n    return (long long)time(NULL) * 1000;"]]
+- id: expire-from-login
+  why: "Hạn tính từ lúc đăng nhập thay vì lúc HOLD"
+  replace: [["        online[u] = 1;\n            c->user = u;", "        online[u] = 1;\n            login_ms[u] = now_ms();\n            c->user = u;"], ["static int online[NUSERS];\n", "static int online[NUSERS];\nstatic long long login_ms[NUSERS];\n"], ["h->expire_ms = now_ms() + hold_ms;", "h->expire_ms = login_ms[c->user] + hold_ms;"]]
+- id: taken-only-held
+  why: "Ghế đã PAID bị coi là còn trống"
+  replace: [["(h->state != HELD && h->state != PAID)", "(h->state != HELD)"]]
+- id: taken-includes-expired
+  why: "Ghế của lượt giữ đã EXPIRED vẫn bị coi là có người"
+  replace: [["(h->state != HELD && h->state != PAID)", "(h->state == REMOVED)"]]
+- id: pending-counts-paid
+  why: "Giới hạn 2 lượt tính cả lượt đã PAID"
+  replace: [["holds[i].user == c->user && holds[i].state == HELD) pending++;", "holds[i].user == c->user && (holds[i].state == HELD || holds[i].state == PAID)) pending++;"]]
+- id: pending-counts-expired
+  why: "Giới hạn 2 lượt tính cả lượt đã EXPIRED"
+  replace: [["holds[i].user == c->user && holds[i].state == HELD) pending++;", "holds[i].user == c->user && (holds[i].state == HELD || holds[i].state == EXPIRED)) pending++;"]]
+- id: pending-limit-3
+  why: "Cho giữ tới 3 lượt"
+  replace: [["if (pending >= 2) {", "if (pending >= 3) {"]]
+- id: pending-limit-1
+  why: "Chỉ cho giữ 1 lượt"
+  replace: [["if (pending >= 2) {", "if (pending >= 1) {"]]
+- id: pending-global
+  why: "Giới hạn 2 lượt tính chung mọi khách"
+  replace: [["holds[i].user == c->user && holds[i].state == HELD) pending++;", "holds[i].state == HELD) pending++;"]]
+- id: hold-partial
+  why: "Chỉ kiểm tra ghế đầu tiên rồi giữ hết (không nguyên tử)"
+  replace: [["for (int i = 0; i < nseat; i++) {\n            if (seat_taken(f, idx[i])) {", "for (int i = 0; i < 1; i++) {\n            if (seat_taken(f, idx[i])) {"]]
+- id: seat-not-found-skipped
+  why: "Ghế không tồn tại trên chuyến vẫn được giữ"
+  replace: [["            if (idx[i] < 0) {\n                reply(c->fd, \"409 CONFLICT SEAT_NOT_FOUND\");\n                return 1;\n            }\n", ""]]
+- id: duplicate-seats-ok
+  why: "Danh sách ghế trùng nhau được chấp nhận"
+  replace: [["        for (int i = 0; i < n; i++)\n            if (strcmp(names[i], p) == 0) return 0;\n", ""]]
+- id: max-3-seats
+  why: "Chỉ cho giữ tối đa 3 ghế"
+  replace: [["if (n == MAX_SEATS) return 0;", "if (n == MAX_SEATS - 1) return 0;"]]
+- id: seat-row-0
+  why: "Hàng 0 hợp lệ về cú pháp"
+  replace: [["p[0] < '1' || p[0] > '9'", "p[0] < '0' || p[0] > '9'"]]
+- id: seat-row-colon
+  why: "Ký tự ':' hợp lệ làm số hàng"
+  replace: [["p[0] < '1' || p[0] > '9'", "p[0] < '1' || p[0] > ':'"]]
+- id: seat-letter-bracket
+  why: "Ký tự '[' hợp lệ làm chữ ghế"
+  replace: [["p[1] < 'A' || p[1] > 'Z'", "p[1] < 'A' || p[1] > '['"]]
+- id: seat-letter-at
+  why: "Ký tự '@' hợp lệ làm chữ ghế"
+  replace: [["p[1] < 'A' || p[1] > 'Z'", "p[1] < '@' || p[1] > 'Z'"]]
+- id: flight-prefix
+  why: "Tên chuyến chỉ so 4 ký tự đầu"
+  replace: [["if (strcmp(s, FLIGHT_NAME[i]) == 0) return i;", "if (strncmp(s, FLIGHT_NAME[i], 4) == 0) return i;"]]
+- id: hold-id-leading-zero
+  why: "Mã lượt giữ cho phép số 0 đứng đầu (H01)"
+  replace: [["len > 6 || s[0] != 'H' || s[1] == '0') return 0;", "len > 6 || s[0] != 'H') return 0;"]]
+- id: hold-id-6-digits
+  why: "Mã lượt giữ cho phép tới 6 chữ số"
+  replace: [["if (len < 2 || len > 6 ||", "if (len < 2 || len > 7 ||"]]
+- id: hold-id-4-digits
+  why: "Mã lượt giữ chỉ cho phép tới 4 chữ số"
+  replace: [["if (len < 2 || len > 6 ||", "if (len < 2 || len > 5 ||"]]
+- id: other-owner-ok
+  why: "PAY/RELEASE lượt giữ của người khác được phép"
+  replace: [["if (id > nholds || holds[id - 1].user != c->user || holds[id - 1].state == REMOVED) {", "if (id > nholds || holds[id - 1].state == REMOVED) {"]]
+- id: last-hold-not-found
+  why: "Lượt giữ mới nhất bị coi là không tồn tại"
+  replace: [["if (id > nholds || holds[id - 1].user", "if (id >= nholds || holds[id - 1].user"]]
+- id: released-still-found
+  why: "Lượt đã RELEASE vẫn còn (PAY nó thành PAID)"
+  replace: [["if (id > nholds || holds[id - 1].user != c->user || holds[id - 1].state == REMOVED) {", "if (id > nholds || holds[id - 1].user != c->user) {"]]
+- id: pay-expired-ok
+  why: "PAY lượt giữ đã hết hạn vẫn thành công"
+  replace: [["} else if (h->state == EXPIRED) {\n            reply(c->fd, \"409 CONFLICT HOLD_EXPIRED\");", "} else if (0) {\n            reply(c->fd, \"409 CONFLICT HOLD_EXPIRED\");"]]
+- id: pay-twice-ok
+  why: "PAY lượt giữ đã PAID vẫn trả PAID"
+  replace: [["if (h->state == PAID) {\n            reply(c->fd, \"409 CONFLICT ALREADY_PAID\");", "if (h->state == PAID && kind == 4) {\n            reply(c->fd, \"409 CONFLICT ALREADY_PAID\");"]]
+- id: release-paid-ok
+  why: "RELEASE lượt giữ đã PAID vẫn nhả ghế"
+  replace: [["if (h->state == PAID) {\n            reply(c->fd, \"409 CONFLICT ALREADY_PAID\");", "if (h->state == PAID && kind == 3) {\n            reply(c->fd, \"409 CONFLICT ALREADY_PAID\");"]]
+- id: seats-ignores-taken
+  why: "SEATS liệt kê cả ghế đã bị giữ"
+  replace: [["            if (seat_taken(f, s)) continue;\n", ""]]
+- id: seats-none-empty
+  why: "SEATS hết ghế không in NONE"
+  replace: [["        if (first) snprintf(out + len, sizeof out - len, \"NONE\");\n        reply(c->fd, out);\n    } else if (kind == 5) {", "        reply(c->fd, out);\n    } else if (kind == 5) {"]]
+- id: myholds-none-empty
+  why: "MYHOLDS rỗng không in NONE"
+  replace: [["        if (first) snprintf(big + len, sizeof big - len, \"NONE\");\n", ""]]
+- id: myholds-all-users
+  why: "MYHOLDS hiện lượt giữ của mọi khách"
+  replace: [["if (holds[i].user != c->user || holds[i].state == REMOVED) continue;", "if (holds[i].state == REMOVED) continue;"]]
+- id: myholds-shows-released
+  why: "MYHOLDS vẫn hiện lượt đã RELEASE"
+  replace: [["if (holds[i].user != c->user || holds[i].state == REMOVED) continue;", "if (holds[i].user != c->user) continue;"]]
+- id: password-unchecked
+  why: "Không kiểm tra mật khẩu"
+  replace: [["if (u < 0 || strcmp(tok[2], \"123456\") != 0) {", "if (u < 0) {"]]
+- id: password-prefix
+  why: "So mật khẩu bằng strncmp 6 ký tự"
+  replace: [["strcmp(tok[2], \"123456\") != 0", "strncmp(tok[2], \"123456\", 6) != 0"]]
+- id: switch-account-allowed
+  why: "Đã đăng nhập vẫn LOGIN lại được (bỏ ALREADY_LOGGED_IN)"
+  replace: [["        } else if (c->user >= 0) {\n            reply(c->fd, \"409 CONFLICT ALREADY_LOGGED_IN\");\n", ""]]
+- id: account-in-use-ignored
+  why: "Cho nhiều kết nối đăng nhập cùng một tài khoản"
+  replace: [["        } else if (online[u]) {", "        } else if (0) {"]]
+- id: user-33-ok
+  why: "Chấp nhận user33"
+  replace: [["return (n >= 1 && n <= NUSERS) ? n - 1 : -1;", "return (n >= 1 && n <= NUSERS + 1) ? (n - 1) % NUSERS : -1;"]]
+- id: user-00-ok
+  why: "Chấp nhận user00"
+  replace: [["return (n >= 1 && n <= NUSERS) ? n - 1 : -1;", "return (n >= 0 && n <= NUSERS) ? (n + NUSERS - 1) % NUSERS : -1;"]]
+- id: user-length-ignored
+  why: "Không kiểm tra độ dài tên đăng nhập"
+  replace: [["if (strlen(s) != 6 || strncmp(s, \"user\", 4) != 0) return -1;", "if (strncmp(s, \"user\", 4) != 0) return -1;"]]
+- id: tokens-capped-at-3
+  why: "Chỉ đọc 3 thành phần đầu (HOLD VN101 1A x vẫn được chấp nhận)"
+  replace: [["t && nt < 6;", "t && nt < 3;"]]
+- id: quit-keeps-open
+  why: "QUIT trả 200 OK nhưng không đóng kết nối"
+  replace: [["        reply(c->fd, \"200 OK\");\n        return 0;", "        reply(c->fd, \"200 OK\");\n        return 1;"]]
+- id: one-command-per-recv
+  why: "Chỉ xử lý một dòng mỗi lần recv"
+  replace: [["while (alive && (nl = strchr(start, '\\n'))) {", "if (alive && (nl = strchr(start, '\\n'))) {"]]
+- id: crlf-not-stripped
+  why: "Không bỏ '\\r' cuối dòng"
+  replace: [["    if (n && line[n - 1] == '\\r') line[--n] = 0;\n", ""]]
+- id: blank-ignored
+  why: "Dòng trống bị bỏ qua thay vì 400"
+  replace: [["    const char *cmd = nt ? tok[0] : \"\";", "    if (!nt) return 1;\n    const char *cmd = tok[0];"]]
+- id: fd-leak
+  why: "Không close() khi client rời đi"
+  replace: [["    release(c);\n    close(c->fd);\n", "    release(c);\n"]]
+- id: slot-count-leak
+  why: "Client rời đi không trả chỗ trong 32 client"
+  replace: [["    c->fd = -1;\n    nclients--;", "    c->fd = -1;"]]
+- id: hold-cap-2000
+  why: "Chỉ chứa 1999 lượt giữ"
+  replace: [["#define MAX_HOLDS 20000", "#define MAX_HOLDS 2000"]]
