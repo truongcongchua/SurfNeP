@@ -1,11 +1,11 @@
 // SAI có chủ đích: dùng strchr/strlen (dừng ở byte 0x00) và không giữ phần dư chuẩn.
 #include <string.h>
 
-int feed(char *buf, int *buffered_len, int buf_cap, const char *data, int data_len, void (*on_line)(const char *line, int line_len)) {
+int feed(char *buf, int *leftover_len, int buf_cap, const char *data, int data_len, void (*on_line)(const char *line, int line_len)) {
     (void)buf_cap;
-    memcpy(buf + *buffered_len, data, (size_t)data_len);
-    *buffered_len += data_len;
-    buf[*buffered_len] = 0;
+    memcpy(buf + *leftover_len, data, (size_t)data_len);
+    *leftover_len += data_len;
+    buf[*leftover_len] = 0;
     int lines = 0;
     char *p = buf;
     char *nl;
@@ -17,6 +17,6 @@ int feed(char *buf, int *buffered_len, int buf_cap, const char *data, int data_l
     }
     int rest = (int)strlen(p);
     memmove(buf, p, (size_t)rest + 1);
-    *buffered_len = rest;
+    *leftover_len = rest;
     return lines;
 }

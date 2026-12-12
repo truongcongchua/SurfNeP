@@ -7,7 +7,7 @@
 
 #define CAP 512
 
-int feed(char *buf, int *buffered_len, int buf_cap, const char *data, int data_len, void (*on_line)(const char *line, int line_len));
+int feed(char *buf, int *leftover_len, int buf_cap, const char *data, int data_len, void (*on_line)(const char *line, int line_len));
 
 static int delivered;
 

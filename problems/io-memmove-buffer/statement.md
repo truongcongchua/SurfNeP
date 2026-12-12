@@ -17,20 +17,20 @@ void *memchr(const void *s, int c, size_t n);          // tìm byte c trong n by
 Viết hàm (không viết `main`):
 
 ```c
-int feed(char *buf, int *buffered_len, int buf_cap,
+int feed(char *buf, int *leftover_len, int buf_cap,
          const char *data, int data_len,
          void (*on_line)(const char *line, int line_len));
 ```
 
 - `on_line` là hàm **do bộ chấm truyền vào** (callback): bạn không viết nó, chỉ cần gọi nó **một lần cho mỗi dòng hoàn
   chỉnh**; bộ chấm sẽ tự in dòng đó ra. Không gọi `on_line` thì bộ chấm không nhận được dòng nào.
-- `buf` là bộ đệm `buf_cap` byte, đang chứa `*buffered_len` byte dữ liệu dở (chưa có `'\n'` nào).
+- `buf` là bộ đệm `buf_cap` byte, đang giữ `*leftover_len` byte còn dư từ lần gọi trước (dòng chưa kết thúc, nên chưa có `'\n'` nào; lần đầu `*leftover_len = 0`).
 - `data` là `data_len` byte vừa nhận được (`1 <= data_len <= 256`), có thể chứa `0x00` và nhiều `'\n'`.
 - Hàm nối `data` vào cuối `buf`, rồi với **mỗi `'\n'`** (theo thứ tự) gọi `on_line(line, line_len)`:
   - `line` trỏ tới đầu dòng, `line_len` là số byte của dòng **không tính `'\n'`** (có thể bằng 0);
   - `line[line_len]` phải bằng `'\0'` khi hàm gọi `on_line` (kết thúc dòng bằng `'\0'` thay cho `'\n'`);
   - `\r` đứng trước `'\n'` (nếu có) vẫn là một byte của dòng.
-- Sau khi gọi xong, phần byte **sau `'\n'` cuối cùng** (dòng chưa đủ) phải được dời lên **đầu** `buf` và `*buffered_len` cập nhật
+- Sau khi gọi xong, phần byte **sau `'\n'` cuối cùng** (dòng chưa đủ) phải được dời lên **đầu** `buf` và `*leftover_len` cập nhật
   đúng số byte đó, để lần gọi sau nối tiếp.
 - Trả về **số dòng** đã gọi `on_line` trong lần này.
 
