@@ -1,0 +1,127 @@
+# Bản sai sinh tự động từ solution.c (xem docs/TEST-DESIGN.md). Mỗi bản phải bị ít nhất một test giết.
+- id: expire-exclusive
+  why: "Hết hạn muộn một giây: dùng '<' thay vì '<=' (ở giây t_HOLD + T lượt giữ vẫn còn)"
+  replace: [["holds[i].state == HELD && holds[i].expire <= now", "holds[i].state == HELD && holds[i].expire < now"]]
+- id: expire-plus-one
+  why: "Hạn = t + T + 1"
+  replace: [["h->expire = now + hold_seconds;", "h->expire = now + hold_seconds + 1;"]]
+- id: expire-minus-one
+  why: "Hạn = t + T - 1"
+  replace: [["h->expire = now + hold_seconds;", "h->expire = now + hold_seconds - 1;"]]
+- id: never-expires
+  why: "Không bao giờ nhả lượt giữ hết hạn"
+  replace: [["        sweep(now);\n", ""]]
+- id: sweep-before-time-check
+  why: "Dòng không có mốc thời gian hợp lệ vẫn kích hoạt nhả (dùng t cũ = 0)"
+  replace: [["        if (!has_time) {\n            puts(\"400 BAD_REQUEST\");\n            continue;\n        }\n        long now = atol(w[0]);", "        long now = has_time ? atol(w[0]) : 1000000000000L;\n        if (!has_time) {\n            sweep(now);\n            puts(\"400 BAD_REQUEST\");\n            continue;\n        }"]]
+- id: time-garbage-ok
+  why: "Mốc thời gian có ký tự lạ vẫn được nhận (atol đọc phần đầu)"
+  replace: [["            if (w[0][i] < '0' || w[0][i] > '9') has_time = 0;\n", ""]]
+- id: time-9-digits
+  why: "Mốc thời gian chỉ nhận tối đa 9 chữ số"
+  replace: [["int has_time = n > 0 && strlen(w[0]) <= 10;", "int has_time = n > 0 && strlen(w[0]) <= 9;"]]
+- id: taken-only-held
+  why: "Ghế đã PAID bị coi là còn trống"
+  replace: [["(h->state != HELD && h->state != PAID)", "(h->state != HELD)"]]
+- id: taken-includes-expired
+  why: "Ghế của lượt giữ đã EXPIRED vẫn bị coi là có người"
+  replace: [["(h->state != HELD && h->state != PAID)", "(h->state == REMOVED)"]]
+- id: pending-counts-paid
+  why: "Giới hạn 2 lượt tính cả lượt đã PAID"
+  replace: [["holds[i].user == user && holds[i].state == HELD) pending++;", "holds[i].user == user && (holds[i].state == HELD || holds[i].state == PAID)) pending++;"]]
+- id: pending-counts-expired
+  why: "Giới hạn 2 lượt tính cả lượt đã EXPIRED"
+  replace: [["holds[i].user == user && holds[i].state == HELD) pending++;", "holds[i].user == user && (holds[i].state == HELD || holds[i].state == EXPIRED)) pending++;"]]
+- id: pending-limit-3
+  why: "Cho giữ tới 3 lượt"
+  replace: [["if (pending >= 2) {", "if (pending >= 3) {"]]
+- id: pending-limit-1
+  why: "Chỉ cho giữ 1 lượt"
+  replace: [["if (pending >= 2) {", "if (pending >= 1) {"]]
+- id: pending-global
+  why: "Giới hạn 2 lượt tính chung mọi khách"
+  replace: [["holds[i].user == user && holds[i].state == HELD) pending++;", "holds[i].state == HELD) pending++;"]]
+- id: hold-partial
+  why: "Chỉ kiểm tra ghế đầu tiên rồi giữ hết (không nguyên tử)"
+  replace: [["for (int i = 0; i < nseat; i++) {\n            if (seat_taken(f, idx[i])) {", "for (int i = 0; i < 1; i++) {\n            if (seat_taken(f, idx[i])) {"]]
+- id: seat-not-found-skipped
+  why: "Ghế không tồn tại trên chuyến vẫn được giữ"
+  replace: [["            if (idx[i] < 0) {\n                puts(\"409 CONFLICT SEAT_NOT_FOUND\");\n                return;\n            }\n", ""]]
+- id: duplicate-seats-ok
+  why: "Danh sách ghế trùng nhau được chấp nhận"
+  replace: [["        for (int i = 0; i < n; i++)\n            if (strcmp(names[i], p) == 0) return 0;\n", ""]]
+- id: max-3-seats
+  why: "Chỉ cho giữ tối đa 3 ghế"
+  replace: [["if (n == MAX_SEATS) return 0;", "if (n == MAX_SEATS - 1) return 0;"]]
+- id: seat-row-0
+  why: "Hàng 0 hợp lệ về cú pháp"
+  replace: [["p[0] < '1' || p[0] > '9'", "p[0] < '0' || p[0] > '9'"]]
+- id: seat-row-colon
+  why: "Ký tự ':' hợp lệ làm số hàng"
+  replace: [["p[0] < '1' || p[0] > '9'", "p[0] < '1' || p[0] > ':'"]]
+- id: seat-letter-bracket
+  why: "Ký tự '[' hợp lệ làm chữ ghế"
+  replace: [["p[1] < 'A' || p[1] > 'Z'", "p[1] < 'A' || p[1] > '['"]]
+- id: seat-letter-at
+  why: "Ký tự '@' hợp lệ làm chữ ghế"
+  replace: [["p[1] < 'A' || p[1] > 'Z'", "p[1] < '@' || p[1] > 'Z'"]]
+- id: flight-prefix
+  why: "Tên chuyến chỉ so 4 ký tự đầu"
+  replace: [["if (strcmp(s, FLIGHT_NAME[i]) == 0) return i;", "if (strncmp(s, FLIGHT_NAME[i], 4) == 0) return i;"]]
+- id: hold-id-leading-zero
+  why: "Mã lượt giữ cho phép số 0 đứng đầu (H01)"
+  replace: [["len > 6 || s[0] != 'H' || s[1] == '0') return 0;", "len > 6 || s[0] != 'H') return 0;"]]
+- id: hold-id-6-digits
+  why: "Mã lượt giữ cho phép tới 6 chữ số"
+  replace: [["if (len < 2 || len > 6 ||", "if (len < 2 || len > 7 ||"]]
+- id: hold-id-4-digits
+  why: "Mã lượt giữ chỉ cho phép tới 4 chữ số"
+  replace: [["if (len < 2 || len > 6 ||", "if (len < 2 || len > 5 ||"]]
+- id: other-owner-ok
+  why: "PAY/RELEASE lượt giữ của người khác được phép"
+  replace: [["if (id > nholds || holds[id - 1].user != user || holds[id - 1].state == REMOVED) {", "if (id > nholds || holds[id - 1].state == REMOVED) {"]]
+- id: last-hold-not-found
+  why: "Lượt giữ mới nhất bị coi là không tồn tại"
+  replace: [["if (id > nholds || holds[id - 1].user", "if (id >= nholds || holds[id - 1].user"]]
+- id: released-still-found
+  why: "Lượt đã RELEASE vẫn còn (PAY nó thành PAID)"
+  replace: [["if (id > nholds || holds[id - 1].user != user || holds[id - 1].state == REMOVED) {", "if (id > nholds || holds[id - 1].user != user) {"]]
+- id: pay-expired-ok
+  why: "PAY lượt giữ đã hết hạn vẫn thành công"
+  replace: [["} else if (h->state == EXPIRED) {\n            puts(\"409 CONFLICT HOLD_EXPIRED\");", "} else if (0) {\n            puts(\"409 CONFLICT HOLD_EXPIRED\");"]]
+- id: pay-twice-ok
+  why: "PAY lượt giữ đã PAID vẫn trả PAID"
+  replace: [["if (h->state == PAID) {\n            puts(\"409 CONFLICT ALREADY_PAID\");", "if (h->state == PAID && kind == 4) {\n            puts(\"409 CONFLICT ALREADY_PAID\");"]]
+- id: release-paid-ok
+  why: "RELEASE lượt giữ đã PAID vẫn nhả ghế"
+  replace: [["if (h->state == PAID) {\n            puts(\"409 CONFLICT ALREADY_PAID\");", "if (h->state == PAID && kind == 3) {\n            puts(\"409 CONFLICT ALREADY_PAID\");"]]
+- id: seats-ignores-taken
+  why: "SEATS liệt kê cả ghế đã bị giữ"
+  replace: [["            if (seat_taken(f, s)) continue;\n", ""]]
+- id: seats-none-empty
+  why: "SEATS hết ghế không in NONE"
+  replace: [["        if (first) printf(\"NONE\");\n        printf(\"\\n\");\n    } else if (kind == 5) {", "        printf(\"\\n\");\n    } else if (kind == 5) {"]]
+- id: myholds-none-empty
+  why: "MYHOLDS rỗng không in NONE"
+  replace: [["        if (first) printf(\"NONE\");\n        printf(\"\\n\");\n    } else if (kind == 2) {", "        printf(\"\\n\");\n    } else if (kind == 2) {"]]
+- id: myholds-all-users
+  why: "MYHOLDS hiện lượt giữ của mọi khách"
+  replace: [["if (holds[i].user != user || holds[i].state == REMOVED) continue;", "if (holds[i].state == REMOVED) continue;"]]
+- id: myholds-shows-released
+  why: "MYHOLDS vẫn hiện lượt đã RELEASE"
+  replace: [["if (holds[i].user != user || holds[i].state == REMOVED) continue;", "if (holds[i].user != user) continue;"]]
+- id: user-33-ok
+  why: "Chấp nhận user33"
+  replace: [["return n >= 1 && n <= 32 ? n : 0;", "return n >= 1 && n <= 33 ? n : 0;"]]
+- id: user-00-ok
+  why: "Chấp nhận user00"
+  replace: [["return n >= 1 && n <= 32 ? n : 0;", "return n >= 0 && n <= 32 ? n + 1 : 0;"]]
+- id: user-length-ignored
+  why: "Không kiểm tra độ dài tên user"
+  replace: [["if (strlen(s) != 6 || strncmp(s, \"user\", 4) != 0) return 0;", "if (strncmp(s, \"user\", 4) != 0) return 0;"]]
+- id: cr-not-stripped
+  why: "Không bỏ '\\r' cuối dòng"
+  replace: [["        if (len && line[len - 1] == '\\r') line[--len] = 0;\n", ""]]
+- id: hold-cap-300
+  why: "Chỉ chứa 299 lượt giữ"
+  replace: [["#define MAX_HOLDS 100000", "#define MAX_HOLDS 300"]]

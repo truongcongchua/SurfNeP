@@ -1,0 +1,15 @@
+100
+0 user01 SEATS
+0 user01 SEATS VN101 x
+0 user01 HOLD
+0 user01 HOLD VN101
+0 user01 HOLD VN101 1A x
+0 user01 PAY
+0 user01 PAY H1 x
+0 user01 RELEASE
+0 user01 RELEASE H1 x
+0 user01 MYHOLDS x
+0 user01
+0
+0 user01 HOLD VN101 1A
+0 user01 PAY H1

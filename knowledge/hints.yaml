@@ -498,3 +498,402 @@ order-state-engine:
   - |-
     Chỗ dễ sai: (1) `ORD0000` đúng cú pháp nhưng là `ORDER_NOT_FOUND`, còn `ORD1` là `400`; (2) sai số tiền thì luôn `AMOUNT_MISMATCH`, kể cả khi đơn đã `PAID` (kiểm tra số tiền **trước** khi xét trạng thái); (3) đơn `CANCELLED` không bao giờ được `CONFIRM`; (4) `bank` được `STATUS` đơn của mọi khách nhưng không được `ORDER`/`LIST`/`CANCEL`; (5) `LIST` chỉ liệt kê đơn của người gửi, rỗng thì `NONE`; (6) lệnh lỗi không được làm tăng mã đơn.
 
+seat-hold-engine:
+  - |-
+    Bài này là về **thời gian**, nhưng thời gian được cho sẵn nên mọi mốc biên đều kiểm tra được. Hãy hỏi: "ở giây `t`, lượt giữ nào đã hết hạn?" — trả lời một lần, bằng một hàm `sweep(t)`, rồi gọi nó **ngay đầu mỗi dòng**, trước khi kiểm tra bất cứ điều gì khác. Không có chỗ nào khác trong chương trình được nhắc tới hạn.
+  - |-
+    Mỗi lượt giữ lưu `{chủ, chuyến, các ghế, trạng thái, hạn = t_HOLD + T}`; trạng thái `HELD`/`PAID`/`EXPIRED`/đã nhả. Một ghế "không có sẵn" khi nằm trong lượt `HELD` hoặc `PAID`: viết hàm `seat_taken(chuyến, ghế)` rồi dùng chung cho `SEATS` và `HOLD`. `HOLD` nhiều ghế: **kiểm tra hết các ghế trước, rồi mới ghi** — thiếu một ghế thì không giữ ghế nào. Mã `H<k>` chỉ tăng khi tạo thành công.
+  - |-
+    Chỗ dễ sai: (1) hết hạn ở `t_HOLD + T` đúng (`hạn <= t`, không phải `<`): ở giây `t_HOLD + T - 1` còn, ở giây `t_HOLD + T` hết; (2) lượt `PAID` và `EXPIRED` không tính vào giới hạn 2 lượt `HELD`; (3) thứ tự lỗi của `HOLD`: `FLIGHT_NOT_FOUND` → `SEAT_NOT_FOUND` → `TOO_MANY_HOLDS` → `SEAT_UNAVAILABLE`; (4) danh sách ghế `1A,` / `1A,,1B` / `1A,1A` / 5 ghế đều là `400` (đừng dùng `strtok` để tách dấu phẩy: nó bỏ qua phần tử rỗng); (5) dòng không bắt đầu bằng mốc thời gian hợp lệ thì `400` và **không** nhả gì; (6) `RELEASE` làm lượt giữ biến mất hẳn (sau đó `PAY` nó là `HOLD_NOT_FOUND`, không phải `HOLD_EXPIRED`).
+
+tcp-read-block:
+  - |-
+    Một lần `recv` **không** bằng một dòng, càng không bằng cả phản hồi. Cần một hàm `read_line` riêng: ghép dữ liệu từ nhiều lần `recv` vào một bộ đệm, tìm ký tự xuống dòng, trả về từng dòng một và **giữ phần dư** cho lần gọi sau. Bài `tcp-recv-line` bạn đã làm đúng việc này.
+  - |-
+    Khung chương trình: `connect` như `tcp_client.c` → `send(sock, "LIST\n", 5, 0)` → `read_line` lấy dòng đầu và in → nếu `strncmp(line, "200", 3) == 0` thì lặp `read_line`, in từng dòng, dừng sau khi in dòng `END` → `close` → `return 0`.
+  - |-
+    Bộ đệm dùng chung giữa các lần gọi `read_line` phải là biến `static`/toàn cục (dòng thứ hai thường đã nằm sẵn trong lần `recv` đầu). Dùng `strcmp(line, "END") == 0`, không phải `strncmp`/`strstr`. `recv` trả `<= 0` giữa chừng thì dừng, in những gì đã có, thoát mã 0. Dòng đầu không bắt đầu bằng `200` thì dừng ngay, đừng chờ `END`.
+
+thread-sum-array:
+  - |-
+    Mỗi luồng cần **ba thứ**: đoạn nó phải cộng (`lo`, `hi`) và chỗ để cất kết quả. Gói cả ba vào một `struct`, đừng dùng biến toàn cục để cộng dồn (chưa có mutex).
+  - |-
+    Khai báo `Task tasks[16]`, điền `lo`, `hi` cho từng phần tử rồi `pthread_create(&tid[i], NULL, worker, &tasks[i])`. Truyền `&tasks[i]` an toàn vì mỗi luồng có **một phần tử riêng** (khác với `&i`, dùng chung một biến). Sau khi tạo hết luồng mới `pthread_join` từng luồng rồi đọc `tasks[i].sum`.
+  - |-
+    `lo = (long long)i * n / t`, `hi = (long long)(i + 1) * n / t` (đừng chia kiểu làm tròn lên, kết quả từng phần sẽ lệch). Tổng từng đoạn và tổng chung phải là `long long`. Trường hợp `n < t`: có luồng nhận đoạn rỗng, `sum = 0`.
+
+thread-visit-counter:
+  - |-
+    "Đọc số trong tệp, cộng 1, ghi lại" là **ba bước**. Nếu hai luồng chen nhau giữa chừng thì cả hai cùng đọc `41` và cùng ghi `42`: mất một lượt. Cần một vùng loại trừ lẫn nhau bao trọn cả ba bước.
+  - |-
+    `pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;` là biến **toàn cục** (mọi luồng cùng khóa một ổ). Gom ba bước vào hàm `next_visit()`: `pthread_mutex_lock(&lock)` ở đầu, `pthread_mutex_unlock(&lock)` ở cuối. Gửi `VISIT n` **sau** khi mở khóa.
+  - |-
+    Mở `counter.txt` bằng `"r"` (không có tệp thì `fopen` trả `NULL`: coi giá trị là 0), `fscanf("%ld")` và kiểm tra kết quả bằng 1, rồi `fclose`. Ghi bằng `"w"` (ghi đè, không nối) và `fclose` lại. Dùng `long`: số lượt có thể vượt `2^31`.
+
+thread-board:
+  - |-
+    Dữ liệu chung gồm **mảng tin + bộ đếm `nmsg`**, hai thứ phải đổi cùng nhau: ghi vào `msgs[nmsg]` rồi mới tăng `nmsg`. Mọi lệnh đọc hoặc ghi chúng (`POST`, `GET`, `COUNT`, `LAST`) đều phải nằm trong vùng khóa của **một** mutex toàn cục.
+  - |-
+    `LAST k` đọc nhiều tin một lúc nên cần ảnh chụp nhất quán: khóa, `sprintf` từng dòng vào một bộ đệm lớn (`malloc`), mở khóa, rồi `send` cả bộ đệm. **Không `send` khi đang giữ khóa**: một client không đọc sẽ làm kẹt mọi `POST`.
+  - |-
+    Tin thứ `i` tính từ mới nhất có `id = nmsg - i` và nằm ở `msgs[id - 1]`. `<text>` là phần còn lại của dòng sau đúng một dấu cách (giữ nguyên dấu cách trong tin). Kiểm `<id>`, `<k>` bằng cách duyệt ký tự `0–9` và độ dài; `k = 0` là `ERR BAD`.
+
+acc-select:
+  - |-
+    Mỗi client có **tổng riêng**, nên mọi thứ của client (fd, bộ đệm dòng, `sum`, `cnt`) phải nằm trong **một struct riêng** của client đó, trong một mảng.
+  - |-
+    Dựng lại `fd_set` ở **đầu mỗi vòng** `while`, tìm `max_fd`, `select`. `listener` sẵn sàng thì `accept`, chọn ô trống, **đặt `sum = cnt = len = 0`**, gửi `READY\n`. Client sẵn sàng thì `recv` vào `buf + len`, tách từng dòng bằng `strchr('\n')`, phần dở `memmove` về đầu.
+  - |-
+    Viết một hàm `handle(client, line)` trả về "có phải `QUIT` không". `recv <= 0` hoặc `QUIT`: `close(fd)`, `fd = -1`. Ô được tái sử dụng mà quên reset `sum` thì client mới thừa hưởng tổng của người trước.
+
+acc-fork:
+  - |-
+    Với `fork`, `sum` và `cnt` chỉ là **biến cục bộ trong hàm phục vụ của tiến trình con**: mỗi con một bản riêng, không cần mảng. Việc khó là dọn dẹp tiến trình và fd.
+  - |-
+    `signal(SIGCHLD, handler)` với `handler` gọi `while (waitpid(-1, NULL, WNOHANG) > 0);`. Sau `fork()`: con `close(listener)`, phục vụ, `close(fd)`, `exit(0)`; **cha `close(fd)`** rồi quay lại `accept`. `accept` có thể bị `SIGCHLD` cắt ngang: nếu trả `-1` thì `continue`.
+  - |-
+    Cha giữ lại `fd` của client thì khi con `close`, kết nối **không** thật sự đóng (client không thấy `BYE` rồi EOF). Cha `wait()` ngay sau `fork` thì chỉ phục vụ được một client mỗi lúc.
+
+acc-thread:
+  - |-
+    Mỗi client một luồng, `sum` và `cnt` là **biến cục bộ của hàm luồng** (mỗi luồng có ngăn xếp riêng): không cần mảng, cũng không cần mutex vì giao thức không có dữ liệu chung.
+  - |-
+    `int *p = malloc(sizeof *p); *p = fd; pthread_create(&tid, NULL, client_thread, p); pthread_detach(tid);`. Trong luồng: `int fd = *(int *)arg; free(arg);`. Luồng tự `close(fd)` khi xong. Nếu `pthread_create` trả khác `0` thì `free` và `close` tại chỗ.
+  - |-
+    Hai bẫy: truyền `&fd` của biến vòng lặp `accept`; khai báo `sum`/`cnt` **toàn cục** (mọi client dùng chung một tổng). Test "kết nối dồn dập 40 client" bắt lỗi thứ nhất.
+
+telnet-thread:
+  - |-
+    Giao thức giống `telnet-select` / `telnet-fork`; chỉ khác kiến trúc. Mỗi client một luồng nên một lệnh `sleep 1.5` chạy trong luồng của nó, không chặn ai (khác `select`).
+  - |-
+    Khung như `thread-echo`: `malloc` ô `int` cho `fd`, `pthread_detach`, luồng tự `close`. Hàm phiên giữ nguyên logic của bản `fork`: bộ đệm dòng cục bộ, `logged` cục bộ, `exit` thì trả `BYE` rồi thoát.
+  - |-
+    Tệp tạm cho kết quả lệnh **không** được đặt tên theo `getpid()`: mọi luồng cùng một pid nên chép đè lên nhau. Dùng `fd` của client (duy nhất giữa các client đang sống) hoặc một bộ đếm có mutex.
+
+thread-max-n:
+  - |-
+    Cùng giao thức `echo-max-n`, nhưng bộ đếm `active` giờ là **biến chung của mọi luồng**: mọi lần đọc/ghi đều phải khóa mutex.
+  - |-
+    Luồng **chính** quyết định `WELCOME` hay `FULL`: khóa, kiểm `active >= limit`, nếu còn chỗ thì `active++`, mở khóa; hết chỗ thì `send FULL`, `close`, `continue`. Luồng của client chỉ `active--` đúng một lần khi nó kết thúc, **trước khi** `close(fd)`.
+  - |-
+    Cho `pthread_create` thất bại thì phải `active--` lại. `COUNT` khóa mutex, đọc `active`, mở khóa. Đừng giữ khóa lúc `send`.
+
+fork-max-n:
+  - |-
+    Mỗi con có bản sao `active` riêng nên **con không thể tự trừ** bộ đếm của cha. Cha phải biết con nào đã kết thúc: qua `SIGCHLD`.
+  - |-
+    Hai biến mà mỗi biến chỉ một bên ghi: `started++` ở vòng `accept` (sau mỗi `fork` thành công), `reaped++` trong handler `SIGCHLD` (mỗi lần `waitpid` thành công). Số client đang phục vụ là `started - reaped`. Khai báo `volatile`.
+  - |-
+    Handler: `while (waitpid(-1, NULL, WNOHANG) > 0) reaped++;` (vòng `while`, vì nhiều `SIGCHLD` bị gộp). Hết chỗ thì cha `send FULL`, `close` rồi `continue`, **không `fork`**. Cha luôn `close(fd)` sau khi `fork`.
+
+slot-server:
+  - |-
+    Cần một **bảng chỗ**: mảng `slot_fd[N]` với `-1` là trống. Số chỗ của client là chỉ số trong mảng cộng 1; mảng này cũng chính là danh sách client để dựng `fd_set`.
+  - |-
+    Cấp chỗ: duyệt `i = 0 … N-1`, lấy `i` **đầu tiên** có `slot_fd[i] < 0` (không dùng bộ đếm tăng dần). Hết chỗ thì `send FULL` và `close`. Khi client rời đi (`recv <= 0` hoặc `QUIT`) đặt lại `slot_fd[i] = -1` và `close`.
+  - |-
+    Mỗi ô cần bộ đệm dòng riêng và phải được đặt lại (`len = 0`) khi cấp cho client mới, nếu không phần dòng dở của người trước dính sang người sau. `LIST` duyệt mảng theo thứ tự nên tự tăng dần.
+
+udp-session-n:
+  - |-
+    UDP không có `accept`: một "client" là **địa chỉ nguồn** `(IP, cổng)` mà `recvfrom` trả về. Phiên là một dòng trong bảng bạn tự quản lý.
+  - |-
+    Bảng `Session { struct sockaddr_in addr; int used; int slot; }`. Tra bảng bằng cách so **cả** `sin_addr.s_addr` **và** `sin_port`. `HELLO`: chưa có phiên và còn chỗ thì tạo phiên với số chỗ nhỏ nhất còn trống; hết chỗ thì `FULL` (không tạo phiên).
+  - |-
+    Luôn trả lời bằng `sendto(fd, out, strlen(out), 0, (struct sockaddr *)&peer, plen)` tới **địa chỉ người vừa gửi**. Sau `recvfrom` đặt `buf[n] = 0`, bỏ một `\n` rồi một `\r` ở cuối rồi mới so lệnh.
+
+bank-engine:
+  - |-
+    Giống `order-engine` nhưng có **hai bản ghi đổi cùng lúc** (người gửi và người nhận) và lịch sử là bộ đệm 10 phần tử. Dựng dữ liệu bằng mảng song song: `acc_no[]`, `acc_pin[]`, `bal[]`.
+  - |-
+    Lịch sử mỗi tài khoản: mảng 10 chuỗi và biến đếm. Đầy thì `memmove` dồn lên rồi thêm vào cuối. `HISTORY` in từ phần tử cuối về đầu. Một lệnh `TRANSFER` thành công ghi **hai** dòng (`OUT|…` cho người gửi, `IN|…` cho người nhận).
+  - |-
+    Thứ tự kiểm tra `TRANSFER`: số tiền hợp lệ (400) → đã đăng nhập (401) → tài khoản nhận tồn tại (404) → không phải chính mình (409 SAME) → đủ tiền (409 FUNDS). Số tiền là 1–9 chữ số, giá trị ≥ 1; kiểm từng ký tự rồi mới `atol`.
+
+library-engine:
+  - |-
+    Dữ liệu gồm bảng sách (mã, tên, số bản) và **danh sách đang mượn riêng của từng bạn đọc** `sv01…sv32` (tối đa 3 mã, theo thứ tự mượn). Danh sách thuộc bạn đọc, không thuộc kết nối: `LOGIN` đổi người thì dùng danh sách của người đó.
+  - |-
+    `SEARCH`: tên sách **chứa** từ khóa, không phân biệt hoa thường (hạ chữ thường cả hai rồi `strstr`, hoặc tự duyệt). Không sách nào khớp thì `404 NOT_FOUND`, ngược lại `200 OK`, các dòng `mã|tên|số bản còn`, rồi `END`.
+  - |-
+    Thứ tự kiểm tra `BORROW`: 400 → 401 → 404 (mã sách) → 409 ALREADY → 403 LIMIT → 409 NOT_AVAILABLE. `RETURN` ở giữa danh sách thì dồn các cuốn sau lên để giữ thứ tự.
+
+tcp-line-server:
+  - |-
+    Mỗi client cần **một bộ đệm riêng** (biến cục bộ trong hàm phục vụ client, không phải `static`). Hãy nghĩ theo vòng lặp: `recv` thêm vào cuối bộ đệm → cắt mọi dòng hoàn chỉnh đang có → dồn phần dư (chưa có `\n`) về đầu bộ đệm → `recv` tiếp.
+  - |-
+    Dùng `memchr(buf, '\n', buflen)` để tìm cuối dòng; xử lý **hết** các dòng trong bộ đệm rồi mới `recv` lần nữa (một lần `recv` có thể mang hàng chục dòng). Sau mỗi dòng: `memmove(buf, nl + 1, buflen - (n + 1))` và giảm `buflen`. Nếu `recv` trả `<= 0` thì thoát, bỏ phần dư.
+  - |-
+    Bỏ **đúng một** `\r` cuối dòng (`if (len > 0 && line[len-1] == '\r') len--`). `QUIT` so bằng độ dài + `memcmp` (hoặc `strcmp` sau khi kết thúc chuỗi), phân biệt hoa thường. Bộ đếm `k` đặt lại về 0 ở mỗi client, và `QUIT` không tăng `k`. Sau `QUIT` gửi `BYE\n` rồi `return`, bỏ mọi byte còn lại.
+
+tcp-read-count:
+  - |-
+    Khác bài `tcp-read-block`: ở đây không có dòng đánh dấu cuối, mà **dòng đầu cho biết số dòng còn lại**. Cần hàm `read_line` (ghép từ nhiều lần `recv`, giữ phần dư) đã làm ở `tcp-recv-line`.
+  - |-
+    Khung: `connect` → `send(sock, "HISTORY\n", 8, 0)` → `read_line` lấy dòng đầu và in → phân tích dòng đó: `strncmp(line, "200 OK ", 7) == 0`, phần sau là 1–4 chữ số và hết dòng → được `k` → lặp đúng `k` lần `read_line` + in → `close`, `return 0`.
+  - |-
+    Chỉ phân tích `k` **sau khi đã có đủ dòng đầu** (đã gặp `\n`); `200 OK 1` có thể mới là nửa dòng của `200 OK 12`. Tự duyệt từng ký tự số (đừng dùng `atoi` trên `"3 x"`). Dòng đầu không đúng dạng thì dừng ngay, không đọc thêm. Không được đọc tới EOF: server giữ kết nối mở.
+
+tcp-put-get:
+  - |-
+    Hai việc nối nhau trên cùng một bộ đệm: (1) đọc **một dòng** `PUT <tên> <n>`, (2) lấy tiếp **đúng `n` byte** *sau* dòng đó. Phần dư trong bộ đệm sau khi cắt dòng chính là đầu khối dữ liệu (có khi là cả khối và cả lệnh sau).
+  - |-
+    Bộ đệm phải chứa được 65536 byte dữ liệu. Sau khi cắt dòng lệnh (`memchr` tìm `\n`, rồi `memmove` bỏ dòng khỏi đầu bộ đệm), lặp `while (buflen < n) recv(...)` rồi `memcpy` đúng `n` byte sang vùng cấp bằng `malloc` và `memmove` bỏ `n` byte đó khỏi bộ đệm. Dữ liệu chứa byte 0 và `\n`: không dùng `strlen`/`strcpy`/`sscanf` trên nó.
+  - |-
+    Chỉ ghi/ghi đè vào kho **sau khi đủ `n` byte**; client đóng giữa chừng thì giữ nguyên giá trị cũ. Kho đầy với tên mới: vẫn phải bỏ `n` byte rồi mới trả `409`. `PUT` sai cú pháp: trả `400` rồi **đóng** (không biết khối dài bao nhiêu); lệnh sai khác (`GET a b`, dòng trống...) chỉ trả `400` và đọc tiếp. Đặt lại bộ đệm khi sang client mới.
+
+io-fgets-lines:
+  - |-
+    Hãy nghĩ `fgets` trả về cái gì khi còn dữ liệu và khi hết dữ liệu, rồi đặt nó làm điều kiện của vòng lặp.
+  - |-
+    `while (fgets(buf, sizeof buf, stdin))`. Mỗi lần được một dòng **kèm `'\n'`** (nếu có). Muốn độ dài thật của dòng thì phải bỏ `'\n'` trước khi `strlen`: `buf[strcspn(buf, "\n")] = 0;`.
+  - |-
+    `fgets` đọc tối đa `size - 1` byte rồi dừng. Dòng dài 1000 ký tự cộng `'\n'` cộng `'\0'` cần bộ đệm **ít nhất 1002 byte**; bộ đệm 1001 sẽ chẻ dòng đó làm hai lần đọc và đếm thừa một dòng. Dòng cuối không có `'\n'` vẫn là một dòng.
+
+io-fgetc-wc:
+  - |-
+    `fgetc` trả về một giá trị có thể là "byte" hoặc "hết dữ liệu". Một biến kiểu `char` có đủ chỗ cho cả hai không?
+  - |-
+    Dùng `int c; while ((c = fgetc(stdin)) != EOF)`. Mỗi byte: cộng một vào số byte; `'\n'` thì cộng vào số dòng; theo dõi biến `in_word` để đếm lần chuyển từ khoảng trắng sang chữ.
+  - |-
+    `EOF` là `-1`. Nếu `c` kiểu `char` có dấu thì byte `0xFF` biến thành `-1` và vòng lặp dừng sớm. Khoảng trắng chỉ gồm 4 byte `' '`, `'\t'`, `'\n'`, `'\r'`; byte `0x00` và `0xFF` là chữ. Đừng dùng `fgets` + `strlen` (dừng ở `0x00`).
+
+io-sscanf-parse:
+  - |-
+    `sscanf` không trả đúng/sai mà trả **số trường** đã đọc được. Bạn muốn con số nào thì dòng hợp lệ?
+  - |-
+    `int r = sscanf(line, "%d %19s %lf %1s", &id, name, &score, extra);` rồi đòi `r == 3`. Trường thử thứ tư `%1s` bắt dòng có thừa chữ; dòng thiếu trường trả `2` hoặc `1`; dòng rỗng trả `EOF` (-1).
+  - |-
+    Còn phải kiểm tra phạm vi: `mssv` 1–99999999, điểm 0–10. Độ rộng `%19s` chặn tên dài 20 ký tự làm tràn bộ đệm 20 byte (tên dài hơn thì `%lf` thất bại nên `r != 3`). In điểm bằng `%.2f`, và in `ERR` cho **mọi** dòng không hợp lệ, kể cả dòng rỗng.
+
+io-printf-format:
+  - |-
+    Mọi thứ nằm ở định dạng: độ rộng, căn trái hay phải, số chữ số thập phân. Hãy viết ra dòng tiêu đề trước và đối chiếu từng cột với ví dụ.
+  - |-
+    Tên hiển thị dựng bằng `snprintf(shown, sizeof shown, "%.7s...", name)` nếu `strlen(name) > 10`, ngược lại `"%s"`. Mỗi dòng in bằng `printf("%-10s|%5d|%8.2f\n", shown, qty, amount)`. Cộng dồn tổng số lượng và tổng tiền theo thứ tự dòng.
+  - |-
+    Không bao giờ viết `printf(name)`: tên có thể chứa `%s`, `%n`. Tên dài đúng 10 ký tự **không** bị cắt, 11 ký tự thì bị cắt. Độ rộng chỉ là tối thiểu, số lớn hơn vẫn in đủ. Không có bản ghi nào vẫn in tiêu đề và dòng `TOTAL`.
+
+io-sscanf-fields:
+  - |-
+    Mỗi lệnh có một dạng riêng. Hãy nhận lệnh bằng tiền tố trước (`strncmp` với **cả dấu cách**), rồi mới tách phần còn lại.
+  - |-
+    SEARCH: `sscanf(line + 7, "%15[^|]|%15[^|]|%15[^|]%n", a, b, c, &n)`, đòi trả về 3 và `line[7 + n] == 0`. LOGIN: `sscanf(line + 11, "%31[^ ] pass=%n", u, &n)`, mật khẩu là `line + 11 + n`. PRICE: `sscanf(line + 6, "%lld %lld %1s", &q, &u, x)` và đòi đúng 2 trường.
+  - |-
+    `%[^...]` **không bỏ qua khoảng trắng đầu** (khác `%s`), và khớp 0 ký tự thì thất bại, nên trường rỗng bị loại tự nhiên. Đặt `n = 0` trước khi gọi và kiểm tra `n > 0`: nếu chữ `pass=` không khớp thì `sscanf` dừng và `n` giữ nguyên 0. Tích `10^9 * 10^9` cần `long long`; kiểm tra phạm vi sau khi đọc.
+
+io-strtok-split:
+  - |-
+    Hai cấp tách (bản ghi rồi trường) nghĩa là hai vòng lặp lồng nhau. Trạng thái của `strtok` nằm ở đâu?
+  - |-
+    `strtok` giữ trạng thái trong **một biến tĩnh duy nhất**: vòng trong làm hỏng vòng ngoài. Dùng `strtok_r(s, delim, &save)` với mỗi cấp một biến `save` riêng. Gom các trường vào mảng `char *fields[128]` rồi in số lượng trước.
+  - |-
+    `strtok` ghi `'\0'` vào chuỗi gốc, nên **sao chép dòng sang bản làm việc** trước khi tách để còn in `src=` nguyên vẹn. `a,,b` chỉ cho 2 trường (phân cách liền nhau được gộp), bản ghi toàn dấu `,` có 0 trường và dòng không có bản ghi nào in `none`. Nhớ bỏ `\r\n` ở cuối dòng.
+
+io-strtol-check:
+  - |-
+    Một số hợp lệ không chỉ là "có chữ số ở đầu". Hãy liệt kê những gì còn có thể xuất hiện **sau** chữ số.
+  - |-
+    `char *end; long v = strtol(line, &end, 10);` Hợp lệ khi `end != line` (có đọc được số) **và** `*end == '\0'` (hết chuỗi). Rồi so `v` với `INT_MIN`/`INT_MAX` trong `<limits.h>`.
+  - |-
+    `strtol` âm thầm bỏ qua khoảng trắng đầu nên phải kiểm tra riêng `isspace((unsigned char)line[0])`. Số quá lớn so với `long` được chặn ở `LONG_MAX` nên so sánh phạm vi vẫn bắt được. Rất nhiều số 0 đứng đầu vẫn là số hợp lệ. `atoi` không dùng được: `atoi("abc")` và `atoi("0")` đều bằng 0.
+
+io-str-match:
+  - |-
+    Có hai kiểu so khớp: cả dòng bằng một từ (`QUIT`, `LIST`) và dòng bắt đầu bằng một từ rồi có tham số (`GET x`). Chúng cần hàm khác nhau.
+  - |-
+    Nguyên dòng: `strcmp(line, "QUIT") == 0`. Có tham số: `strncmp(line, "GET ", 4) == 0 && line[4]`, tham số là `line + 4`. FIND dùng `strstr`, EXT dùng `strrchr(..., '.')`, HOST dùng `strchr(s, '@')` và so với `strrchr` để chắc chắn chỉ có một `@`.
+  - |-
+    `strcmp` trả `0` khi **bằng nhau**. `strncmp(line, "GET", 3)` cũng khớp `GETX`: luôn so cả dấu cách. `GET`/`GET ` không tham số là `UNKNOWN`. Sau `QUIT` phải thoát vòng lặp. Cần kiểm tra con trỏ trả về khác `NULL` trước khi dùng (`dot[1]`, `at[1]`).
+
+io-snprintf-build:
+  - |-
+    `snprintf` trả về độ dài thông điệp **đáng lẽ** được ghi, kể cả khi bộ đệm không đủ. Có thể dùng chính điều này để biết thông điệp dài bao nhiêu.
+  - |-
+    Cộng dồn `len += snprintf(...)` cho từng phần. Nhưng chỉ cho phép ghi vào bộ đệm khi `len < 128`, với kích thước còn lại là `128 - len`. Khi đã đầy, vẫn gọi để cộng độ dài nhưng truyền kích thước 0 (và con trỏ `NULL` hoặc bất kỳ).
+  - |-
+    Nếu `len >= 128` mà vẫn viết `snprintf(buf + len, 128 - len, ...)`, thì `128 - len` âm và, ở kiểu `size_t`, thành một số khổng lồ: ghi tràn bộ đệm. `L <= 127` thì in thông điệp, `L >= 128` thì in `413 TOO LARGE <L>`. Bộ chấm Gỡ lỗi (ASan) bắt tràn bộ đệm ngay cả khi kết quả trông đúng.
+
+io-memmove-buffer:
+  - |-
+    Bộ đệm giữ lại phần "dòng chưa xong" giữa các lần gọi. Sau khi giao các dòng đủ, phần còn dư phải nằm ở đâu để lần sau nối tiếp?
+  - |-
+    `memcpy(buf + *len, data, n); *len += n;` rồi lặp: `memchr(buf + start, '\n', *len - start)`; mỗi lần thấy thì đặt `'\0'` vào vị trí đó, gọi `on_line(buf + start, L)` rồi `start` nhảy qua `'\n'`. Cuối cùng `memmove(buf, buf + start, *len - start); *len -= start;`.
+  - |-
+    Dùng `memchr` chứ không `strchr`: dữ liệu có thể chứa `0x00` và bộ đệm chưa có `'\0'` ở cuối. Dời phần dư lên đầu bằng `memmove` (nguồn và đích chồng lấn). Trả về số dòng đã giao trong lần gọi này, không phải `*len`.
+
+io-fopen-copy:
+  - |-
+    Hãy liệt kê mọi chỗ hàm có thể `return` và hỏi: ở chỗ đó, tệp nào đang mở?
+  - |-
+    `fopen(src, "r")` lỗi thì `return -1` ngay (đừng tạo `dst`). `fopen(dst, "w")` lỗi thì `fclose(in)` rồi `return -1`. Đọc bằng `fgets` vào bộ đệm cố định, đổi từng ký tự bằng `toupper((unsigned char)c)`, ghi bằng `fputs`.
+  - |-
+    Số dòng là số lần thấy `'\n'` (cộng 1 nếu byte cuối không phải `'\n'` và tệp không rỗng): đếm theo số lần `fgets` trả về sẽ sai với dòng dài hơn bộ đệm. Mở `dst` bằng `"w"` (không phải `"a"`). Quên `fclose(out)` thì dữ liệu chưa được đẩy ra tệp lúc bộ chấm đọc.
+
+io-fprintf-fscanf:
+  - |-
+    Ba hàm, mỗi hàm một chế độ mở khác nhau: ghi đè, ghi nối, đọc. Hãy chọn chế độ trước.
+  - |-
+    save: `"w"` rồi `fprintf(f, "%s %d %.2f\n", ...)`; append: `"a"`; load: `"r"` rồi `while (n < max && fscanf(f, "%31s %d %lf", a[n].name, &a[n].age, &a[n].score) == 3) n++;`.
+  - |-
+    Điều kiện vòng lặp là **giá trị trả về** của `fscanf`: `== 3` dừng cả khi hết tệp lẫn khi gặp bản ghi hỏng. `while (!feof(f))` đọc thừa một bản ghi rác; `!= EOF` lặp vô ích khi `fscanf` trả `1` hoặc `2`. Phải chặn bởi `max`. Mọi hàm đều phải `fclose`, kể cả `load`.
+
+io-text-db:
+  - |-
+    Quy trình ba bước: **nạp** cả tệp vào mảng, **xử lý** các lệnh trên mảng, **ghi lại** cả tệp. Mỗi bước dùng hàm khác nhau.
+  - |-
+    Nạp bằng `fgets` + `sscanf("%31s %31s %lld %1s")` đòi trả về 3, rồi `fclose` ngay. Lệnh đọc bằng `fgets(line, size, in)`, tách bằng `strtok_r`, phản hồi bằng `fprintf(out, ...)`. DEL dùng `memmove` để dời các phần tử sau lên, giữ thứ tự. Ghi lại bằng `"w"` **sau cùng**.
+  - |-
+    Mở `"w"` trước khi nạp xong là mất dữ liệu. Hết `in` mà không có `QUIT` vẫn ghi lại tệp. `balance` cần `strtoll` với kiểm tra `*end == 0` (và ký tự đầu là `-` hoặc chữ số), in bằng `%lld`. Không mở được tệp để ghi thì trả `-1`. Nhớ `fclose` cả khi nạp lẫn khi ghi.
+
+io-fread-copy:
+  - |-
+    `fread` và `fwrite` trả về một con số: số **phần tử** hay số **byte**? Chọn `size` và `nmemb` sao cho hai khái niệm đó trùng nhau.
+  - |-
+    `while ((n = fread(buf, 1, sizeof buf, in)) > 0) fwrite(buf, 1, n, out);` với `size = 1`, `n` chính là số byte. Cộng dồn `n` vào tổng.
+  - |-
+    Ghi đúng `n` byte, **không** phải `sizeof buf`: khối cuối thường ngắn hơn. Mở bằng `"rb"`/`"wb"`. Đừng dùng `fgets`/`strlen` (dừng ở `0x00`). Lỗi ở `dst` phải đóng `src`; thành công phải đóng cả hai; `src` lỗi thì không tạo `dst`.
+
+io-struct-bin:
+  - |-
+    Một mảng struct là một khối byte liên tiếp. `fwrite` và `fread` nhận "kích thước một phần tử" và "số phần tử" làm hai tham số riêng. Giá trị trả về đếm cái nào?
+  - |-
+    `fwrite(a, sizeof(Rec), n, f)` và `fread(a, sizeof(Rec), max, f)`: **mỗi hàm một lần gọi**. Giá trị trả về là số **phần tử** nên so với `n` (save) hoặc dùng làm kết quả (load).
+  - |-
+    Đừng đảo tham số (`fwrite(a, n, sizeof(Rec), f)` trả `sizeof(Rec)`), đừng viết `fread(a, max * sizeof(Rec), 1, f)` (chỉ trả 0 hoặc 1). Phần dư cuối tệp ngắn hơn `sizeof(Rec)` byte tự động bị bỏ vì `fread` chỉ đếm phần tử hoàn chỉnh. `"wb"`/`"rb"`; `fclose` cả hai hàm.
+
+io-fseek-record:
+  - |-
+    Vị trí byte của bản ghi thứ `idx` là bao nhiêu? Nếu biết điều đó thì chỉ cần nhảy tới đúng chỗ rồi đọc/ghi một bản ghi.
+  - |-
+    Kích thước: `fseek(f, 0, SEEK_END); long size = ftell(f);`, số bản ghi là `size / sizeof(Rec)`. Nhảy: `fseek(f, (long)idx * sizeof(Rec), SEEK_SET)`. `rec_put` mở bằng **`"r+b"`**.
+  - |-
+    `"wb"`/`"w+b"` xoá sạch tệp; `"ab"`/`"a+b"` luôn ghi vào cuối bất kể `fseek`. `rec_get` hợp lệ khi `0 <= idx < count`, `rec_put` hợp lệ khi `0 <= idx <= count` (`idx == count` là nối thêm). Nhân `idx` với `sizeof(Rec)`, không phải `idx` byte. Không mở được tệp thì `-1` và **không** tạo mới.
+
+io-bin-db:
+  - |-
+    Mọi lệnh đều bắt đầu bằng việc tìm hàng. Hãy viết một hàm `find_live` trả về **vị trí byte** của hàng sống có `id` đó (hoặc `-1`); các lệnh còn lại dựa vào nó.
+  - |-
+    ADD: `find_live` đã có thì `ERR EXISTS`, không thì `fseek(f, 0, SEEK_END)` và `fwrite`. UPD/DEL: lấy `pos` và hàng từ `find_live`, sửa trường, `fseek(f, pos, SEEK_SET)` rồi `fwrite` đè. COUNT/LIST: duyệt tuần tự. COMPACT: ghi các hàng sống sang `<path>.tmp`, `fclose` cả hai, `rename(tmp, path)`, mở lại `"r+b"`.
+  - |-
+    Giữa lần đọc và lần ghi trên cùng `FILE *` luôn phải có `fseek` (hoặc `fflush`). Mở `"r+b"`, nếu lỗi mới thử `"w+b"` để tạo tệp rỗng. `memset` hàng về 0 trước khi điền. Hàng đã xoá vẫn nằm trong tệp (cờ `deleted`), id đó có thể được `ADD` lại. Nhớ `fclose` ở cuối; trả về số hàng sống.
+
+io-open-read-write:
+  - |-
+    Giống bài chép tệp bằng `fread/fwrite`, nhưng ở mức cấp thấp: không có bộ đệm của thư viện, giá trị trả về cho biết còn dữ liệu hay đã hết.
+  - |-
+    `open(src, O_RDONLY)` và `open(dst, O_WRONLY | O_CREAT | O_TRUNC, 0644)`. Vòng lặp `while ((n = read(in, buf, sizeof buf)) > 0)` rồi `write(out, buf, n)` (ghi lặp nếu `write` trả ít hơn `n`). Cộng dồn `n`.
+  - |-
+    `O_CREAT` bắt buộc phải có tham số `mode` (thiếu thì bản dịch lỗi hoặc quyền rác). `O_TRUNC` để thay hẳn nội dung cũ; `O_APPEND`/`O_EXCL` đều sai. Ghi đúng `n`, không phải `sizeof buf`. Đóng cả hai fd ở mọi nhánh, kể cả khi `open(dst)` lỗi (phải `close(in)`).
+
+io-readn:
+  - |-
+    Một lần `read` có thể trả ít hơn bạn yêu cầu. Việc cần làm: lặp, và theo dõi "đã có bao nhiêu byte, còn thiếu bao nhiêu".
+  - |-
+    `size_t got = 0; while (got < n) { r = read(fd, (char *)buf + got, n - got); ... got += r; }`. `r < 0` trả `-1`; `r == 0` thì thoát vòng lặp; cuối cùng trả `got`.
+  - |-
+    Hai lỗi kinh điển: quên cộng con trỏ (`buf + got`) làm các mảnh ghi đè nhau, và đọc `n` thay vì `n - got` làm lấn sang dữ liệu của thông điệp sau (và tràn `buf`). `read` trả `0` mà quên thoát sẽ lặp vô hạn. Hết dữ liệu sớm không phải là lỗi: trả số byte đã đọc. `n == 0` trả `0`.
+
+io-sprintf-vs-fprintf:
+  - |-
+    Hai hàm dùng cùng cách viết định dạng. Chỉ có một thứ khác: đối số đầu tiên là gì, và vì thế kết quả đi đâu.
+  - |-
+    `int n1 = sprintf(buf, "%s (%d) %.1f", name, age, score);` dựng chuỗi vào `buf` (chưa hiện gì). `int n2 = fprintf(stdout, "%s (%d) %.1f\n", name, age, score);` in ngay. Cuối cùng `printf("sprintf=%d fprintf=%d buf=[%s]\n", n1, n2, buf);`.
+  - |-
+    Cả hai trả về số ký tự đã ghi, và `'\n'` được tính, còn ký tự kết thúc chuỗi thì không. Vì thế `n2 = n1 + 1` khi định dạng chỉ khác nhau cái `'\n'`. Tên có thể chứa `%s`: luôn truyền nó qua `"%s"`, không bao giờ dùng `buf` hay `name` làm chuỗi định dạng. Dòng trống thì `sscanf` không trả 3: bỏ qua.
+
+io-sprintf-fprintf-file:
+  - |-
+    `fprintf(fp, fmt, ...)` làm hai việc: dựng chuỗi và ghi nó vào luồng. Bạn đang được yêu cầu tự làm hai việc đó riêng cho tệp `b.txt`.
+  - |-
+    `int rb = sprintf(rec, "%03d|%s\n", i, line); fwrite(rec, 1, (size_t)rb, b);`. Độ dài ghi là `rb`, không phải `sizeof rec` (ghi cả rác), cũng không phải `rb + 1` (ghi cả ký tự kết thúc). Với tệp `a.txt`: `fprintf(a, "%03d|%s\n", i, line)`.
+  - |-
+    Phải `fclose(a); fclose(b);` TRƯỚC khi mở lại để đo kích thước: dữ liệu của `fprintf` còn nằm trong bộ đệm của `FILE` chứ chưa vào tệp, nên tệp nhỏ sẽ có kích thước 0. Đo bằng `fseek(f, 0, SEEK_END); ftell(f)` trên tệp mở `"rb"`. Dòng người dùng luôn đi qua `"%s"`. Chỉ số từ 1000 trở lên làm `%03d` in 4 chữ số trở lên, vẫn đúng.
+
+io-sprintf-write-order:
+  - |-
+    Có hai hàng đợi: bộ đệm của `stdout` (do `fprintf` dùng) và fd 1 (do `write` dùng). Dòng nào đi đường nào thì ra lúc nào?
+  - |-
+    Khi `stdout` là tệp hoặc pipe, `fprintf` chỉ nạp bộ đệm; `write(1, ...)` ra ngay. Muốn đúng thứ tự thì trước mỗi `write` phải `fflush(stdout)` để đẩy phần đã đệm xuống trước. Với `W`: `int n = sprintf(buf, "[%d] %s\n", seq, text); fflush(stdout); write(1, buf, n); wbytes += n;`.
+  - |-
+    Độ dài của `write` là `n` do `sprintf` trả về, không phải `sizeof buf` hay `strlen(text)`. `fflush` đặt SAU `write` thì vẫn sai. Dòng có lệnh lạ vẫn được đánh số. Văn bản chứa `%` chỉ an toàn khi đi qua `"%s"`. Dòng cuối `fprintf(stdout, "W=%ld F=%ld\n", ...)` tự được đẩy khi chương trình thoát, và nằm sau mọi dòng khác nhờ các `fflush` trước đó.
+
+io-strtod-check:
+  - |-
+    `strtod` chỉ có hai tham số, và nó dễ tính hơn `strtol` rất nhiều. Hãy liệt kê những chuỗi lạ mà nó vẫn đọc được thành số.
+  - |-
+    `strtod` nhận cả `0x1F`, `inf`, `nan` và bỏ qua khoảng trắng đầu. Nên trước khi gọi, kiểm tra `line[strspn(line, "0123456789+-.eE")] == 0` để loại các dạng đó. Sau đó `char *end; double v = strtod(line, &end);` và đòi `end != line && *end == 0`.
+  - |-
+    Tràn trên: so với `DBL_MAX` trong `<float.h>`: `v > DBL_MAX || v < -DBL_MAX` (kết quả là vô cực). Đừng dùng `errno == ERANGE` làm điều kiện: nó cũng bật khi tràn dưới (`1e-400` phải là `NUM 0`, hợp lệ). `nan` so sánh với mọi số đều sai, nên phải chặn bằng tập ký tự. In bằng `printf("NUM %.6g\n", v)`; `-0` in ra `-0`. `1e` và `1e+` để lại ký tự thừa nên `*end != 0`; `.` và `e5` thì `end == line`.
+debug-echo-server:
+  - "Chạy `./server 9000` rồi `ss -ltnp`: server đang nghe ở cổng nào? Sau đó thử `python3 tools/echo_check.py 9000 second` và `... binary` và `... many 300`: mỗi lệnh lộ một lỗi khác."
+  - "Có 4 lỗi, lộ lần lượt. Hãy xử lý theo thứ tự: cổng → vòng lặp khi client đóng (`recv` trả 0 nghĩa là gì?) → dữ liệu nhị phân → số file descriptor đang mở (`ls /proc/<pid>/fd | wc -l`)."
+  - Cổng phải lấy từ `argv[1]`; điều kiện thoát vòng nhận là `bytes_recv <= 0`; gửi lại bằng số byte `recv` trả về chứ không bằng `strlen`; mỗi client xong phải `close`.
+debug-echo-client:
+  - "Hai lỗi che nhau khi chạy với server echo: thử `python3 tools/slow_echo.py 9000` (echo theo dòng, từng byte) và `./client 127.0.0.1 1` (cổng không ai nghe), rồi `strace -e trace=sendto,close ./client ...` xem client gửi gì."
+  - Xem chính xác byte client gửi đi (có `\n` không?), cách client đợi phản hồi (một lần `recv` hay đến khi đủ một dòng?), và dòng in ra (có thừa `\n` không?).
+  - Bỏ `\n` của `fgets` rồi phải thêm đúng một `\n` khi gửi; lặp `recv` ghép vào bộ đệm tới khi có `\n`; in bằng `printf("%s", reply)`; `connect` lỗi thì `exit(EXIT_FAILURE)`, không phải `close(EXIT_FAILURE)`.
+debug-line-server:
+  - "Thử từng tình huống bằng `python3 tools/send_raw.py 9000 ...`: lệnh bị cắt đôi (`'LI' wait=0.3 'ST\\n'`), gửi dở (`'LIS'`), `'GET  P01\\n'`, và lệnh ngắn sau lệnh dài."
+  - "Bốn lỗi thuộc ba nhóm: ghi `recv` vào đâu, chuỗi có được kết thúc bằng `'\\0'` trước khi `strchr` không, `strchr` trả `NULL` thì sao, và cách tách lệnh có chặt không."
+  - "`recv(buffer + buffered_len, ...)`; sau `buffered_len += bytes_recv` gán `buffer[buffered_len] = '\\0'`; vòng tách dòng dừng khi `strchr` trả `NULL`; so lệnh bằng `strcmp`/`strncmp` rồi kiểm tra tham số, không dùng `sscanf`."
+debug-line-client:
+  - Chạy client với `python3 tools/slow_server.py 9000 1 0.01` (từng byte), rồi thêm `--ending` và `--long`. Mỗi cờ lộ một lỗi.
+  - Trạng thái nào phải sống qua các lần `recv`? (`is_first`, phần dư trong bộ đệm). Dòng nào được coi là `END`? Bộ đệm có chứa nổi một dòng 1000 byte không?
+  - '`bool is_first = true;` đặt ngoài vòng `while`; `recv(buffer + buffered_len, ...)`; `strcmp(line, "END") == 0`; `MAX_BUFFER` ≥ 1002.'
+debug-order-server:
+  - Dùng `python3 tools/order_check.py 9000 order` cho thứ tự lỗi và số lượng lạ, `race`/`burst`/`full`/`lines` cho các lỗi đa luồng. Biên dịch thêm `-fsanitize=thread`.
+  - "Có 6 lỗi: 2 lỗi kiểm tra đầu vào (thứ tự 400/401, cách đọc số), và 4 lỗi đa luồng (mutex quanh kho, fd truyền cho luồng, nhánh đầy 32 client, hàm tách chuỗi)."
+  - Số lượng 400 trước 401; tự kiểm tra chữ số; kiểm tra tồn kho và trừ trong cùng một lần khoá; truyền `malloc(sizeof(int))` cho luồng; nhánh đầy phải `close` rồi `continue`; dùng `strtok_r` thay `strtok`.
+debug-order-client:
+  - "Dùng `python3 tools/fake_order_server.py 9000` với các cờ `--busy`, `--percent`, `--chunk 1`, và chạy client bằng pipe: `printf 'LOGIN user01\\nLIST' | ./client 127.0.0.1 9000`."
+  - "Năm lỗi: lời chào 503, cách in phản hồi, cách nhận ra `LIST`, phần dư trong bộ đệm, và dòng cuối không có `\\n`."
+  - Lời chào không bắt đầu bằng `200` thì `close` và thoát; in bằng `puts(line)`/`printf("%s\n", line)`; `strcmp(input, "LIST\n") == 0`; chỉ bỏ phần đã dùng khỏi bộ đệm; thêm `\n` nếu thiếu trước khi gửi.
+debug-auth-server:
+  - "Dùng `python3 tools/send_raw.py 9000 ...` với các dòng: `'REGISTER an2 abcd\\n'`, `'LOGOUT now\\n'`, `' \\n'`, đăng nhập rồi `QUIT` hai lần liên tiếp, và `cat accounts.txt` sau mỗi `REGISTER` bị từ chối."
+  - "Tám lỗi: kiểm tra tên (ngoặc), nhả tài khoản khi rời đi, nhánh đầy N, kích thước mảng phản hồi, số tham số của lệnh không tham số, ghi tệp quá sớm, biến chưa khởi tạo khi dòng trống, và race của `LOGIN`."
+  - Khởi tạo `cmd` rồi kiểm tra `n < 1` trước khi so sánh; nhả `in_use` trong phần dọn dẹp cuối luồng; ghi tệp chỉ khi tên chưa có; `response` đủ chứa `100 OK ` + 32 ký tự + `\n`; khoá mutex quanh kiểm tra-rồi-đặt.
+debug-auth-client:
+  - Chạy `python3 tools/fake_auth_server.py 9000` (in `repr` từng dòng client gửi) với `script.txt` và `script_crlf.txt`, rồi với `--full`.
+  - Xem byte cuối của mỗi lệnh (có `\r` không?), dòng trống và chú thích có bị gửi đi không, lời chào `500 FULL` có được xử lý không, và lệnh dài có bị cắt không.
+  - "`command[strcspn(command, \"\\r\\n\")] = '\\0'`; bỏ qua dòng rỗng và dòng bắt đầu bằng `#`; lời chào không bắt đầu bằng `100` thì đóng và thoát; `strcmp(command, \"QUIT\")`; mảng `command` ≥ 1002 byte."
+debug-select-server:
+  - "`python3 tools/multi_echo.py 9000 50 hold`, `... churn`, và `python3 tools/echo_check.py 9000 second/binary`. Quan sát: client nào không được phục vụ? server có thoát khi client đóng không?"
+  - Năm lỗi liên quan tới tập fd (dựng lại mỗi vòng? tham số `max_fd`), xử lý `recv`, và kích thước mảng danh sách client.
+  - "`FD_ZERO` ở đầu mỗi vòng; cập nhật `max_fd` khi `accept`; `bytes_recv > 0` mới echo, còn lại `close` và gỡ khỏi danh sách; gửi `bytes_recv` byte; mảng đủ 50 phần tử."
+debug-select-client:
+  - "Dùng `nc -l 9000` làm server: gõ ở nc để gửi tin tới client, rồi gõ ở client, rồi Ctrl+C ở nc. Mỗi bước nào không hoạt động là một lỗi."
+  - "Bốn lỗi thuộc vòng `select`: dựng tập fd mỗi vòng, tham số đầu tiên, số byte gửi, điều kiện thoát khi `recv` trả 0."
+  - "`FD_ZERO` + `FD_SET` trong vòng lặp; `select(max_fd + 1, ...)`; `send(client, buffer, bytes_read, 0)`; `bytes_recv <= 0` thì thoát."
+debug-thread-server:
+  - "`python3 tools/multi_echo.py 9000 30 burst`, `... 50 hold`, `... 300 churn`, và mở hai `nc` (một cái im lặng). Biên dịch thêm `-fsanitize=thread`."
+  - "Năm lỗi: cách truyền fd cho luồng, join hay detach, đóng socket, độ dài gửi lại, và độ dài hàng đợi `listen`."
+  - Truyền `malloc(sizeof(int))` rồi `free` trong luồng; `pthread_detach`; `close(client_socket)` cuối luồng; gửi `bytes_recv` byte; `listen(listener, 50)`.
+debug-thread-client:
+  - "`nc -l 9000` làm server: Ctrl+C ở nc (client có thoát không?), Ctrl+D ở client (có thoát khi server còn mở không?), `nc -l 9000 | xxd` để xem byte client gửi."
+  - "Bốn lỗi: ai gọi `exit` khi server đóng, số byte in ra, số byte gửi đi, và cái gì chờ khi stdin hết."
+  - Luồng nhận gọi `exit(0)` khi `recv <= 0`; `fwrite(buffer, 1, bytes_recv, stdout)`; `send(..., bytes_read, ...)`; sau vòng đọc bàn phím chỉ `close` rồi `return 0`, không `pthread_join`.
+debug-robust-server:
+  - "`python3 tools/blob_check.py 9000 binary | big | leftover | leak | full`: mỗi chế độ nhắm vào một lỗi."
+  - "Năm lỗi: cách sao chép khối dữ liệu, `close`, trạng thái bộ đệm giữa các client, giới hạn biên 65536, và xử lý khi kho đầy."
+  - "`memcpy` (không `strncpy`); `close(client)` sau `serve`; `buflen = 0` đầu `serve`; từ chối khi `v > MAX_BLOB`; kho đầy vẫn phải `consume(n)` rồi mới trả 409."
+debug-robust-client:
+  - "`python3 tools/fake_kv_server.py 9000` (in lệnh và số byte nhận), thử `--chunk 7` và `--reject`; dùng tệp có byte 0: `printf 'ab\\0cd' > bin.dat`."
+  - "Bốn lỗi: cách đọc tệp (`fread`), cách gửi dữ liệu nhị phân, cách nhận đủ n byte, và phần dư trong bộ đệm sau dòng `200 n`."
+  - "`while ((bytes_read = fread(...)) > 0)`; gửi `data_len` byte; lặp `fill` tới khi `buffered_len >= body_len`; bỏ khỏi bộ đệm chỉ phần dòng đã dùng."
+debug-final-server:
+  - "`python3 tools/park_check.py 9000 parkrace | loginrace | release | order | split`, biên dịch thêm `-fsanitize=thread`."
+  - "Sáu lỗi: ghép dòng, trả tài nguyên khi mất kết nối, độ dài số vị trí, thứ tự kiểm tra của PARK, và hai race (PARK, LOGIN)."
+  - "`recv(buffer + buffered_len, ...)`; nhả vị trí và tài khoản trong phần dọn dẹp mọi trường hợp; vị trí 1–3 chữ số; kiểm tra `ALREADY_PARKED` trước `SLOT_OCCUPIED`; giữ mutex từ lúc kiểm tra tới lúc ghi."
+debug-final-client:
+  - "`python3 tools/fake_park_server.py 9000` (server KHÔNG chào, in từng lệnh client gửi), thử `--close-after 2`; chạy client bằng pipe `printf 'QUIT' | ./client ...` và với cổng không ai nghe."
+  - "Năm lỗi: có chờ lời chào không, nhận ra `QUIT`, mã thoát khi server đóng, dòng cuối không `\\n`, và `exit` khi `connect` lỗi."
+  - Bỏ đoạn đọc lời chào; `strcmp(input, "QUIT\n")`; server đóng thì `break` rồi `return 0`; thêm `\n` nếu thiếu; `exit(EXIT_FAILURE)`.
+
+stock-buyer:
+  - |-
+    Client này chỉ là một vòng **gửi một lệnh, đọc đúng một dòng, kiểm tra dòng đó**. Viết hai hàm dùng đi dùng lại: `read_line(sock, buf, cap)` (đọc từng byte `recv(sock, &c, 1, 0)` tới `'\n'`; trả `-1` khi `recv <= 0` hoặc dòng dài quá `cap - 1`) và `parse_uint(s, &v, max_digits)` (mọi ký tự phải là `'0'..'9'`, độ dài `1..max_digits`).
+  - |-
+    Vòng mua: `snprintf(cmd, sizeof cmd, "BUY %ld\n", k)` rồi **một** `send`; đọc một dòng; `strcmp(line, "SOLDOUT") == 0` thì `break`; ngược lại phải là `"OK "` + `parse_uint(line + 3, &left, 9)`, rồi `orders++`, `printf("ORDER %ld: +%ld LEFT %ld\n", ...)`; mọi trường hợp khác gọi `fail()` (stderr, `close`, `exit(2)`).
+  - |-
+    Sau vòng: hỏi `LEFT` rồi `MINE` rồi `QUIT`, mỗi lệnh chờ đúng trả lời của nó (`"LEFT "` + số, `"MINE "` + số, `"BYE"`). `tickets = orders * k` tính từ **số đơn client đếm**, so với `mine` của server: lệch thì in `MISMATCH ...` và `return 3`. Kiểm tra `k` bằng `parse_uint(argv[3], &k, 4)` và `k >= 1` **trước** `socket/connect`.

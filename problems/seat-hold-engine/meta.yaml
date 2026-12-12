@@ -1,0 +1,10 @@
+id: seat-hold-engine
+title: Giữ ghế có thời hạn (chưa có mạng, thời gian cho sẵn)
+difficulty: easy
+chapter: 3
+topics: [Protocol Design, State Machine, Time Expiry]
+prerequisites: [order-state-engine]
+ref: "Khởi động cho đề thi thử Giữ ghế máy bay có thời hạn (mock-seat-hold-tcp); dự án đặt vé máy bay: giữ ghế có hạn, nhả khi hết hạn (business-rules §3.2)"
+type: stdio
+test_timeout: 5
+concepts: [protocol-design]
