@@ -1,0 +1,123 @@
+- id: limit-33
+  why: "Cho tối đa 33 client"
+  replace: [["nclients >= MAX_CLIENTS", "nclients > MAX_CLIENTS"]]
+- id: limit-31
+  why: "Chỉ cho 31 client"
+  replace: [["#define MAX_CLIENTS 32", "#define MAX_CLIENTS 31"]]
+- id: busy-not-closed
+  why: "Gửi báo bận nhưng không đóng kết nối"
+  replace: [["                reply(fd, \"500 SERVER_ERROR SERVER_BUSY\");\n                close(fd);\n", "                reply(fd, \"500 SERVER_ERROR SERVER_BUSY\");\n"]]
+- id: busy-503
+  why: "Báo bận bằng 503 SERVER_BUSY của các đề trước"
+  replace: [["\"500 SERVER_ERROR SERVER_BUSY\"", "\"503 SERVER_BUSY\""]]
+- id: greeting-sent
+  why: "Gửi lời chào 200 OK khi vừa nhận kết nối (đề không có lời chào)"
+  replace: [["                        nclients++;\n                        break;", "                        nclients++;\n                        reply(fd, \"200 OK\");\n                        break;"]]
+- id: user-not-reset
+  why: "Chỗ dùng lại vẫn giữ tài khoản đăng nhập của client cũ"
+  replace: [["                        cl[i].user = -1;\n", ""]]
+- id: owner-never-released
+  why: "Không bao giờ trả phiên khi client rời đi"
+  replace: [["    if (c->user >= 0 && owner[c->user] == c) owner[c->user] = NULL;\n", ""]]
+- id: kick-clears-new-owner
+  why: "Đóng kết nối cũ gỡ luôn phiên của kết nối mới (release không kiểm tra ai là chủ phiên)"
+  replace: [["            owner[u] = c;\n            c->user = u;\n            reply(c->fd, \"200 OK\");", "            reply(c->fd, \"200 OK\");"], ["    if (c->user >= 0 && owner[c->user] == c) owner[c->user] = NULL;", "    if (c->user >= 0) owner[c->user] = NULL;"], ["            Client *old = owner[u];\n            if (old != NULL) {", "            Client *old = owner[u];\n            owner[u] = c;\n            c->user = u;\n            if (old != NULL) {"], ["                old->user = -1;  // để drop() không gỡ phiên của client mới\n", ""]]
+- id: no-kicked-line
+  why: "Đóng kết nối cũ mà không báo KICKED"
+  replace: [["                reply(old->fd, \"409 CONFLICT KICKED\");\n", ""]]
+- id: kicked-line-wrong
+  why: "Báo bằng dòng khác (200 OK KICKED)"
+  replace: [["reply(old->fd, \"409 CONFLICT KICKED\");", "reply(old->fd, \"200 OK KICKED\");"]]
+- id: kicked-not-closed
+  why: "Báo KICKED nhưng không đóng kết nối cũ"
+  replace: [["                drop(old);\n", ""]]
+- id: kicked-slot-leak
+  why: "Kết nối bị đẩy ra không trả chỗ trong 32 client"
+  replace: [["                drop(old);\n", "                close(old->fd);\n                old->fd = -1;\n"]]
+- id: second-login-rejected
+  why: "Đăng nhập nơi mới bị từ chối (ACCOUNT_IN_USE) thay vì đẩy phiên cũ"
+  replace: [["            Client *old = owner[u];\n", "            if (owner[u] != NULL) {\n                reply(c->fd, \"409 CONFLICT ACCOUNT_IN_USE\");\n                return 1;\n            }\n            Client *old = owner[u];\n"]]
+- id: already-logged-in-missing
+  why: "Đã đăng nhập vẫn LOGIN lại được (bỏ ALREADY_LOGGED_IN)"
+  replace: [["        } else if (c->user >= 0) {\n            reply(c->fd, \"409 CONFLICT ALREADY_LOGGED_IN\");\n", ""]]
+- id: password-unchecked
+  why: "Không kiểm tra mật khẩu"
+  replace: [["if (u < 0 || strcmp(tok[2], \"123456\") != 0) {", "if (u < 0) {"]]
+- id: password-prefix
+  why: "So mật khẩu bằng strncmp 6 ký tự"
+  replace: [["strcmp(tok[2], \"123456\") != 0", "strncmp(tok[2], \"123456\", 6) != 0"]]
+- id: user-33-ok
+  why: "Chấp nhận user33"
+  replace: [["return (n >= 1 && n <= NUSERS) ? n - 1 : -1;", "return (n >= 1 && n <= NUSERS + 1) ? (n - 1) % NUSERS : -1;"]]
+- id: user-00-ok
+  why: "Chấp nhận user00"
+  replace: [["return (n >= 1 && n <= NUSERS) ? n - 1 : -1;", "return (n >= 0 && n <= NUSERS) ? (n + NUSERS - 1) % NUSERS : -1;"]]
+- id: user-length-ignored
+  why: "Không kiểm tra độ dài tên đăng nhập"
+  replace: [["if (strlen(s) != 6 || strncmp(s, \"user\", 4) != 0) return -1;", "if (strncmp(s, \"user\", 4) != 0) return -1;"]]
+- id: say-includes-sender
+  why: "SAY gửi cả cho người gửi"
+  replace: [["if (o->fd < 0 || o == c || o->user < 0) continue;", "if (o->fd < 0 || o->user < 0) continue;"]]
+- id: say-to-anonymous
+  why: "SAY gửi cả cho kết nối chưa đăng nhập"
+  replace: [["if (o->fd < 0 || o == c || o->user < 0) continue;", "if (o->fd < 0 || o == c) continue;"]]
+- id: say-count-plus-one
+  why: "Số người nhận tính thừa một"
+  replace: [["snprintf(out, sizeof out, \"200 OK %d\", recipients);", "snprintf(out, sizeof out, \"200 OK %d\", recipients + 1);"]]
+- id: say-leading-spaces-trimmed
+  why: "Bỏ dấu cách ở đầu nội dung SAY"
+  replace: [["const char *text = n >= 4 ? line + 4 : \"\";", "const char *text = n >= 4 ? line + 4 + strspn(line + 4, \" \") : \"\";"]]
+- id: say-trailing-spaces-trimmed
+  why: "Bỏ dấu cách ở cuối nội dung SAY"
+  replace: [["        if (text[0] == 0 || strlen(text) > MAX_TEXT) {", "        while (n > 4 && line[n - 1] == ' ') line[--n] = 0;\n        if (text[0] == 0 || strlen(text) > MAX_TEXT) {"]]
+- id: say-max-199
+  why: "Nội dung SAY tối đa 199 byte"
+  replace: [["#define MAX_TEXT 200", "#define MAX_TEXT 199"]]
+- id: say-max-201
+  why: "Nội dung SAY tối đa 201 byte"
+  replace: [["#define MAX_TEXT 200", "#define MAX_TEXT 201"]]
+- id: say-empty-ok
+  why: "SAY không có nội dung vẫn được chấp nhận"
+  replace: [["if (text[0] == 0 || strlen(text) > MAX_TEXT) {", "if (strlen(text) > MAX_TEXT) {"]]
+- id: say-401-before-400
+  why: "Kiểm tra đăng nhập trước khi kiểm tra nội dung"
+  replace: [["        if (text[0] == 0 || strlen(text) > MAX_TEXT) {\n            reply(c->fd, \"400 BAD_REQUEST\");\n        } else if (c->user < 0) {\n            reply(c->fd, \"401 UNAUTHORIZED NOT_LOGGED_IN\");\n        } else {", "        if (c->user < 0) {\n            reply(c->fd, \"401 UNAUTHORIZED NOT_LOGGED_IN\");\n        } else if (text[0] == 0 || strlen(text) > MAX_TEXT) {\n            reply(c->fd, \"400 BAD_REQUEST\");\n        } else {"]]
+- id: say-case-insensitive
+  why: "SAY không phân biệt hoa thường"
+  replace: [["strncmp(line, \"SAY \", 4) == 0 || strcmp(line, \"SAY\") == 0", "strncasecmp(line, \"SAY \", 4) == 0 || strcasecmp(line, \"SAY\") == 0"]]
+- id: say-prefix-only
+  why: "Chấp nhận 'SAYxxx nội dung' như SAY"
+  replace: [["strncmp(line, \"SAY \", 4) == 0 || strcmp(line, \"SAY\") == 0", "strncmp(line, \"SAY\", 3) == 0"]]
+- id: say-text-tokenized
+  why: "Nội dung SAY chỉ lấy từ đầu tiên"
+  replace: [["const char *text = n >= 4 ? line + 4 : \"\";", "if (n >= 4) line[4 + strcspn(line + 4, \" \")] = 0;\n        const char *text = n >= 4 ? line + 4 : \"\";"]]
+- id: say-sender-name-wrong
+  why: "Tin gửi đi mang tên người nhận / sai tên"
+  replace: [["\"200 OK MSG user%02d %s\", c->user + 1, text", "\"200 OK MSG user%02d %s\", i + 1, text"]]
+- id: whoami-extra-args-ok
+  why: "WHOAMI thừa tham số vẫn được chấp nhận"
+  replace: [["nt == 1 && !strcmp(cmd, \"WHOAMI\")", "nt >= 1 && !strcmp(cmd, \"WHOAMI\")"]]
+- id: whoami-wrong-name
+  why: "WHOAMI trả sai tên (lệch một)"
+  replace: [["snprintf(out, sizeof out, \"200 OK user%02d\", c->user + 1);", "snprintf(out, sizeof out, \"200 OK user%02d\", c->user);"]]
+- id: quit-keeps-open
+  why: "QUIT trả 200 OK nhưng không đóng kết nối"
+  replace: [["        reply(c->fd, \"200 OK\");\n        return 0;", "        reply(c->fd, \"200 OK\");\n        return 1;"]]
+- id: one-command-per-recv
+  why: "Chỉ xử lý một dòng mỗi lần recv"
+  replace: [["while (alive && (nl = strchr(start, '\\n'))) {", "if (alive && (nl = strchr(start, '\\n'))) {"]]
+- id: crlf-not-stripped
+  why: "Không bỏ '\\r' cuối dòng"
+  replace: [["    if (n && line[n - 1] == '\\r') line[--n] = 0;\n", ""]]
+- id: blank-ignored
+  why: "Dòng trống bị bỏ qua thay vì 400"
+  replace: [["    const char *cmd = nt ? tok[0] : \"\";", "    if (!nt) return 1;\n    const char *cmd = tok[0];"]]
+- id: fd-leak
+  why: "Không close() khi client rời đi"
+  replace: [["    release(c);\n    close(c->fd);\n", "    release(c);\n"]]
+- id: slot-count-leak
+  why: "Client rời đi không trả chỗ trong 32 client"
+  replace: [["    c->fd = -1;\n    nclients--;", "    c->fd = -1;"]]
+- id: line-buffer-512
+  why: "Bộ đệm dòng chỉ 512 byte"
+  replace: [["#define BUF_SIZE 4096", "#define BUF_SIZE 512"]]

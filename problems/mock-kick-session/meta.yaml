@@ -1,0 +1,12 @@
+id: mock-kick-session
+title: "Thi thử 11: Đăng nhập nơi mới thì đẩy phiên cũ ra, nhắn tin cho mọi người (server)"
+difficulty: medium
+chapter: 3
+topics: [TCP, Stream Framing, Protocol Design, Client Limit, Server Push, Session]
+prerequisites: [mock-parking-tcp]
+ref: "Đề thi thử giữa kỳ Lập trình mạng (một phiên mỗi tài khoản, đẩy phiên cũ) — phần server, test ẩn; dự án đặt vé máy bay: auth.c (một phiên mỗi tài khoản, PUSH|SESSION|KICKED)"
+type: server
+args: ["{port}"]
+test_timeout: 8
+hide_details: true
+exam_minutes: 60
