@@ -1,0 +1,12 @@
+id: mock-payment-tcp
+title: "Thi thử 9: Cổng thanh toán đơn hàng qua TCP Socket (server)"
+difficulty: hard
+chapter: 3
+topics: [TCP, Stream Framing, Protocol Design, Client Limit, Shared State, Idempotency]
+prerequisites: [order-state-engine, mock-parking-tcp]
+ref: "Đề thi thử giữa kỳ Lập trình mạng (cổng thanh toán đơn hàng) — phần server, test ẩn; dự án đặt vé máy bay: IPN xác nhận lặp (business-rules §3.4)"
+type: server
+args: ["{port}"]
+test_timeout: 8
+hide_details: true
+exam_minutes: 120
