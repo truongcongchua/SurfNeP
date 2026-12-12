@@ -1,0 +1,34 @@
+# Bản sai sinh tự động từ solution.c (xem docs/TEST-DESIGN.md). Mỗi bản phải bị ít nhất một test giết.
+- id: pending-limit-32
+  why: "Cho 32 yêu cầu chờ"
+  replace: [["#define MAX_PENDING 16", "#define MAX_PENDING 32"]]
+- id: pending-limit-15
+  why: "Chỉ 15 yêu cầu chờ"
+  replace: [["#define MAX_PENDING 16", "#define MAX_PENDING 15"]]
+- id: id-starts-at-zero
+  why: "request id bắt đầu từ 0"
+  replace: [["long next_id = 1;", "long next_id = 0;"]]
+- id: no-escape
+  why: "Không thoát % và | khi gửi"
+  replace: [["if (*p == '%' || *p == '|' || *p < 0x20 || *p == 0x7F)", "if (0)"]]
+- id: no-unescape
+  why: "Không giải %XX khi nhận"
+  replace: [["if (*s == '%' && hexv(s[1]) >= 0 && hexv(s[2]) >= 0) {", "if (0) {"]]
+- id: blank-line-sent
+  why: "Dòng trống tiêu tốn id"
+  replace: [["        if (tok == NULL) continue;", "        if (tok == NULL) tok = \"\";"]]
+- id: push-not-printed
+  why: "Không in PUSH"
+  replace: [["        if (strcmp(f[0], \"PUSH\") == 0) {\n            printf(\"!\");", "        if (strcmp(f[0], \"PUSH\") == 0 && 0) {\n            printf(\"!\");"]]
+- id: rows-not-read
+  why: "Không đọc các dòng ROW"
+  replace: [["int rows = (strcmp(f[2], \"101\") == 0 && n >= 5) ? atoi(f[4]) : 0;", "int rows = 0;"]]
+- id: release-wrong
+  why: "Không giải phóng chỗ khi có phản hồi"
+  replace: [["            release(atol(f[1]));\n", ""]]
+- id: no-exit-on-close
+  why: "Server đóng mà client không thoát"
+  replace: [["    if (!quitting) exit(0);", "    if (0) exit(0);"]]
+- id: no-wait-at-eof
+  why: "Hết stdin thì thoát ngay, bỏ phản hồi đang chờ"
+  replace: [["    while (pending > 0 && !closed) {", "    while (0) {"]]

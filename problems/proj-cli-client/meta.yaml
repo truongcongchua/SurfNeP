@@ -1,0 +1,9 @@
+id: proj-cli-client
+title: "Dự án: client dòng lệnh hai luồng — tự đánh request id, khớp phản hồi, in PUSH ngay"
+difficulty: hard
+chapter: 4
+topics: [TCP, Client, Threads, Protocol Design, Server Push, Project]
+prerequisites: [proj-hello-server]
+ref: "Project đặt vé máy bay, commit #6: luồng chính đọc bàn phím, luồng nhận khớp phản hồi theo request id, tối đa 16 yêu cầu chờ (protocol.md mục 5.3, 4)"
+type: client
+test_timeout: 8
