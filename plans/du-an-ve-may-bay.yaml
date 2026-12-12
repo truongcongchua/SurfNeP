@@ -1,0 +1,53 @@
+# Study plan "Dự án: code lại server đặt vé máy bay + VNPAY"; bài bám đúng code và giao thức của project PRJ_Network_Programming (nhánh develop).
+# Thiết kế: docs/THIET-KE-DU-AN-VNPAY.md. Các bài server dùng chung nguồn judge/proj/mini_server.c (xem judge/proj/build_solutions.py).
+id: du-an-ve-may-bay
+order: 10
+title: "Dự án: code lại server đặt vé máy bay + VNPAY"
+subtitle: "Từ codec và framer tới server giữ ghế, thông báo, IPN có chữ ký — theo đúng thứ tự các commit của project"
+description: >
+  16 bài, 6 chủ đề, từ dễ đến khó, dùng đúng giao thức dòng của project (`LỆNH|id|...`, `RES|id|mã|text`, `ROW`, `PUSH`, HELLO, mã 2xx/3xx/9xx).
+  Ba bài đầu viết lại các tệp `common/` và `log.c` theo đúng tệp `.h` của project; các bài sau thêm dần vào cùng một khung server nhiều luồng.
+  Làm hết thì có đủ các mảnh để viết lại project; bài cuối ghép tất cả. Không cần OpenSSL hay SQLite (dữ liệu trong bộ nhớ và tệp văn bản).
+suggested_days: 14
+award: "Huy hiệu \"Kỹ sư dự án\""
+
+sections:
+  - title: "Tầng chung (common/)"
+    intro: "Tách/ghép trường có thoát ký tự, tách dòng từ luồng TCP, che dữ liệu nhạy cảm trong log."
+    problems:
+      - {id: proj-codec, title: "codec.c — tách, thoát và ghép trường", difficulty: easy, ready: true}
+      - {id: proj-framer, title: "framer.c — tách dòng từ luồng byte", difficulty: medium, ready: true}
+      - {id: proj-log-redact, title: "Che mật khẩu, token, giấy tờ trong log", difficulty: medium, ready: true}
+
+  - title: "Server nền"
+    intro: "Khung một luồng mỗi client, máy trạng thái phiên, ghi log, tài khoản và đá phiên cũ."
+    problems:
+      - {id: proj-hello-server, title: "Khung server: HELLO, PING, QUIT, giới hạn client", difficulty: medium, ready: true}
+      - {id: proj-log-server, title: "Ghi log có che mật khẩu và token", difficulty: medium, ready: true}
+      - {id: proj-auth-session, title: "REGISTER, LOGIN, LOGOUT, RESUME, đá phiên cũ", difficulty: hard, ready: true}
+
+  - title: "Tìm kiếm, giữ ghế, thông báo"
+    intro: "Phản hồi nhiều dòng, giữ ghế nguyên tử có hạn, luồng nền và tin đẩy tới nhiều người."
+    problems:
+      - {id: proj-search, title: "SEARCH, COMPARE, SEATMAP", difficulty: hard, ready: true}
+      - {id: proj-seat-hold, title: "Giữ ghế có thời hạn: BOOK, ORDER, PUSH", difficulty: hard, ready: true}
+      - {id: proj-notify, title: "ADMIN_FLIGHT, NOTIFICATIONS, PUSH|FLIGHT", difficulty: hard, ready: true}
+
+  - title: "Thanh toán VNPAY"
+    intro: "Cổng HTTP thứ hai, ký HMAC-SHA512, IPN có chữ ký và idempotent, đối soát bằng querydr."
+    problems:
+      - {id: proj-http-listener, title: "Hai cổng một chương trình: ứng dụng và HTTP", difficulty: hard, ready: true}
+      - {id: proj-vnpay-sign, title: "Ký và kiểm tra URL VNPAY", difficulty: medium, ready: true}
+      - {id: proj-ipn, title: "Xử lý IPN: chữ ký, số tiền, lặp, đến muộn", difficulty: hard, ready: true}
+      - {id: proj-querydr, title: "Đối soát đơn VERIFYING bằng querydr", difficulty: medium, ready: true}
+
+  - title: "Quản lý vé và client"
+    intro: "Quy tắc phí hủy/đổi là hàm thuần; client hai luồng khớp phản hồi theo request id."
+    problems:
+      - {id: proj-fare-rules, title: "Phí hủy và đổi vé", difficulty: medium, ready: true}
+      - {id: proj-cli-client, title: "Client dòng lệnh hai luồng", difficulty: hard, ready: true}
+
+  - title: "Tổng hợp"
+    intro: "Ghép mọi module thành server chạy được kịch bản trong protocol.md."
+    problems:
+      - {id: proj-mini-server, title: "Ghép tất cả: đặt vé, thanh toán, vé được cấp", difficulty: hard, ready: true}
