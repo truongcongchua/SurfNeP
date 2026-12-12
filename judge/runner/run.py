@@ -318,10 +318,14 @@ def run_scripted_tests(meta):
         wd = prepare_workdir(i)
         procs = []
         port = None
+        port2 = None
         server = None
         if kind == "server":
             port = free_port(socket.SOCK_DGRAM if proto == "udp" else socket.SOCK_STREAM)
-            argv = [a.replace("{port}", str(port)) for a in getattr(orig, "nj_args", meta.get("args", ["{port}"]))]
+            raw_args = getattr(orig, "nj_args", meta.get("args", ["{port}"]))
+            if any("{port2}" in a for a in raw_args):   # server nghe hai cổng (ví dụ cổng ứng dụng + cổng HTTP): {port2} là cổng thứ hai
+                port2 = free_port()
+            argv = [a.replace("{port}", str(port)).replace("{port2}", str(port2 or "")) for a in raw_args]
             server = Proc(argv, wd)
             procs.append(server)
 
@@ -331,6 +335,7 @@ def run_scripted_tests(meta):
             return p.proc
 
         ctx = njlib.Ctx(port, server, wd, launcher, seed=f"{meta.get('id', '')}/{title}")
+        ctx.port2 = port2
         verdict, msg = njlib.AC, ""
         njlib.trace_reset()
         t0 = time.monotonic()

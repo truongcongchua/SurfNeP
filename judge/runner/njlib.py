@@ -85,7 +85,7 @@ class Fail(Exception):
 # ---------- decorator cho hàm test ----------
 
 def args(*a):
-    """Tham số dòng lệnh cho server trong test này. '{port}' được thay bằng cổng."""
+    """Tham số dòng lệnh cho server trong test này. '{port}' được thay bằng cổng; '{port2}' bằng một cổng rảnh thứ hai (ctx.port2)."""
     def deco(f):
         f.nj_args = list(a)
         return f
@@ -501,6 +501,7 @@ def sandbox_procs():
 class Ctx:
     def __init__(self, port, server, workdir, launcher=None, seed="njudge"):
         self.port = port
+        self.port2 = None   # cổng thứ hai khi tham số server có {port2}
         self.server = server
         self.workdir = workdir
         self._conns = []
