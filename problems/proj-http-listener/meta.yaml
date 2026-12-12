@@ -1,0 +1,10 @@
+id: proj-http-listener
+title: "Dự án: hai cổng một chương trình — cổng ứng dụng và cổng HTTP cho VNPAY (IPN, Return URL)"
+difficulty: hard
+chapter: 4
+topics: [TCP, HTTP, Threads, Multiple Listeners, Webhook, Project]
+prerequisites: [proj-seat-hold]
+ref: "Project đặt vé máy bay, commit #14: luồng accept thứ hai cho /vnpay/ipn và /vnpay/return, mỗi request một luồng ngắn (spike ipn_ping.c); IPN là nguồn sự thật, Return URL chỉ hiển thị (business-rules 3.4)"
+type: server
+args: ["{port}", "32", "2", "server.log", "1797355800", "{port2}"]
+test_timeout: 10

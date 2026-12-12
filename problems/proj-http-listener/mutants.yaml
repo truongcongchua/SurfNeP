@@ -1,0 +1,85 @@
+# Bản sai sinh tự động từ solution.c (xem docs/TEST-DESIGN.md). Mỗi bản phải bị ít nhất một test giết.
+- id: header-limit-4k
+  why: "Giới hạn header 4 KB"
+  replace: [["#define HTTP_HEADER_LIMIT 8192", "#define HTTP_HEADER_LIMIT 4096"]]
+- id: header-limit-large
+  why: "Giới hạn header 64 KB (nhưng bộ đệm vẫn 8 KB nên đọc không bao giờ quá)"
+  replace: [["        if (used >= HTTP_HEADER_LIMIT) {\n            too_big = true;\n            break;\n        }", "        if (used >= HTTP_HEADER_LIMIT + 100000) {\n            too_big = true;\n            break;\n        }"]]
+- id: too-big-code
+  why: "Header quá lớn trả 400"
+  replace: [["        status = 431;\n        http_reply(fd, 431, \"Request Header Fields Too Large\", \"text/plain\", \"Header qua lon\\n\", \"\");", "        status = 400;\n        http_reply(fd, 400, \"Bad Request\", \"text/plain\", \"Header qua lon\\n\", \"\");"]]
+- id: version-unchecked
+  why: "Không kiểm tra phiên bản HTTP"
+  replace: [["|| strncmp(version, \"HTTP/1.\", 7) != 0 || target[0] != '/') {", "|| target[0] != '/') {"]]
+- id: target-slash-unchecked
+  why: "Không kiểm tra đường dẫn bắt đầu bằng /"
+  replace: [["|| strncmp(version, \"HTTP/1.\", 7) != 0 || target[0] != '/') {", "|| strncmp(version, \"HTTP/1.\", 7) != 0) {"]]
+- id: path-case-insensitive
+  why: "Đường dẫn không phân biệt hoa thường"
+  replace: [["bool is_ipn = strcmp(target, \"/vnpay/ipn\") == 0, is_return = strcmp(target, \"/vnpay/return\") == 0;", "bool is_ipn = strcasecmp(target, \"/vnpay/ipn\") == 0, is_return = strcasecmp(target, \"/vnpay/return\") == 0;"]]
+- id: method-before-path
+  why: "Kiểm tra phương thức trước đường dẫn (POST vào đường dẫn lạ trả 405)"
+  replace: [["        if (!is_ipn && !is_return) {\n            status = 404;", "        if (strcmp(method, \"GET\") != 0 && (is_ipn || is_return || 1)) {\n            status = 405;\n            http_reply(fd, 405, \"Method Not Allowed\", \"text/plain\", \"Chi ho tro GET\\n\", \"Allow: GET\\r\\n\");\n        }\n        else if (!is_ipn && !is_return) {\n            status = 404;"]]
+- id: post-allowed
+  why: "POST cũng được chấp nhận"
+  replace: [["        else if (strcmp(method, \"GET\") != 0) {", "        else if (strcmp(method, \"GET\") != 0 && strcmp(method, \"POST\") != 0) {"]]
+- id: no-allow-header
+  why: "405 thiếu header Allow"
+  replace: [["\"Chi ho tro GET\\n\", \"Allow: GET\\r\\n\");\n        }\n        else {", "\"Chi ho tro GET\\n\", \"\");\n        }\n        else {"]]
+- id: content-length-wrong
+  why: "Content-Length lệch 1 byte"
+  replace: [["Content-Length: %zu\\r\\n%sConnection: close\\r\\n\\r\\n\", code, reason, type, strlen(body),", "Content-Length: %zu\\r\\n%sConnection: close\\r\\n\\r\\n\", code, reason, type, strlen(body) + 1,"]]
+- id: json-content-type
+  why: "IPN trả text/html thay vì application/json"
+  replace: [["http_reply(fd, 200, \"OK\", \"application/json\", body, \"\");", "http_reply(fd, 200, \"OK\", \"text/html\", body, \"\");"]]
+- id: connection-not-closed
+  why: "Không đóng kết nối sau khi trả lời (và không báo Connection: close)"
+  replace: [["    shutdown(fd, SHUT_WR);\n    close(fd);\n    return NULL;\n}\n\nstatic void *http_accept_thread", "    return NULL;\n}\n\nstatic void *http_accept_thread"]]
+- id: ipn-success-always
+  why: "Mọi IPN đều coi là thanh toán thành công"
+  replace: [["rsp = apply_payment(atoi(ref), strcmp(code, \"00\") == 0);", "rsp = apply_payment(atoi(ref), true);"]]
+- id: failed-keeps-seats
+  why: "Đơn FAILED không nhả ghế"
+  replace: [["        if (!success) release_order_seats(o);\n", ""]]
+- id: ipn-no-push
+  why: "Không đẩy PUSH|ORDER khi IPN tới"
+  replace: [["    if (push_needed) push_order_event(&push);\n    return rsp;", "    (void)push_needed;\n    return rsp;"]]
+- id: ipn-not-idempotent
+  why: "IPN lặp xử lý lại đơn đã PAID (đẩy PUSH lần hai)"
+  replace: [["        if (strcmp(o->status, \"HOLD\") != 0) {\n            rsp = \"02\";\n            break;\n        }", "        if (strcmp(o->status, \"HOLD\") != 0 && strcmp(o->status, \"PAID\") != 0) {\n            rsp = \"02\";\n            break;\n        }"]]
+- id: ipn-revives-expired
+  why: "IPN thành công cho đơn EXPIRED/FAILED vẫn đổi thành PAID"
+  replace: [["        if (strcmp(o->status, \"HOLD\") != 0) {\n            rsp = \"02\";\n            break;\n        }", "        if (strcmp(o->status, \"PAID\") == 0) {\n            rsp = \"02\";\n            break;\n        }"]]
+- id: not-found-code
+  why: "Không có đơn trả 02"
+  replace: [["    const char *rsp = \"01\";\n    pending_push_t push;", "    const char *rsp = \"02\";\n    pending_push_t push;"]]
+- id: bad-params-code
+  why: "Tham số sai trả 01"
+  replace: [["                const char *rsp = \"99\";", "                const char *rsp = \"01\";"]]
+- id: return-changes-order
+  why: "Return URL cũng xác nhận thanh toán"
+  replace: [["                char status_text[16] = \"KHONG CO\";\n                if (has_ref) {", "                char status_text[16] = \"KHONG CO\";\n                if (has_ref && has_code) apply_payment(atoi(ref), strcmp(code, \"00\") == 0);\n                if (has_ref) {"]]
+- id: query-not-decoded
+  why: "Không giải mã %XX trong query"
+  replace: [["if (decode_field(raw) != S_OK || strlen(raw) >= out_size) return false;", "if (strlen(raw) >= out_size) return false;"]]
+- id: ref-not-numeric-ok
+  why: "ref không phải số được chấp nhận"
+  replace: [["bool has_ref = query_value(query, \"ref\", ref, sizeof(ref)) && is_number_text(ref);", "bool has_ref = query_value(query, \"ref\", ref, sizeof(ref));"]]
+- id: empty-code-ok
+  why: "code rỗng được chấp nhận"
+  replace: [["bool has_code = query_value(query, \"code\", code, sizeof(code)) && code[0] != '\\0';", "bool has_code = query_value(query, \"code\", code, sizeof(code));"]]
+- id: log-has-query
+  why: "Log ghi cả query string"
+  replace: [["log_info(\"HTTP %s %s %s %d\", peer, method[0] != '\\0' ? method : \"-\", target[0] != '\\0' ? target : \"-\", status);", "log_info(\"HTTP %s %s %.60s %d\", peer, method[0] != '\\0' ? method : \"-\", request + strlen(method) + 1, status);"]]
+- id: no-receive-timeout
+  why: "Không đặt hạn đọc: client im lặng giữ luồng mãi mãi"
+  replace: [["    setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, &timeout, sizeof(timeout));\n", "    (void)timeout;\n"]]
+- id: serial-http
+  why: "Xử lý yêu cầu HTTP ngay trong luồng accept (một client im lặng chặn mọi người)"
+  replace: [["        if (pthread_create(&thread, NULL, http_request_thread, (void *)(long)fd) != 0) {\n            close(fd);\n            continue;\n        }\n        pthread_detach(thread);", "        (void)thread;\n        http_request_thread((void *)(long)fd);"]]
+- id: return-page-no-ref
+  why: "Trang Return URL không nhắc mã đơn"
+  replace: [["                         has_ref ? ref : \"?\", status_text);", "                         \"?\", status_text);"]]
+- id: http-owner-wrong-user
+  why: "PUSH gửi cho người dùng khác (chỉ số 0 = quản trị)"
+  replace: [["        push.user = o->user;\n        push.order_id = o->id;", "        push.user = 0;\n        push.order_id = o->id;"]]
