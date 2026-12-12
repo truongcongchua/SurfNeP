@@ -1,0 +1,91 @@
+# Bản sai sinh tự động từ solution.c (xem docs/TEST-DESIGN.md). Mỗi bản phải bị ít nhất một test giết.
+- id: rule-register-index
+  why: "REGISTER che nhầm trường 3"
+  replace: [["{ \"REGISTER\", false, 4 }", "{ \"REGISTER\", false, 3 }"]]
+- id: rule-login-index
+  why: "LOGIN che nhầm trường 2"
+  replace: [["{ \"LOGIN\",    false, 3 }", "{ \"LOGIN\",    false, 2 }"]]
+- id: rule-resume-index
+  why: "RESUME che nhầm trường 3"
+  replace: [["{ \"RESUME\",   false, 2 }", "{ \"RESUME\",   false, 3 }"]]
+- id: rule-login-response-index
+  why: "Token trong phản hồi LOGIN ở trường 6"
+  replace: [["{ \"LOGIN\",    true,  7 }", "{ \"LOGIN\",    true,  6 }"]]
+- id: rule-resume-response-index
+  why: "Token trong phản hồi RESUME ở trường 6"
+  replace: [["{ \"RESUME\",   true,  7 }", "{ \"RESUME\",   true,  6 }"]]
+- id: rule-pay-response-index
+  why: "Link thanh toán ở trường 3"
+  replace: [["{ \"PAY\",      true,  4 }", "{ \"PAY\",      true,  3 }"]]
+- id: rule-ticket-response-index
+  why: "Số giấy tờ ở trường 6"
+  replace: [["{ \"TICKET\",   true,  7 }", "{ \"TICKET\",   true,  6 }"]]
+- id: rule-login-as-response-only
+  why: "Luật mật khẩu LOGIN thành luật của phản hồi"
+  replace: [["{ \"LOGIN\",    false, 3 }", "{ \"LOGIN\",    true,  3 }"]]
+- id: book-first-document-index
+  why: "Giấy tờ đầu tiên của BOOK ở trường 8"
+  replace: [["#define BOOK_FIRST_DOCUMENT_INDEX 9", "#define BOOK_FIRST_DOCUMENT_INDEX 8"]]
+- id: book-passenger-stride
+  why: "Mỗi hành khách 4 trường thay vì 5"
+  replace: [["#define BOOK_PASSENGER_FIELD_COUNT 5", "#define BOOK_PASSENGER_FIELD_COUNT 4"]]
+- id: book-only-first-passenger
+  why: "Chỉ che hành khách đầu"
+  replace: [["            && (index - BOOK_FIRST_DOCUMENT_INDEX) % BOOK_PASSENGER_FIELD_COUNT == 0;", "            && index == BOOK_FIRST_DOCUMENT_INDEX;"]]
+- id: book-before-first-document
+  why: "BOOK che cả các trường trước trường 9"
+  replace: [["return index >= BOOK_FIRST_DOCUMENT_INDEX\n", "return index >= BOOK_FIRST_DOCUMENT_INDEX - 1\n"]]
+- id: book-response-masked
+  why: "Quy tắc BOOK áp dụng cả cho phản hồi"
+  replace: [["if (!is_response && strcasecmp(command, \"BOOK\") == 0) {", "if (strcasecmp(command, \"BOOK\") == 0) {"]]
+- id: command-case-sensitive
+  why: "So tên lệnh phân biệt hoa thường (bảng chung)"
+  replace: [["&& strcasecmp(rule->command, command) == 0) {", "&& strcmp(rule->command, command) == 0) {"]]
+- id: book-case-sensitive
+  why: "So tên lệnh BOOK phân biệt hoa thường"
+  replace: [["strcasecmp(command, \"BOOK\") == 0", "strcmp(command, \"BOOK\") == 0"]]
+- id: response-error-masked
+  why: "Che cả phản hồi lỗi (bỏ điều kiện mã 100)"
+  replace: [["    if (is_response && !is_ok_response_line) return false;\n", ""]]
+- id: ok-response-prefix-only
+  why: "Mã 100 chỉ so 3 ký tự đầu: 1000 cũng bị coi là 100"
+  replace: [["    return second_separator[4] == '|' || second_separator[4] == '\\0';", "    return true;"]]
+- id: ok-response-code-ignored
+  why: "Không kiểm tra mã 100 (chỉ cần có 2 dấu |)"
+  replace: [["    if (strncmp(second_separator + 1, \"100\", 3) != 0) return false;\n", ""]]
+- id: empty-field-masked
+  why: "Che cả trường rỗng"
+  replace: [["bool mask = field_length > 0 && is_sensitive_field", "bool mask = is_sensitive_field"]]
+- id: fit-allows-exact
+  why: "Cho phép kết quả chạm sát out_size (không chừa '\\0')"
+  replace: [["if (*length + text_length >= out_size) return false;", "if (*length + text_length > out_size) return false;"]]
+- id: fit-never-fails
+  why: "Không bao giờ báo hết chỗ"
+  replace: [["if (*length + text_length >= out_size) return false;", "if (*length + text_length >= out_size + 100000) return false;"]]
+- id: no-room-keeps-partial
+  why: "Hết chỗ khi chép trường thì giữ phần dở dang thay vì <command>|***"
+  replace: [["        if (!fit) {\n            // Không đủ chỗ: bỏ cả phần dữ liệu thay vì ghi dở có thể còn bí mật\n            snprintf(out, out_size, \"%s|***\", command);\n            return;\n        }", "        if (!fit) {\n            return;\n        }"]]
+- id: no-room-separator-ignored
+  why: "Hết chỗ khi chép dấu '|' thì cắt cụt chứ không đổi sang <command>|***"
+  replace: [["        if (!append_text(out, out_size, &length, \"|\", 1)) {\n            snprintf(out, out_size, \"%s|***\", command);\n            return;\n        }", "        if (!append_text(out, out_size, &length, \"|\", 1)) {\n            return;\n        }"]]
+- id: fallback-text
+  why: "Chuỗi dự phòng sai: chỉ '***'"
+  replace: [["            snprintf(out, out_size, \"%s|***\", command);\n            return;\n        }\n\n        if (separator == NULL) break;", "            snprintf(out, out_size, \"***\");\n            return;\n        }\n\n        if (separator == NULL) break;"]]
+- id: extract-no-percent-decoding
+  why: "Không giải mã %XX trong tên lệnh"
+  replace: [["if (c == '%' && isxdigit((unsigned char)line[position + 1]) && isxdigit((unsigned char)line[position + 2])) {", "if (0) {"]]
+- id: extract-second-digit-unchecked
+  why: "Chỉ kiểm tra chữ số hex đầu"
+  replace: [["isxdigit((unsigned char)line[position + 1]) && isxdigit((unsigned char)line[position + 2])", "isxdigit((unsigned char)line[position + 1])"]]
+- id: extract-percent00-continues
+  why: "%00 không dừng mà bị bỏ qua"
+  replace: [["if (value == 0) break;", "if (value == 0) { position += 3; continue; }"]]
+- id: extract-skips-wrong
+  why: "Sau %XX nhảy thiếu một ký tự"
+  replace: [["            position += 2;\n        }\n        out[length] = c;", "            position += 1;\n        }\n        out[length] = c;"]]
+- id: extract-limit-off-by-one
+  why: "Chép tới out_size ký tự (ghi lấn '\\0')"
+  replace: [["&& length + 1 < out_size) {", "&& length < out_size) {"]]
+- id: extract-stops-at-decoded-bar
+  why: "Dừng cả khi gặp '|' do %7C giải ra"
+  replace: [["        out[length] = c;\n        length++;", "        if (c == '|') break;\n        out[length] = c;\n        length++;"]]

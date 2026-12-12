@@ -1,0 +1,6 @@
+PIPE cmd=LOGIN
+REQ LOG%49N|3|hien|***
+RES RES|3|203|Sai
+PIPE cmd=LOGIN
+REQ LOGIN|4|hien|***
+RES RES|4|100|OK|7|hien|0|***

@@ -1,0 +1,4 @@
+RED LOGIN|1|H\xc3\xa0 N\xe1\xbb\x99i|***
+RED PING|\xc4\x90\xc3\xa0 N\xe1\xba\xb5ng
+PIPE cmd=LOGIN
+REQ LOGIN|1|u|***

@@ -1,0 +1,7 @@
+RED RES|1|100
+RED RES|1
+RED RES
+RED RES|100|a|b|c|d|e|f|tok
+RED X|1|100|a|b|c|d|***
+RED RES||100|OK|***
+RED RES|1|100|OK|***

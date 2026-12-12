@@ -1,0 +1,5 @@
+RED PING|1\n
+RED LOGIN|1|u|***
+RED LOGIN|1|u\n|***
+RED PING|\x01\x02|\x7f
+RED LOGIN|1|u|***

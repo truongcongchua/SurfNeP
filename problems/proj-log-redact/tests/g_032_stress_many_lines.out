@@ -1,0 +1,786 @@
+RED RES|54|100|Z\n1\nZ\n0%||0%a\xc3| 1%Xa0\n\xc3Z\n9\xa9X\xa9|bc9a|X XZ11 % Y1X9Zc|bXb% bZ%YX1Yc%Z\xc3\na9|\xc3 \nc cYa%\xa9aX1\xa9c\xa9|1 \xa9X |\xc3\ncZcbZ|\xc3\xa9\nZ\xa9|9|\xc3|%9\xa9c|1%% YY1\xc30YZ1\n001cY9|1c\xc3aZ\n\xa99 ac\xa9%Z10|c9aX|a \xc3\xa9\nbaX\xc3c1Yb0\xa9%
+PIPE cmd=RES
+REQ RES|25|100|9|10a9bXc\xc3\xa9%Y0\xc3c0b00X||%\xc3\xa9\xc39Zcb\xa9\xc3\xc3| 0%\xc3YXa%|0a\xa9\xc3a c09Y9ZZ\xa9|X1 b|b1|\xc3Y\nY|\n\xc3\xa9c\xc3|0 |a1Xc%b9c\n0 |c0\xa9X\n%bcXc%c|\nY\xa9\n0bYY|Z\xc3|% 9\xc3X\xc3YX\nb9 a1\xc3\xa9ac\n|\n\xc30b\xc3%XY9\xa9 X\xc3\xc3\nca| Z\xa9Z|cZ%X\xa9a%b\xa9\n0b\xc3|\nX11YbcaZaXa\xc3X\xc3b\xa9
+RES RES|1|100|OK|RES|25|100|9|10a9bXc\xc3\xa9%Y0\xc3c0b00X||%\xc3\xa9\xc39Zcb\xa9\xc3\xc3| 0%\xc3YXa%|0a\xa9\xc3a c09Y9ZZ\xa9|X1 b|b1|\xc3Y\nY|\n\xc3\xa9c\xc3|0 |a1Xc%b9c\n0 |c0\xa9X\n%bcXc%c|\nY\xa9\n0bYY|Z\xc3|% 9\xc3X\xc3YX\nb9 a1\xc3\xa9ac\n|\n\xc30b\xc3%XY9\xa9 X\xc3\xc3\nca| Z\xa9Z|cZ%X\xa9a%b\xa9\n0b\xc3|\nX11YbcaZaXa\xc3X\xc3b\xa9
+RED RES|44|100|  c9|b|b0aXYbb90|a0a\xc3%Y\xc3X |***|\xc39c
+RED PAY|89|%%%%0cY1\nY1\xa9b%Za|X%c  %\xa9a0\n|XY%Z| %%1b 1b%Y\xc3 |a aZcaZca\xc3\nbb0\xc3||\nZ1%b%\xa9ca\xc3c
+PIPE cmd=RES
+REQ RES|16|100|Z11 \xc3\n\n\xa9\nb\n|c%199YXb\n%\xa99|%baaaZ\xc3YYXZ0aXYZ1|9aXY|1XY\xa9Z |\xc3a%\xc3 \n|\nc\xa9a 1YZZZa X\nX 1\n|X1\n0ZaZ%9 c\xc39c%b|19X\xc3|%b%Y\xc39\n\n01%%|\xc3\xc31  a a\xc3\nY|9%a\xa9 bba\n0Zb1 | \xa9% 9a\xc3a||Z\xa9c%ZYb9%%YX\xc3\xc30X|%bY%bc19ba\n9aca0aZ9|9\xa99X1aZ990b b|\nZ\xc3a\xc3\nX0\xa9Z%ZZZ9\nc9|bZ\xc3%\xa9190 \n |YZ0\xc3bb|Z9\xc3Z9aY0\n0Yb 9 
+RES RES|1|100|OK|RES|16|100|Z11 \xc3\n\n\xa9\nb\n|c%199YXb\n%\xa99|%baaaZ\xc3YYXZ0aXYZ1|9aXY|1XY\xa9Z |\xc3a%\xc3 \n|\nc\xa9a 1YZZZa X\nX 1\n|X1\n0ZaZ%9 c\xc39c%b|19X\xc3|%b%Y\xc39\n\n01%%|\xc3\xc31  a a\xc3\nY|9%a\xa9 bba\n0Zb1 | \xa9% 9a\xc3a||Z\xa9c%ZYb9%%YX\xc3\xc30X|%bY%bc19ba\n9aca0aZ9|9\xa99X1aZ990b b|\nZ\xc3a\xc3\nX0\xa9Z%ZZZ9\nc9|bZ\xc3%\xa9190 \n |YZ0\xc3bb|Z9\xc3Z9aY0\n0Yb 9 
+RED TICKET|***
+RED RES|98|100|9YXX%1bb\xc3||Xb|\n cb \nac|***|X\n| 0\xa9Z| Z\xc3\n|c 0%9\xc3c0ZY |\xc3\xc39aYb\nYZ9Y9XX%babc|Y%cZ0\n0\xc3
+PIPE cmd=RES
+REQ RES|45|100|1
+RES RES|1|100|OK|RES|45|100|1
+RED REGISTER|97||\nXXa9c%X 0X\nZ9\n\xc3 \xc3%|***|X%b|Y||\xa99X1\xa9\xc3c1YYa\n9aa9|c 1Z\xc3Xa  1c0\xa9\xa9| b\xc30XaY 1aY901Yc1|X0Z\xc3 cab\xc30Y0cYX |\xc3\xa99\xc3\xa9\nbY|1\xc3%b ZZ|Z%|ZZ %ab|Z9
+RED LOGIN|19
+PIPE cmd=LOGIN
+REQ LOGIN|78|\xc31% Za X|***|aa\xa9\xc3|\xa9%Z|9\xa9\n\ncZY1Y\n\n\xa9b 
+RES RES|1|100|OK|LOGIN|78|\xc31% Za X|***|aa\xa9\xc3|\xa9%Z|9\xa9\n\ncZY1Y\n\n\xa9b 
+PIPE cmd=RES
+REQ RES|75|100|ZXY\xa9\n\xa9%9|\xa9|X\xa9c\xa9X0cYX|X0bb%1|0b|c|\xc3 ZXa%bXbYa1b a19c|Y0\xa9\xa9X\xc3%caXZ\xa90cbXY|\n0Z\xa9\xa9\nZa\na%bb\nc%ZX1
+RES RES|1|100|OK|RES|75|100|ZXY\xa9\n\xa9%9|\xa9|X\xa9c\xa9X0cYX|X0bb%1|0b|c|\xc3 ZXa%bXbYa1b a19c|Y0\xa9\xa9X\xc3%caXZ\xa90cbXY|\n0Z\xa9\xa9\nZa\na%bb\nc%ZX1
+RED REGISTER|***
+PIPE cmd=REGISTER
+REQ REGISTER|53
+RES RES|1|100|OK|REGISTER|53
+RED RES|65|100
+PIPE cmd=PING
+REQ PING|66|0\xc3bX|99X cb\xa9a\nbc\xa9Ycb\ncZa|%b\xa91YY%00 %Z1 \xa9|9  \xc3%b\na%\n\nZ\xa9b0cZX|10Y9Z0XY\n\nb 1\xc3|YZa%XcY1\xc3\xa91\xa9b\xc3||\n1%X%% aZY%Z91|b bb \xc3Zb\xc3\xc3\n\nY\nZ1\n|01Y\n|1Xb \xc3b\ncZ1|c \xa9|\xc3c\xc3X1\xc3b\xc30\xc3aYZaY0 \n|1X|Y1Z 00b\xc301X
+RES RES|1|100|OK|PING|66|0\xc3bX|99X cb\xa9a\nbc\xa9Ycb\ncZa|%b\xa91YY%00 %Z1 \xa9|9  \xc3%b\na%\n\nZ\xa9b0cZX|10Y9Z0XY\n\nb 1\xc3|YZa%XcY1\xc3\xa91\xa9b\xc3||\n1%X%% aZY%Z91|b bb \xc3Zb\xc3\xc3\n\nY\nZ1\n|01Y\n|1Xb \xc3b\ncZ1|c \xa9|\xc3c\xc3X1\xc3b\xc30\xc3aYZaY0 \n|1X|Y1Z 00b\xc301X
+PIPE cmd=TICKET
+REQ TICKET|27|c9X |c9Z\xc31|1010baX 9a ZZ|b\xa90aY9a1X9\xc3X 19ZY\n|\xc3\n%11|c1|cXY|\xa990\xc3 c\xa9 ZXX\xa9 |\nbc\xc3X1 |aXX9\xa99\xa90 \n\n\n1\n1Z\xa9a|\nbcZ \xc3\n
+RES RES|1|100|OK|TICKET|27|c9X |***|1010baX 9a ZZ|b\xa90aY9a1X9\xc3X 19ZY\n|\xc3\n%11|c1|cXY|\xa990\xc3 c\xa9 ZXX\xa9 |\nbc\xc3X1 |aXX9\xa99\xa90 \n\n\n1\n1Z\xa9a|\nbcZ \xc3\n
+RED BOOK|***
+PIPE cmd=BOOK
+REQ BOOK|59|\nb\xc31ZX10Y  Y|c9b\xc3 \n\xa9b0X01XXa\xc3b\xa9|Y\n0b|0Z0Z9\naa\n |\n%1 Z|%1 9\xa9\n\n 1b1a|1 Zc90%%XY|***|\xa9019\xa9|\xc3\xa9\xc3\xa9\xc3X ZY\xc3|\n\nXYa9  \ncY\nX|\n0ZX|***||% 0 aZ 0Y\xc3%99 Z\xc3 bc
+RES RES|1|100|OK|BOOK|59|\nb\xc31ZX10Y  Y|c9b\xc3 \n\xa9b0X01XXa\xc3b\xa9|Y\n0b|0Z0Z9\naa\n |\n%1 Z|%1 9\xa9\n\n 1b1a|1 Zc90%%XY|%\xc3%\n0%%\n Xb|\xa9019\xa9|\xc3\xa9\xc3\xa9\xc3X ZY\xc3|\n\nXYa9  \ncY\nX|\n0ZX|\xc39ZZ%\xc3\n9Zc%%Z0XaZ\nb||% 0 aZ 0Y\xc3%99 Z\xc3 bc
+PIPE cmd=RES
+REQ RES|99|100|b1|9a\xa9Z%YZ9|\xa911\na1\nX1a0Z|\xa9X|0YXX|Zc0091c1c\xc3c||  9\xc3|b\n\xc3Zc\xa99%ZZ|1Z|9X\n019a|\xa9X\xc3\xa9\xa99\n9XY1 baZZ| \nXY| c a|\xc3a\n\xa9Za%ZZcc9Z %\na%| \n\xc3Za0 |b9bX9Y\xc3%c1ZbX\xc3ca| \n%%0%1%cX1\xa91ZZ|\n\xc3\xa9cZZ%  01\nXZX|cYZY%91\xc3%Z0bYXX%09|\nbZb\xa9b1%0XZ1%|YZ0Y\n|0\xc30bXab\xc3%%cZ
+RES RES|1|100|OK|RES|99|100|b1|9a\xa9Z%YZ9|\xa911\na1\nX1a0Z|\xa9X|0YXX|Zc0091c1c\xc3c||  9\xc3|b\n\xc3Zc\xa99%ZZ|1Z|9X\n019a|\xa9X\xc3\xa9\xa99\n9XY1 baZZ| \nXY| c a|\xc3a\n\xa9Za%ZZcc9Z %\na%| \n\xc3Za0 |b9bX9Y\xc3%c1ZbX\xc3ca| \n%%0%1%cX1\xa91ZZ|\n\xc3\xa9cZZ%  01\nXZX|cYZY%91\xc3%Z0bYXX%09|\nbZb\xa9b1%0XZ1%|YZ0Y\n|0\xc30bXab\xc3%%cZ
+RED LOGIN|***
+RED RES|91|100|a\n\xa9%Z 0\xc3|b1Y1\xa9b 1a\xc3bb|\n00|\xa9c\xc319c\xc3baX|c  Y\xc30\xc3Zc9|\n\xa9%  |Yb|\xc3%b\xc39aa0b\xc31\n09a%|b11YZ\xa9\xa9\xa9099X1\xc3Y\n
+RED RESUME|***
+RED RES|12|100|Yc 9Z\nc\xc3Z|***|
+RED X|***
+RED X|***
+PIPE cmd=RESUME
+REQ RESUME|59|***|cXa9\xa9|\xc3%b% ZXba| c%X\xa9%0%\xc3|Y%c\xc3\nbbXX\xc30%9aY| Xc\xa9Y1aY10c1YYaab\xc3 %|YX 1\xa9\xc3|\xc3Ya\xc3 0cZXZY
+RES RES|1|100|OK|RESUME|59|X0|***|\xc3%b% ZXba| c%X\xa9%0%\xc3|Y%c\xc3\nbbXX\xc30%9aY| Xc\xa9Y1aY10c1YYaab\xc3 %|YX 1\xa9\xc3|\xc3Ya\xc3 0cZXZY
+RED TICKET|***
+PIPE cmd=RES
+REQ RES|90|100|9cb9Y\xa9c0Z1\n\nc0%\xa9ZYa|X91bZ| Y0Y0YZ%\xa9\xc3b %cb%|%XX%abZb|1\xc3a9aXa%%9%1\n\xa9\xc39c\nZ|%\xa9a0cXa\nbc|X\xc30\xa9|a\xa9Z  0a9\xa9\xc30Y \xa9\xc30\nb|\xa9\xa9c\xa9\n\n099%|9X1aZ9 1\n% |\nbc\xa99Y90aa\n%10\xa9
+RES RES|1|100|OK|RES|90|100|9cb9Y\xa9c0Z1\n\nc0%\xa9ZYa|X91bZ| Y0Y0YZ%\xa9\xc3b %cb%|%XX%abZb|1\xc3a9aXa%%9%1\n\xa9\xc39c\nZ|%\xa9a0cXa\nbc|X\xc30\xa9|a\xa9Z  0a9\xa9\xc30Y \xa9\xc30\nb|\xa9\xa9c\xa9\n\n099%|9X1aZ9 1\n% |\nbc\xa99Y90aa\n%10\xa9
+RED RES|85|100|c0 b|\n9\xa9bbX|Yca\xc3c ca1\xa9 bc1Yb|1ZZb 9\xa9\xc3|***|bX11Z 1|X%% bb1\n%b|  cb\xc399|\xc3 Z9ZY100\xc3XXXYY|9Y|9|1% Xb 19|Yc\xc3\nX\xa9 Z\xc3\xa9c|a9c9c|0c\xa9aXcXX 99a0\n\xc3
+PIPE cmd=RES
+REQ RES|53|100|\n|Yb|01|b\n9c090Z|a\nX\xc3 Zc%0YX \xc3%1|c%|%Yc 00  %|1%0bZXX%%|Yc|0c9\nb\xa91Xbbc1b|Y\xa9|1ZYX9%90|Y%b%10b1Z\xc3Z0\nccb\xa9a
+RES RES|1|100|OK|RES|53|100|\n|Yb|01|b\n9c090Z|a\nX\xc3 Zc%0YX \xc3%1|c%|%Yc 00  %|1%0bZXX%%|Yc|0c9\nb\xa91Xbbc1b|Y\xa9|1ZYX9%90|Y%b%10b1Z\xc3Z0\nccb\xa9a
+RED RES|45|100||1c\xa9Y\xa9c
+RED TICKET|74|9\n\nb91|9Z\n\xc3Xb\xc3\n\xc3ZcZcb  Z|\xc301\n|a0|%Z cb0199\xc31b|1aYX\xa9%X\xc3|XaY0 %b0|1b\xa9X c9c1c0|Zc\xc3|%Z\xc3abY\ncYXa%Ya|Za\n9Y c|9XX11b 19 XX%|9b Zc|1Z19X\xc3cZ\n% |b bZY9Y|YY11\xc3b 9ba\xa9\xc3\xc3%%b|\xa9bY\xc3Xb|%\xc3\xa9Z0ZZb0\n|1|Z\nc0Z Za1\xa9\xc3Y\xc3cY|cZX19 \xc39X%Yc\xc3%cb\xc3 
+PIPE cmd=RESUME
+REQ RESUME|35|***|9cXb 1\xa90|%Yc| Y1%\xa9|\xc3bY%Y\nZZ  bX cY|90|0\xa9Y\n0Y\n\n\n|c%Zc\xc3ca0Zc|\xc3 9|1bb Yb\n\xa9\n|X1  a\xa9XaYZZ\n|\xa99 0a|X\n 1cZ0\n \nb|0\xc3\xc3\n \xc3%|0\xc3 90c9b\n\nZa\xc3b0 a| %\xa9Z9X\xa9ZZZXZa|%0\ncaXZ a9Y\xc3ZcaX1X||Z%Z\xa91\xc3XX0\n 199aaX|0aY1 Xa 010XYYc%0c|%
+RES RES|1|100|OK|RESUME|35|\xc3 \xc30Y%X\ncbYX0b\xc3\xc3Yb\xc3c|***|%Yc| Y1%\xa9|\xc3bY%Y\nZZ  bX cY|90|0\xa9Y\n0Y\n\n\n|c%Zc\xc3ca0Zc|\xc3 9|1bb Yb\n\xa9\n|X1  a\xa9XaYZZ\n|\xa99 0a|X\n 1cZ0\n \nb|0\xc3\xc3\n \xc3%|0\xc3 90c9b\n\nZa\xc3b0 a| %\xa9Z9X\xa9ZZZXZa|%0\ncaXZ a9Y\xc3ZcaX1X||Z%Z\xa91\xc3XX0\n 199aaX|0aY1 Xa 010XYYc%0c|%
+RED REGISTER|***
+PIPE cmd=SEARCH
+REQ SEARCH|49|1X010caY\n\n\naa\xa9X|0aa0\xa9b|\xa9X%%a\xc3Y\n0Z\xa9%1b\xc30a|0\n1Y\n1ba\n1YZZ|19b|YaX0 Xc\n\n\xc3Z9bc1|\n\xc309YcZb1\xa9
+RES RES|1|100|OK|SEARCH|49|1X010caY\n\n\naa\xa9X|0aa0\xa9b|\xa9X%%a\xc3Y\n0Z\xa9%1b\xc30a|0\n1Y\n1ba\n1YZZ|19b|YaX0 Xc\n\n\xc3Z9bc1|\n\xc309YcZb1\xa9
+RED RES|44|100
+PIPE cmd=TICKET
+REQ TICKET|8|Y\xa99YXaZb|cY9\xa9a  9 019\xc3X\xa990\nb|\xa9aZb9|%|%\ncYcZ9|YXX b Z0Z|9c\xa9a9|ZZ9c9c%Y0 \xa9c%\xa9X\na|\xa9Y9\xc3\xc3\n\n1|Y X%c\xc3%X%|1Zb1\n%9\xc3||c9\xa9\n1|a 11\nXbZ 9bc1Xb\n|YYYc\na\xa9cabY9| bX1X\xc3Z|YYXc\na9 \xc3\naa09\nb\nY11|ccbY0bXZ0\xa9c cZ9|YX\n\xa9c0\xc3b0|cYa\xc3Z\xa9%9 b1aX10X
+RES RES|1|100|OK|TICKET|8|Y\xa99YXaZb|***|\xa9aZb9|%|%\ncYcZ9|YXX b Z0Z|9c\xa9a9|ZZ9c9c%Y0 \xa9c%\xa9X\na|\xa9Y9\xc3\xc3\n\n1|Y X%c\xc3%X%|1Zb1\n%9\xc3||c9\xa9\n1|a 11\nXbZ 9bc1Xb\n|YYYc\na\xa9cabY9| bX1X\xc3Z|YYXc\na9 \xc3\naa09\nb\nY11|ccbY0bXZ0\xa9c cZ9|YX\n\xa9c0\xc3b0|cYa\xc3Z\xa9%9 b1aX10X
+PIPE cmd=RES
+REQ RES|15|100|\xa99Xb\xc3X9\n1YYY0|cYY9 \n%1|9\xa9c c\n%\ncX10c|XZb1Ya1cb%X0X \xa90 91|
+RES RES|1|100|OK|RES|15|100|\xa99Xb\xc3X9\n1YYY0|cYY9 \n%1|9\xa9c c\n%\ncX10c|XZb1Ya1cb%X0X \xa90 91|
+RED RES|85|100|Z|%aY0a Y|1\n\xc3\xc3Z\nY\xa910|\xa9 Y\xa99ZZba\nc0111%0a
+PIPE cmd=PING
+REQ PING|61|c\xc3\nZc  \xa9c\nZ\xc3b%\xc3ZYXc\xa9||9 \nc| Y|abZc9\xa99Y\xc30Zb9aa\n9|c01Zb\nYY0a\xa9a9 |%00Y%%00|\n\nZ|\n%|ca0b\n 9ZcX\xc3|Z\xc3Y X c\xa91 0Y9\n\n\n|%Y\xc3
+RES RES|1|100|OK|PING|61|c\xc3\nZc  \xa9c\nZ\xc3b%\xc3ZYXc\xa9||9 \nc| Y|abZc9\xa99Y\xc30Zb9aa\n9|c01Zb\nYY0a\xa9a9 |%00Y%%00|\n\nZ|\n%|ca0b\n 9ZcX\xc3|Z\xc3Y X c\xa91 0Y9\n\n\n|%Y\xc3
+RED RESUME|8|***|YcX\xa90Ya|\xa9a0bX\n\xa9  b1aZ\n9c| 9ZX\xc3\xa9|b%  %bZ0|Z\xc3|c9Yc\xa9\nZbcZ1\xa9\xa9|ZaZc\xa9%9b91 Ya19Z|a% 
+RED PAY|***
+PIPE cmd=RES
+REQ RES|89|100|a0\xa9|c 9\xc3b\n9a909\n\xa9|Ya cb Yb\xa9Z0|Xc9X |b%cc1c X\xa9Z\xc3|Zbba\xa99||Y0Xa9%\xc3\n 1Z%9| aaY Z0Y0\xa9X|\nY\xc3|a\xa9YZ %X\n9a\xc3Z\n0|1cY% X ZXaZZ|\xa9%Y1b\xa9 \xc3bb%%|90Y X 1X\xa91Za0ac0\xa9a|\xa91%a% XZ\xc3\xc3\xc3% ||Y%b  Yabb\nZZ  Z09b| 1|c\n Ya9\xa9Xb|ZX9%YX|
+RES RES|1|100|OK|RES|89|100|a0\xa9|c 9\xc3b\n9a909\n\xa9|Ya cb Yb\xa9Z0|Xc9X |b%cc1c X\xa9Z\xc3|Zbba\xa99||Y0Xa9%\xc3\n 1Z%9| aaY Z0Y0\xa9X|\nY\xc3|a\xa9YZ %X\n9a\xc3Z\n0|1cY% X ZXaZZ|\xa9%Y1b\xa9 \xc3bb%%|90Y X 1X\xa91Za0ac0\xa9a|\xa91%a% XZ\xc3\xc3\xc3% ||Y%b  Yabb\nZZ  Z09b| 1|c\n Ya9\xa9Xb|ZX9%YX|
+PIPE cmd=RES
+REQ RES|79|100|\xc3%b9Y\xa9Z019 \xc3cX0X\xa9|9 a\n\xa9\xc3|XXb\n\xa91\xc3\n0%1a9 \nZ1ZZ| 09Z1 Y%\nY9|1\xc3Xab% YX0Z\xc3b|1Yc 9 cXX0|\n9\nc9\n0\n  1\xa9 Z0|90|\xc3acc%Y9\xc3a \n\n%
+RES RES|1|100|OK|RES|79|100|\xc3%b9Y\xa9Z019 \xc3cX0X\xa9|9 a\n\xa9\xc3|XXb\n\xa91\xc3\n0%1a9 \nZ1ZZ| 09Z1 Y%\nY9|1\xc3Xab% YX0Z\xc3b|1Yc 9 cXX0|\n9\nc9\n0\n  1\xa9 Z0|90|\xc3acc%Y9\xc3a \n\n%
+RED PAY|***
+RED RESUME|24|***|Z\xa9a\xc3Y1%9a\xc3bc%0|Yb%\n \naZ  \xc31%\n0|ZY \xc3\xa9 a 09cX9\xa90||ZX0\xa9   9ca|c|0 %X|9%\xc3 Xa9XbZbc9 b1|90 1YZ
+PIPE cmd=PAY
+REQ PAY|2|9Y\xa9|\n91X\xc3ZY\nb\xc3c\xc3\xc3 |X|b|9b%\xa90% Zb 90b\n|0\n|a9X1\xa9%91\xc3a|b|\nXY9X\xa9 \xa9cX1YY\xa9909||bcZ\xc3|0\xc3| cb\xc3\n%1b
+RES RES|1|100|OK|***|2|9Y\xa9|\n91X\xc3ZY\nb\xc3c\xc3\xc3 |X|b|9b%\xa90% Zb 90b\n|0\n|a9X1\xa9%91\xc3a|b|\nXY9X\xa9 \xa9cX1YY\xa9909||bcZ\xc3|0\xc3| cb\xc3\n%1b
+RED RES|93|100|% bbXY09ZYZcXXZb|***|X\xa9YX\xa9XXZb0|\xa9Y\xa9Za9%\xc3%9YabYY|\xc3Y %\nY\n\na9b\xa9\xc3%Z | aZa1\xc3\n0Z0\n0\xc3|\xa9a| Ya\xa9c\nYbb1\xc39\n1\xa9YaZ
+PIPE cmd=BOOK
+REQ BOOK|21|9|%aX\xc3% a% Z\xa9|\xa9ca%%X\xa9b Z\xa9\xc31\nX|9 Z Y%ca\n\xa90 %|c\xa90Y\xc3Xb%\n0|%cZYa9aYbc0\xa91Xa|1c9\xc3bX\xa9\xc3\xa9\nZaZ 
+RES RES|1|100|OK|BOOK|21|9|%aX\xc3% a% Z\xa9|\xa9ca%%X\xa9b Z\xa9\xc31\nX|9 Z Y%ca\n\xa90 %|c\xa90Y\xc3Xb%\n0|%cZYa9aYbc0\xa91Xa|1c9\xc3bX\xa9\xc3\xa9\nZaZ 
+RED PING|***
+PIPE cmd=LOGIN
+REQ LOGIN|59|Y%YYb%%c  %Xbb\n|***|\xc3XX%01bZ||\xc3ZZ1b\xa9Z91\xa9\xc3%a|1 Zab\xc3\xa91Z\xa9XYYXY1 |X\xc3|ZXYb%X 11 c9
+RES RES|1|100|OK|LOGIN|59|Y%YYb%%c  %Xbb\n|***|\xc3XX%01bZ||\xc3ZZ1b\xa9Z91\xa9\xc3%a|1 Zab\xc3\xa91Z\xa9XYYXY1 |X\xc3|ZXYb%X 11 c9
+RED PAY|5|ca 9Y\n\nbY |X0
+PIPE cmd=BOOK
+REQ BOOK|16|b1c0ZYXXXXaZaXb|%1\xa9\xc3\xa9\n9|YaZ 10bac\xa9 Z9|cX\xa910X9|9Y\xa9ZX\xc3bY\xa9cc 9b00\xa91\n0| aZ1c\xc3Z|\xa9\xc3 1|***|Z0 Y9\xc3Y b\xc31YY\xc3%\n ||\xc3\xa90b9bZX0a|0\xa9YaZ\ncYcc 9c%\n0\xa9Z\xa9\n|***|\xc3\xa99%0|ZX\xa9\ncba%\xc3%1| 1%X0c9aa9 a|a9|***|%\xa99a\n%\n\xc30\xa9 a 0|0\xc3Z XZY |XYc0% cZZca|X1Xb19 \xc3 c%\n Z\n\xc3 9%|***|\xc3cab9c1\xa9Y bb1
+RES RES|1|100|OK|BOOK|16|b1c0ZYXXXXaZaXb|%1\xa9\xc3\xa9\n9|YaZ 10bac\xa9 Z9|cX\xa910X9|9Y\xa9ZX\xc3bY\xa9cc 9b00\xa91\n0| aZ1c\xc3Z|\xa9\xc3 1|\n Xb|Z0 Y9\xc3Y b\xc31YY\xc3%\n ||\xc3\xa90b9bZX0a|0\xa9YaZ\ncYcc 9c%\n0\xa9Z\xa9\n|\n%c0Z\xa99\xa9a%\nY|\xc3\xa99%0|ZX\xa9\ncba%\xc3%1| 1%X0c9aa9 a|a9|Z0cb\xc3Z9|%\xa99a\n%\n\xc30\xa9 a 0|0\xc3Z XZY |XYc0% cZZca|X1Xb19 \xc3 c%\n Z\n\xc3 9%|%9%c1Z1X\xa9|\xc3cab9c1\xa9Y bb1
+RED RES|83|100
+RED X|9|||0\xc3|cb9  0aYac10%c1|0YYZ91b%Y|\nb0c1%
+PIPE cmd=TICKET
+REQ TICKET|66|1aYX19%19c\xc3Z0|  XZ9X\xc3Y9\n\xa9Xb|%a|\xa9Yb\xa9X9Y 0 |\n\xa9\xc3ac9%0\xa91bXc\xc3a0bcY
+RES RES|1|100|OK|TICKET|66|1aYX19%19c\xc3Z0|***|%a|\xa9Yb\xa9X9Y 0 |\n\xa9\xc3ac9%0\xa91bXc\xc3a0bcY
+RED LOGIN|***
+PIPE cmd=SEARCH
+REQ SEARCH|20| 1% 1\n\na\xa9\xc3Z\n|cY%b9190X\xa91Y|\xa9||bYX\nYb b1\xc3\n |Z0Z\xc3%\xa9XaY|\nZ0|\n\xa9 %XZ\xc3  b||X1acXbX |%Z\xa99%1 %X0\xa91\xc31X \xa91|\naa \n1Yb\xa9c\xc3Z\nYaaZ\n|YcY\xc3%1Z1\n|\nbb|\xc3X 99\xc3|X \xc391Z\n c\nb10
+RES RES|1|100|OK|SEARCH|20| 1% 1\n\na\xa9\xc3Z\n|cY%b9190X\xa91Y|\xa9||bYX\nYb b1\xc3\n |Z0Z\xc3%\xa9XaY|\nZ0|\n\xa9 %XZ\xc3  b||X1acXbX |%Z\xa99%1 %X0\xa91\xc31X \xa91|\naa \n1Yb\xa9c\xc3Z\nYaaZ\n|YcY\xc3%1Z1\n|\nbb|\xc3X 99\xc3|X \xc391Z\n c\nb10
+RED RESUME|69|***|%a Y0\nXb19
+RED RES|14|100|ca09c99X91bYa|X 00c\xc3X11b\nX0\xc3ca%%|\xc3%|a9Z919XYb0X0\xc3 b|***|\xa9\xc3 b| 9X|Y\xc3Xa\xa9\n %\xc3a|\xa9baZb 0c01|Y0X91|X\nYXa\xa9 1Y0\n\xc3b%
+PIPE cmd=PING
+REQ PING|78|a\n0Za9Y\n\xc3\nb%\xc3 %ab01|bccc\xc3Y%YX0\xa9%Y\xa9|1b\xa9 Y\xa9XX99910|Y 9|%9910%00ZX%1%Y|aac\xc39\xa9b\n0YX\xc3%%9 \n0
+RES RES|1|100|OK|PING|78|a\n0Za9Y\n\xc3\nb%\xc3 %ab01|bccc\xc3Y%YX0\xa9%Y\xa9|1b\xa9 Y\xa9XX99910|Y 9|%9910%00ZX%1%Y|aac\xc39\xa9b\n0YX\xc3%%9 \n0
+PIPE cmd=RES
+REQ RES|39|100|\xa9|Y\n\xc3Xc Z1bX9011Yb\xa90aa|YZ|\nX 0bc\xa9 Z|Y|b9\n0Xb00aY\xa9\n1Z\n\xa9\nXY|\xc310b\xa9b|Zbb1\n X YY|1ZZ\xc3bbc Y|9X\xc3\xa9\n\xa9|YY1\xa9%%1\nXZ0|Y1c\xc3\xc30b0Z\xa91 \n\n\xa9Z9|Y9YX\n99X110b\nZY1\n0|0aXX\nY%\xa90cc\xc3bY\xa9|\xa9c9X\xa90aX9Z0|
+RES RES|1|100|OK|RES|39|100|\xa9|Y\n\xc3Xc Z1bX9011Yb\xa90aa|YZ|\nX 0bc\xa9 Z|Y|b9\n0Xb00aY\xa9\n1Z\n\xa9\nXY|\xc310b\xa9b|Zbb1\n X YY|1ZZ\xc3bbc Y|9X\xc3\xa9\n\xa9|YY1\xa9%%1\nXZ0|Y1c\xc3\xc30b0Z\xa91 \n\n\xa9Z9|Y9YX\n99X110b\nZY1\n0|0aXX\nY%\xa90cc\xc3bY\xa9|\xa9c9X\xa90aX9Z0|
+PIPE cmd=TICKET
+REQ TICKET|2|0\xc3%%%9|b%c\n
+RES RES|1|100|OK|TICKET|2|0\xc3%%%9|***
+RED REGISTER|97|\xc39%YYXZZa%0%\xa9 \nb|9%bZX\xa9\xc3Z9XY\n%bcca|***
+RED LOGIN|65|1|***|c%10\n1Y%cX9YX|\xc3  \xc30\n\xa9\xa99\xc3\xa9\xa91X\n\xa9 0\xa9|\xa90cc |9\nX10\xa9\xc39ZZ9Z|b0\xa99a1\xa9\xc3\nb\xa9 Y9ZZb|0\xc3\xc3a%\n9a01X\xc3X 0c%|
+PIPE cmd=BOOK
+REQ BOOK|12| 1 \xc3\xc3cbXXb\xa990XbY |Y aaX1Y1a\nbZ|%Ya\n9\xa9|XcaZ%1\xc3%%\nY\n\nXa|Y9X00XaZ|0cZ\xc3|Z\xa99aZ9%9Z|***|0Z%X\nba91Zacba\xa9| Y|b\nZY|1 a\n9cb9cZ\n  %\xa9|***|c |X\xc3\nZc9cY|ca X%X\nZbX|\n9 |***|a 01\nY
+RES RES|1|100|OK|BOOK|12| 1 \xc3\xc3cbXXb\xa990XbY |Y aaX1Y1a\nbZ|%Ya\n9\xa9|XcaZ%1\xc3%%\nY\n\nXa|Y9X00XaZ|0cZ\xc3|Z\xa99aZ9%9Z|\xc3Y\xc3%0a00 a\xa90aZXca\n0|0Z%X\nba91Zacba\xa9| Y|b\nZY|1 a\n9cb9cZ\n  %\xa9|99b1YY\n|c |X\xc3\nZc9cY|ca X%X\nZbX|\n9 |0b1%\nZcZ\xc30a11\xc3|a 01\nY
+RED BOOK|65
+RED REGISTER|***
+PIPE cmd=RES
+REQ RES|89|100|\xc30 1%\n 11ZX\xa9XY\xc3c\xa9|0YX\xc3Z9\xa9ZYXX\nXaY|acYY\xc3\xc3b\xc3Zcaa\xa9b1%Y0|c\xc3cZY\xc3%\xa9\xa9c99\nYbXc\n
+RES RES|1|100|OK|RES|89|100|\xc30 1%\n 11ZX\xa9XY\xc3c\xa9|0YX\xc3Z9\xa9ZYXX\nXaY|acYY\xc3\xc3b\xc3Zcaa\xa9b1%Y0|c\xc3cZY\xc3%\xa9\xa9c99\nYbXc\n
+RED RES|47|100|a%X%b\n| ZaZa\xc301\xa9c|%X\na1099Z\n\xc3ca|1Z%Xb0aY9|\xc3%\nYc1 Z\xa9b9\xc3 \xc3\n%Z|%%\xc3 c\nc0 9YXbYY\xc3|1bb%|0\xc3Zb9a9|1b%b Yb\n9b|\xa91X%9%XY%9c1|\xc39\xa9\xc3aX%\xc30%|YXXZb0ZX\na1Z90Xa%
+RED X|***
+RED LOGIN|***
+PIPE cmd=PAY
+REQ PAY|51|1aZ|XaYab\naY%cZ1b\xc30c|ca1Z\xc3\xc3% b1 Z\n\xc3\xc31Xc
+RES RES|1|100|OK|***|51|1aZ|XaYab\naY%cZ1b\xc30c|ca1Z\xc3\xc3% b1 Z\n\xc3\xc31Xc
+RED RESUME|***
+RED X|***
+RED SEARCH|***
+PIPE cmd=RES
+REQ RES|4|100|c%\xa9YY9Yc\xa9c \n\xa9\n1%c\xc3\xa9c|\xa9\n\xa9\n1\xa9%\nc|0| Z\xa9\n0%00YYXb\xa9Y \xc3%1|\xc3Ycb||%1\xa9|9bY\xc3X9\n
+RES RES|1|100|OK|RES|4|100|c%\xa9YY9Yc\xa9c \n\xa9\n1%c\xc3\xa9c|\xa9\n\xa9\n1\xa9%\nc|0| Z\xa9\n0%00YYXb\xa9Y \xc3%1|\xc3Ycb||%1\xa9|9bY\xc3X9\n
+RED RES|72|100|\n\xc3%%cX9%abZ0bX\xc3\xc3|\n\nY\xa9XZ \xa9XZ \xc39|aXa|ccZab9a|\xa9a1\xa9cY01Z   |\xc3Z1Z%Y99 0c0X1|Yb1\xa9| 9|\xa99 0Y\n0\xa9a\n\xa900\xc3\xc3|b|Y\xc3|X%aYY\xc3a  c\n9c9\xc3|9ZX\nZ1Y\xc3|a\xa9Y\xc39Y1\xa9b\xa9\xc3\n%1X|1Y9XX|YX\xc3cb01\xa9b\n1|Z\xa9\ncYac\n|Y\xa9%1|Z%YXZZ%0a%9%|\n\xc3%%Y1Y1\xc3Z0|9ZX\n 99 a0XZ|ab1%\xa90bZa\xc3%X\n0c1 Yb
+RED PAY|***
+PIPE cmd=BOOK
+REQ BOOK|43|b X\nY| \n1c%\nZ90b\xa9Y9Z\xc3XX\n|X\n1\xa9\n
+RES RES|1|100|OK|BOOK|43|b X\nY| \n1c%\nZ90b\xa9Y9Z\xc3XX\n|X\n1\xa9\n
+RED PING|***
+PIPE cmd=BOOK
+REQ BOOK|51|bZb\xc3c\xa9\n Y%\n\xc39X %1|9a%Y1c\nXY9c%1a%Y%|\n01a9%b9%\xa9a0a\xa9% 
+RES RES|1|100|OK|BOOK|51|bZb\xc3c\xa9\n Y%\n\xc39X %1|9a%Y1c\nXY9c%1a%Y%|\n01a9%b9%\xa9a0a\xa9% 
+PIPE cmd=RES
+REQ RES|96|100|\xc3\xc3a \n|\xa9b9bc% b\xc3 1|XZ aZbX\n\xa9c 100aX0X|\n|Ycc9\xc30c% 00%\xa9Xb|XY\xc3 X\xa9\xc3ZY1ZYY% |  \xc3\xa9\xc30 XX11\xc3\xc3\n a1ZZ1|9\nY\xc311Z\xc3cX%b\xa9bXX|\xa9cXZ\n\nY\n| 1Z\xa9Yb%\n|0\n%a\xa91Z X\xc3b\naX\xc30a|1Zb10YX\xa9a\n|Z0\nZYb\xa9a9Y\xa9a9Xc110cb|%%0Y90Y\xc3Z0b\nbc\n1| ca\xa9bYY|XZ0b\nY YZ0Xc\xc3X|%\n0b\nXcZ\xa9Za0
+RES RES|1|100|OK|RES|96|100|\xc3\xc3a \n|\xa9b9bc% b\xc3 1|XZ aZbX\n\xa9c 100aX0X|\n|Ycc9\xc30c% 00%\xa9Xb|XY\xc3 X\xa9\xc3ZY1ZYY% |  \xc3\xa9\xc30 XX11\xc3\xc3\n a1ZZ1|9\nY\xc311Z\xc3cX%b\xa9bXX|\xa9cXZ\n\nY\n| 1Z\xa9Yb%\n|0\n%a\xa91Z X\xc3b\naX\xc30a|1Zb10YX\xa9a\n|Z0\nZYb\xa9a9Y\xa9a9Xc110cb|%%0Y90Y\xc3Z0b\nbc\n1| ca\xa9bYY|XZ0b\nY YZ0Xc\xc3X|%\n0b\nXcZ\xa9Za0
+PIPE cmd=REGISTER
+REQ REGISTER|9|\n\xc3Y%%Y\n\nc\nX00|Z%YY\xc3\xa9Ya
+RES RES|1|100|OK|REGISTER|9|\n\xc3Y%%Y\n\nc\nX00|Z%YY\xc3\xa9Ya
+RED SEARCH|***
+RED PING|***
+RED X|***
+PIPE cmd=RES
+REQ RES|16|100|a0%Y b0c\xc3cYYabac%\n|YXbbZcXb0a|%0191\xc3Y0Y|bXZZ|\xa9\xc3b909|ZbXb  a\ncZb0\xa9|acY\xa9\xc3191cbX\xa9\xc3a|1\xc3\xc3%Zacba cX\n1a\xa9a|X0aZ0 \xa99\xc3\xa9|ZX0bc\xa9XY\xc3X\xa9c|Z%YZ|\n\n%a\xa9bb\xc3ZZYY|19b|\xa9Y\n\n|abcYb\xa90Y 10%c Z\xa9|0\n9bZ\xc3X\xc3\xc39Y|c1Y c9|a 1aa\nYXc0c\n|\xa9YbabcZ0Zcbb |\xa9Y\xa9Z01a0000\xc3\xa90YX|Y1\nZ10%X%|\xc3\n\xc3Zb%9Y\xa9c1%
+RES RES|1|100|OK|RES|16|100|a0%Y b0c\xc3cYYabac%\n|YXbbZcXb0a|%0191\xc3Y0Y|bXZZ|\xa9\xc3b909|ZbXb  a\ncZb0\xa9|acY\xa9\xc3191cbX\xa9\xc3a|1\xc3\xc3%Zacba cX\n1a\xa9a|X0aZ0 \xa99\xc3\xa9|ZX0bc\xa9XY\xc3X\xa9c|Z%YZ|\n\n%a\xa9bb\xc3ZZYY|19b|\xa9Y\n\n|abcYb\xa90Y 10%c Z\xa9|0\n9bZ\xc3X\xc3\xc39Y|c1Y c9|a 1aa\nYXc0c\n|\xa9YbabcZ0Zcbb |\xa9Y\xa9Z01a0000\xc3\xa90YX|Y1\nZ10%X%|\xc3\n\xc3Zb%9Y\xa9c1%
+RED PING|***
+RED RES|87|100
+PIPE cmd=PAY
+REQ PAY|45|a\xa9\xc30a aa%c99a\nZ\xa9cY|1abc9 0Xa 1\nY\nZ1aX1|0Z09\xc3|bY YZ1X\n   Y9|Zc1ba11Z|X\xc3\na9\n9c119ZY| |b0119Y%c\xc3c9\n%\xc31|Yc\n1\xc3\xc3XaY%019\xc31ZX0|\nX91| 0\xc3cbaaX|0X99X9Y0a\xa9aX
+RES RES|1|100|OK|***|45|a\xa9\xc30a aa%c99a\nZ\xa9cY|1abc9 0Xa 1\nY\nZ1aX1|0Z09\xc3|bY YZ1X\n   Y9|Zc1ba11Z|X\xc3\na9\n9c119ZY| |b0119Y%c\xc3c9\n%\xc31|Yc\n1\xc3\xc3XaY%019\xc31ZX0|\nX91| 0\xc3cbaaX|0X99X9Y0a\xa9aX
+PIPE cmd=RES
+REQ RES|13|100|0 c0cb a\xc3\n\n19Z91XXb| YbY\xc30c |9bc01a |ZY9a \n001YY\xa9ZXX\xa9Y|1YbZ%\xc3|1\xc3 \nc1XYa Y1|\n9Z%01\xa90\xc3Z|\na\nac\naZ\nac9cX|YX%c00bY\xa91X% X9%\xc3X|b09\xc3\nY9XcX99\n0 Y\na\n9|\xc3\xc391b1\xc3\xc3
+RES RES|1|100|OK|RES|13|100|0 c0cb a\xc3\n\n19Z91XXb| YbY\xc30c |9bc01a |ZY9a \n001YY\xa9ZXX\xa9Y|1YbZ%\xc3|1\xc3 \nc1XYa Y1|\n9Z%01\xa90\xc3Z|\na\nac\naZ\nac9cX|YX%c00bY\xa91X% X9%\xc3X|b09\xc3\nY9XcX99\n0 Y\na\n9|\xc3\xc391b1\xc3\xc3
+RED RES|78|100| c\xc3XcYZY09b\n|Y\n\nca\xc3cY%cZ0|0Y  aZ|Z\xc3|***|\xa9b\xc3Y\xa9\n\xa9aYbY |YaZb|bYa%b 0\xa9\xc39\xa90%\n10cYc| a \xa9Ya %\nc\nZ
+RED RES|22|100|0 10cY|\xc3cX9Y\nbcc9bb\n X\n|%9b\xa9 X\xa9X19Y|9%\xc3\xa9\n\xc3 a|***|\nY \nX\n\xc3\xa9\xc30X|9|\n|\xc3 0|b\nXYaYc%%0990b|9b%\xc31Y \xc3|%\xc3Z b%00\xc3Xcb1
+PIPE cmd=LOGIN
+REQ LOGIN|28
+RES RES|1|100|OK|LOGIN|28
+PIPE cmd=RES
+REQ RES|82|100|Ya\xa9Y%%|aa\n|ab%00|X\n\xa9Zc\xc3b\xa9Z
+RES RES|1|100|OK|RES|82|100|Ya\xa9Y%%|aa\n|ab%00|X\n\xa9Zc\xc3b\xa9Z
+PIPE cmd=RES
+REQ RES|18|100|Xb\xc3\xa99abac%\xa91%\xc3 %a|\xc3Y X\na\xa9\xa9%c%\na\n|\xc3Y\xc3b|Z\n \naXZ\n\xa9\nbXba\xa9bcZaZ|Z|0\xc31X\n0a9|a|a \xc3 \xa91X|ZZaca9Zb%Y\xa9091X0|a0|%\nb\xa9X\n9cbZ\nb\xc3 %a\xa9|9\n\xa9 \xa9\xa9XY\xc3XY\xa9Y|%\xa99a\n0ZY\na19|\xa90a\xa9XZ
+RES RES|1|100|OK|RES|18|100|Xb\xc3\xa99abac%\xa91%\xc3 %a|\xc3Y X\na\xa9\xa9%c%\na\n|\xc3Y\xc3b|Z\n \naXZ\n\xa9\nbXba\xa9bcZaZ|Z|0\xc31X\n0a9|a|a \xc3 \xa91X|ZZaca9Zb%Y\xa9091X0|a0|%\nb\xa9X\n9cbZ\nb\xc3 %a\xa9|9\n\xa9 \xa9\xa9XY\xc3XY\xa9Y|%\xa99a\n0ZY\na19|\xa90a\xa9XZ
+RED RES|21|100|cX1Yc\xa99aacZXa|9bZYa\xc3X|b\xa9|Yb91b\xa9\xa9\xc3bXcYZ\xc3c|***|\xc31%%\nZ\xa9b\n\n\n1X aZ9X00|a \n|a1\xa9Xb\xa99a |1caZa\xc30aZc\n\n0| 
+RED LOGIN|***
+PIPE cmd=SEARCH
+REQ SEARCH|95|1Z\xc3\nY%\xa9a1 |ZYc Z|cZ \xa99a a\xa9X|\xa9Y|ca0%cb\xc3\xc30|\xa9X\xc3bZ1\na%0%X%|\xa91|\nc0|%cb0 0%|a\xc3%Z\n\xa901\xc3\n ZZ| \xc3\xc30X 1X9aba0\xc3\xa9
+RES RES|1|100|OK|SEARCH|95|1Z\xc3\nY%\xa9a1 |ZYc Z|cZ \xa99a a\xa9X|\xa9Y|ca0%cb\xc3\xc30|\xa9X\xc3bZ1\na%0%X%|\xa91|\nc0|%cb0 0%|a\xc3%Z\n\xa901\xc3\n ZZ| \xc3\xc30X 1X9aba0\xc3\xa9
+RED |2| \xc3ab 1YX%X% Z\n|1 \xc3Y\xa91Xb%\xc3Y|bY|%X1Z||c\xc3b0X\nY01\xc39Z|\xc3|b0Zb
+RED REGISTER|67|%c\n\xc3Y0c9|\n\xa910X\nc0|***|Z\xc31%Zac|1|X%baX9\xa9\xc3 \n199\xc3X|\xa990\n%YZ a|\n%\nYcY Y
+RED SEARCH|8|\xc3a9ZXY99|1b\xc3YX 0Xa 11%
+PIPE cmd=RES
+REQ RES|40|100|9Z9 | %\xc39a0ZZX\xc3Z0Xaaa b| \xc3ab11aa1c|a\n9Z9Y9\xa99a|\n\n9%X%\xa91\xc3cX
+RES RES|1|100|OK|RES|40|100|9Z9 | %\xc39a0ZZX\xc3Z0Xaaa b| \xc3ab11aa1c|a\n9Z9Y9\xa99a|\n\n9%X%\xa91\xc3cX
+RED RESUME|36||b Y1Z|Z1 Z0c\nYY%Z\xc3\n9a b|0Z91 c%1%aXY9|b\xc3Y|\xc3%|9\n \nbZZZ\nX1|9\xc39\xa9ZYZ\na Y99|00 1acbZ\xa9YZ1a|\xa9\xa9\xc3%c1a91a%Y\xc3c\nX|\xa9 Y09%%Z\n%\xa9b9%a\xc3|9Ybb\xc3X\xc3Y\n0YcX\xc3bYba9|\xa9\xa9\xa9c  9\xa9c\n100|\xc3\xa9XcY\xc309\xa9c\xa9Z\nX\xa9|\xc39YccX90Y\xc3Z\xc3\xc3\xa911c|cbZcYY  \xa9bc1X9YZYb0|Za1\xa9%91 \xc3Z |\n\n\xa9%a1YY%%\n%0|c\nZb|X%cY1|\xc3\xa9Z%Za|b\xa9%XcX|ZY9c00cb9b|\xc3Xa91Y%9\xc3X\na\n |%cZ
+RED REGISTER|***
+RED RESUME|***
+RED RES|18|100|Xa\n\nY1\xc3 Zb9\xc3\n|a % \xc3XacXZb009 Yb|\xc3\xc3Z c1c\xc3YYc\xc3X\nb9X|Y01\xa9b9\n0aX%10b\n1 Z|***|Zc9|%\xc3|ZcX1\n\xc3\xc3| b\xc3\xc3\nY \xc3\ncaZc\xc3|Z   cb\xc3\xc3Yb\xa9\nc1%%0|X0\nY0c0Y bbc\n\xa9%%\xc3\xa9|c%\xc3 \xa9\xc3aZYZ\n01X|  c 91|bc\n\xa9|%\xa9cXZb\xa9X|\xa99X\xc3\xa9b|a\xc3aX 0X%%X0c\xc3\xc3%Z1 |\xc39\xa91bc\xa9|\n0cX90\xa9\nYcac0aZ|1  c\xa9 ZY0\naa19c |a\xa90X\xa99Y1Xc\xc3a|9 0a Z9c\n0\xc3 \xa9X 
+RED BOOK|***
+RED PING|76
+RED RES|71|100||Z Y0|1\xc391||ZXX\xa90c\xc3cY\na\xa9Y|YZYX9ZXb|\xa999cY\xa9XYaY0Xc\n\xc3cZ\xa9|\xa90\xa9YaYb0\xa9\nZ \xc39|\n%Zb\xa9\xc3a%c\xc3 Y| \xc3X% Xb0Xb101\xa9a%
+PIPE cmd=BOOK
+REQ BOOK|85|%91c9\xc3X%c\xa9ZZ\xa99c0|\nb10a\xc3cX|\xc3 %Y\xc39|\xa91 \xa99%Xb\xc3XcXcX%0a|%\xc3%%|Y1ZbccZa| 0 %\n\xc3a\n%%cc9c9\n%|***|0Z0\n\nc9 Xc%%1cc\xc3b\xa9Z|1Ya0\xa9Za0%\xc3\nba%9|\xa9X\n\xa9%XX |\xc3Xb99\xc3\xa9%Z9X\xa99Zba\xa9
+RES RES|1|100|OK|BOOK|85|%91c9\xc3X%c\xa9ZZ\xa99c0|\nb10a\xc3cX|\xc3 %Y\xc39|\xa91 \xa99%Xb\xc3XcXcX%0a|%\xc3%%|Y1ZbccZa| 0 %\n\xc3a\n%%cc9c9\n%| Z1Yc01aacac1YXb%c\xc3c|0Z0\n\nc9 Xc%%1cc\xc3b\xa9Z|1Ya0\xa9Za0%\xc3\nba%9|\xa9X\n\xa9%XX |\xc3Xb99\xc3\xa9%Z9X\xa99Zba\xa9
+RED RES|20|100|\n\xc3 \xc30 00aX\xc3 \n\xa9|Z0\xc3a%a1XY9\xa9X%Z\xa9c
+RED REGISTER|96|1\xa9 \xa9
+PIPE cmd=BOOK
+REQ BOOK|15|c1\xa9bXY1\xa91|9\xc3c cZb0Z09\xc3Z1X0|a%\xa9c\n%\nY| 1a1X09%\xc3Y\xa9%X00|Zcc10b% YY
+RES RES|1|100|OK|BOOK|15|c1\xa9bXY1\xa91|9\xc3c cZb0Z09\xc3Z1X0|a%\xa9c\n%\nY| 1a1X09%\xc3Y\xa9%X00|Zcc10b% YY
+PIPE cmd=REGISTER
+REQ REGISTER|54|a\xa90c\xc3\xa9010%YZ1  ZX YY|\xa90%%b%bY0\nX\xc3 \nY\xa9 1Z|***||a9\xa9\xc3c\xa9b c\xc3YcX0Y\n|1XaX%|Y\xa9c bcZ%9\xa9%X\xc30%\xc3%\xc3 |\xc3X9Z19\n\xc3ca9c|0c|%bXY0\xc3|bba0Y\xa9\xc39Y\xa90\xa9cZ ba\xc3\xc39
+RES RES|1|100|OK|REGISTER|54|a\xa90c\xc3\xa9010%YZ1  ZX YY|\xa90%%b%bY0\nX\xc3 \nY\xa9 1Z|1\xa9a0 0b\xa9\xc3cb0\xa9%||a9\xa9\xc3c\xa9b c\xc3YcX0Y\n|1XaX%|Y\xa9c bcZ%9\xa9%X\xc30%\xc3%\xc3 |\xc3X9Z19\n\xc3ca9c|0c|%bXY0\xc3|bba0Y\xa9\xc39Y\xa90\xa9cZ ba\xc3\xc39
+RED PAY|***
+PIPE cmd=SEARCH
+REQ SEARCH|53||0bbX1c\nc\xc3X\xa9Y\n\n|9 \xc3Y9\nc%c1\xa9c0a\xa9\n\xa9 c|99 001a1b1\n%Z  XaX|\xa9\xa9|bbZ\xa9aa0\n0Y1\xa9a%a\nYa|   0aZZ \xc3cX\n9%\nc|ZX\xc31 ZZ\na\xa90%0| c0b1YX1Ybaa|XX1Z\xa9\n1c1%\nYX
+RES RES|1|100|OK|SEARCH|53||0bbX1c\nc\xc3X\xa9Y\n\n|9 \xc3Y9\nc%c1\xa9c0a\xa9\n\xa9 c|99 001a1b1\n%Z  XaX|\xa9\xa9|bbZ\xa9aa0\n0Y1\xa9a%a\nYa|   0aZZ \xc3cX\n9%\nc|ZX\xc31 ZZ\na\xa90%0| c0b1YX1Ybaa|XX1Z\xa9\n1c1%\nYX
+RED RES|14|100|\xc3c%Y\nX0X09bY|10|Y\n9%|\xc31\n9%cX\n X%
+PIPE cmd=RES
+REQ RES|96|100|\n0aa Z11XYZa%|c9|Y1cX \xc3Yc X19\xc3b9b|9ba|1\xc3b9babYXa Yb\xc3cb|Yb\xc3 c9\xa9%Z00Y\xa9 Z|9\xc3| %1b%\n|\xc39X1|abY\xa9bX a9
+RES RES|1|100|OK|RES|96|100|\n0aa Z11XYZa%|c9|Y1cX \xc3Yc X19\xc3b9b|9ba|1\xc3b9babYXa Yb\xc3cb|Yb\xc3 c9\xa9%Z00Y\xa9 Z|9\xc3| %1b%\n|\xc39X1|abY\xa9bX a9
+PIPE cmd=
+REQ |96||cZa|b YYc\n19Y\xa9Zb|cb9cXZ\xc311|b\xa91aX\xc3 %a\xa9ba%|1\n9\xc3 \xc30\nY\xa9%|\nc\xa9%X99\xc3%19b\xc3bXa\n|\xc3b% \xa9X1cZ11\xc31 |a 9\nX\xc30b1aa|XXa|190Y9Y9|cXY190% 1b\xa9\xc3|Y\nX9X1\n\xa9\n ca0019|\xc3c|\xa9Y0Z\xc30aX0ZacZ\xa9c9cZ|bZ9c%a\xa9\nb YXca bX|b\xc3ZZ\n\xa9b9%1c0Z\xc3Yc\xc3|YcZ\xa9\xc3%1%\xa90b|%\xa9 1\xc3 |9\xc31Y9%|\xa9|a0b0Z\xa9%0|%|1\xc3Z\n
+RES RES|1|100|OK||96||cZa|b YYc\n19Y\xa9Zb|cb9cXZ\xc311|b\xa91aX\xc3 %a\xa9ba%|1\n9\xc3 \xc30\nY\xa9%|\nc\xa9%X99\xc3%19b\xc3bXa\n|\xc3b% \xa9X1cZ11\xc31 |a 9\nX\xc30b1aa|XXa|190Y9Y9|cXY190% 1b\xa9\xc3|Y\nX9X1\n\xa9\n ca0019|\xc3c|\xa9Y0Z\xc30aX0ZacZ\xa9c9cZ|bZ9c%a\xa9\nb YXca bX|b\xc3ZZ\n\xa9b9%1c0Z\xc3Yc\xc3|YcZ\xa9\xc3%1%\xa90b|%\xa9 1\xc3 |9\xc31Y9%|\xa9|a0b0Z\xa9%0|%|1\xc3Z\n
+PIPE cmd=BOOK
+REQ BOOK|75|0aZZ00ZX|\xa9b0\xa9\xa9\xc301ac Y
+RES RES|1|100|OK|BOOK|75|0aZZ00ZX|\xa9b0\xa9\xa9\xc301ac Y
+PIPE cmd=RES
+REQ RES|50|100|a9Ya%aYZ\xc30%YZ 1|%9Z|0\n|X0b\xa9 Z0a%9|1 c|Xa1|c1
+RES RES|1|100|OK|RES|50|100|a9Ya%aYZ\xc30%YZ 1|%9Z|0\n|X0b\xa9 Z0a%9|1 c|Xa1|c1
+PIPE cmd=SEARCH
+REQ SEARCH|21|\n%\xc39c|ZY\xa9b\xc3cZbY%aY|abZcX\xc3Za9b\n%\xa9|b\xc3 0 c|b%bbcZ\nZ \n1%ZbZ1 90 |%90Xaa\xa9 \xc3c|Z1c9c\xc391\n|| c1YZ90X%b Y\xa9\nb\xc3\n|1aZ Xaa|b%Zb\xa9YbaYbX0a
+RES RES|1|100|OK|SEARCH|21|\n%\xc39c|ZY\xa9b\xc3cZbY%aY|abZcX\xc3Za9b\n%\xa9|b\xc3 0 c|b%bbcZ\nZ \n1%ZbZ1 90 |%90Xaa\xa9 \xc3c|Z1c9c\xc391\n|| c1YZ90X%b Y\xa9\nb\xc3\n|1aZ Xaa|b%Zb\xa9YbaYbX0a
+RED X|***
+PIPE cmd=RES
+REQ RES|99|100| 1ca\xc3c1 \xa9\xa9\xc3\n |Z|bX1\n9Z%|\xc3bX9Z9
+RES RES|1|100|OK|RES|99|100| 1ca\xc3c1 \xa9\xa9\xc3\n |Z|bX1\n9Z%|\xc3bX9Z9
+RED SEARCH|78|Zb\xc3|9%Y c901\n1\n|0a\xa9a|\xc3Yb\xc3\xa9\xa9 b%90Xb%\xc3\xc3%\nX|YZYccZ1Z\xa9%0Y\xa9  |a9b%X1Xc9|c\xc3\xa99 \xc3c%ZX9b1\n\xc3\xa91|%c9cb%aZ XZY%\xc30Z|bY  9Y9\n91Y\nYc|b9Zb|00\xc3XX|\xa9Y9%%cZ\n\n%%0YZ9YYcZ|\n\xa9Y9c |\xa9Y\xc3cYX1\xa9|b 9XccX1YX%9ZZ\n|c9\xa9|Y\xc3YY|YZ9\xa9%\n0 YY\xc39ac|Z\xc3|0b1c\xa9\xc3\xa9XY1\xc3%Y\n0cc|Y1\xa9Y1\xc3%b%%Ycc%|\n1\xc3b9\n1\xc30 9Z0\n%Y\n\xa9|bZ\xc3b\xa90Xc \xc3%10 |90 b1Ycb9c1X\nZ0\xa9 % 
+PIPE cmd=RES
+REQ RES|28|100
+RES RES|1|100|OK|RES|28|100
+RED X|***
+RED TICKET|***
+RED TICKET|***
+PIPE cmd=SEARCH
+REQ SEARCH|38|Y0\nZ\nZa\n X9Yb1|\n | 0\xa9\nY\xc3%c|a\n0%9\xc3b9|%\n\xc390\nZcaX |cY0Y19X|
+RES RES|1|100|OK|SEARCH|38|Y0\nZ\nZa\n X9Yb1|\n | 0\xa9\nY\xc3%c|a\n0%9\xc3b9|%\n\xc390\nZcaX |cY0Y19X|
+RED RES|2|100|Z%%\xa9%\xa9Z%
+PIPE cmd=PING
+REQ PING|45|X91\xa9aX\xc3 Y\nX1cZ\nZ\xc3 |\nbY\xa9Yba1|c 1%019Y|\xc3c9 aab 1\xa90cac\xa9c|YaX9\xc3abbZ\xc3b\xa9bbc1\xc3bY
+RES RES|1|100|OK|PING|45|X91\xa9aX\xc3 Y\nX1cZ\nZ\xc3 |\nbY\xa9Yba1|c 1%019Y|\xc3c9 aab 1\xa90cac\xa9c|YaX9\xc3abbZ\xc3b\xa9bbc1\xc3bY
+RED PING|57|c\xc3c1\ncYc\xa9bXZ%|a9Yc\xa9b0Y1X\xc3|bb\xc3\xa9ZYb\xa91a\xc3\xc3%Za0c\xa9|%bY1cY9cc1Z1cY\n\xc3%\xc3 |\xa9|X1\xa99YY%|\xc3Z\xa9X190 ab1c%cZ\xa9|\xc3%bX|  Y\xc3a\xa9a
+PIPE cmd=LOGIN
+REQ LOGIN|54|Y1%X b\xa9\n|***|YX\xc3ZXXa\xc3Z0b9c\xc3%9c|0 \xa9c\xa9ccXcX\nc1|c% \n Y0a\n\xc3Z|\xc3Xc1\xc30|0 91Y0%9\nX\nY1X|c 0bX009X\xa9|%  1\xa9b0cb\xc3\xc3c%X|1XX\n| cb\xa9 aY%a%9cac|ZcXZ\xc3ab\n\n9 a\xc3ZY09Xc|Y%0|1b1 9b\xc31 c|Y\xc31%0\xa9Xc%\xa9cY0\xc31|%YX%Yac \xa9ac\xa99a% b|\xa91Z|\xa9|%cY\xa9YXab\xa9|aY \xa9%\xa9YX0\nY\xc3bXX1|%Y9\n1\xa9\xa9\xc3\xa9\nY9|X|111XY9 a\xc3| XZ\xc3|a90cb0
+RES RES|1|100|OK|LOGIN|54|Y1%X b\xa9\n|***|YX\xc3ZXXa\xc3Z0b9c\xc3%9c|0 \xa9c\xa9ccXcX\nc1|c% \n Y0a\n\xc3Z|\xc3Xc1\xc30|0 91Y0%9\nX\nY1X|c 0bX009X\xa9|%  1\xa9b0cb\xc3\xc3c%X|1XX\n| cb\xa9 aY%a%9cac|ZcXZ\xc3ab\n\n9 a\xc3ZY09Xc|Y%0|1b1 9b\xc31 c|Y\xc31%0\xa9Xc%\xa9cY0\xc31|%YX%Yac \xa9ac\xa99a% b|\xa91Z|\xa9|%cY\xa9YXab\xa9|aY \xa9%\xa9YX0\nY\xc3bXX1|%Y9\n1\xa9\xa9\xc3\xa9\nY9|X|111XY9 a\xc3| XZ\xc3|a90cb0
+RED REGISTER|9| ca01\xc30 Y9\n|bb\n09Y
+PIPE cmd=SEARCH
+REQ SEARCH|64|\xc3%91\xc3ZZa0%X9XYb|X\xa9b0ZZ0\xa9ZZ09\nX|0Ybabcb0%0%\xa9%\xc3\nY01|\xa999%9aXc  Y 1cX1 |XZ9c\xc3X\xc3c1|9\xc3Z1%9|c\xa9cXb1%9%YZ%b1b |\n|1 cZbc01%999
+RES RES|1|100|OK|SEARCH|64|\xc3%91\xc3ZZa0%X9XYb|X\xa9b0ZZ0\xa9ZZ09\nX|0Ybabcb0%0%\xa9%\xc3\nY01|\xa999%9aXc  Y 1cX1 |XZ9c\xc3X\xc3c1|9\xc3Z1%9|c\xa9cXb1%9%YZ%b1b |\n|1 cZbc01%999
+PIPE cmd=RES
+REQ RES|21|100|a1| |Za%a0bc0c 9|Z\xc3 b\xa9\n|Xb\xc3aX\xc30\nX\xa9Y\nZY9c%|X%|Z0b a a Y\xa9b9 |\n10Y0\xc3X9| bZ%% Z09 a\n\nZ\xa9|bb b|Y\xa9cX|%a1XY\xa9b Yb%9Z\xa9bbZ%|\xa9\xc30ab%bX\xa9\xc3YY \xc3 0a1|1c\na%\xa9|Y baYa1\xc3Z0b\xa9Y10c| %Z|Z\xa9b X9|Z11a 1 Y\nc\xc3X aZ
+RES RES|1|100|OK|RES|21|100|a1| |Za%a0bc0c 9|Z\xc3 b\xa9\n|Xb\xc3aX\xc30\nX\xa9Y\nZY9c%|X%|Z0b a a Y\xa9b9 |\n10Y0\xc3X9| bZ%% Z09 a\n\nZ\xa9|bb b|Y\xa9cX|%a1XY\xa9b Yb%9Z\xa9bbZ%|\xa9\xc30ab%bX\xa9\xc3YY \xc3 0a1|1c\na%\xa9|Y baYa1\xc3Z0b\xa9Y10c| %Z|Z\xa9b X9|Z11a 1 Y\nc\xc3X aZ
+RED |***
+RED RES|56|100|  \n9\n1\xa9999cZ Yb|bY\xc3 9a|\xc3bXa\xc3a91%1cX0|1\n|%YXXcZc\nX 1Y9%%\xc3| X1 \xc3X9\xa9|Za9\n\n0YY YXX%Y|a1b%YY1\n\n \na \xa9Z99\n |Y\na |b%1
+RED REGISTER|***
+RED RES|90|100|9\xa9%\xc3| |a%\xc3\na\xa9\nY%X 1
+PIPE cmd=X
+REQ X|99|a  Z90|9a\xa9aX0XX9%cY9\xc3\xa9|\xa9ZXZ\n|0aYY%Z \xc3\xc3 \xc3\nY0 |c90\nZ\nYY\xa9\xc3X0\xc3X\n%1|91 9c\xa9\xc3\n\xc3\n\xa9c\n0||Z1b ZY%YaXZ\xc3\xc3%\xa999Z|ab Z9\xa9a\n Z%|0\xa9 0%\xc39X\xc30\xa9\xa9%%\xa9|0Ya\xc3 X
+RES RES|1|100|OK|X|99|a  Z90|9a\xa9aX0XX9%cY9\xc3\xa9|\xa9ZXZ\n|0aYY%Z \xc3\xc3 \xc3\nY0 |c90\nZ\nYY\xa9\xc3X0\xc3X\n%1|91 9c\xa9\xc3\n\xc3\n\xa9c\n0||Z1b ZY%YaXZ\xc3\xc3%\xa999Z|ab Z9\xa9a\n Z%|0\xa9 0%\xc39X\xc30\xa9\xa9%%\xa9|0Ya\xc3 X
+PIPE cmd=RES
+REQ RES|11|100|ZX\xa9\xc3\xa9%9 X0\xc30\xa9a|10|Z\xc3bY\xa9\xc3\xa9X\xa9\xa9X9\xa9%YZ9|1b\xa9\xa9Y\xc3XXZc\xc3\xa9|c\xa9c\xc3||0\xa90\nXab1b9%bc
+RES RES|1|100|OK|RES|11|100|ZX\xa9\xc3\xa9%9 X0\xc30\xa9a|10|Z\xc3bY\xa9\xc3\xa9X\xa9\xa9X9\xa9%YZ9|1b\xa9\xa9Y\xc3XXZc\xc3\xa9|c\xa9c\xc3||0\xa90\nXab1b9%bc
+PIPE cmd=TICKET
+REQ TICKET|54| Y9c\xa9X 1\nb9%0%Y9
+RES RES|1|100|OK|TICKET|54| Y9c\xa9X 1\nb9%0%Y9
+PIPE cmd=LOGIN
+REQ LOGIN|11|%c 0aY199a|***||X\xc3Z\xa9 X%YY1  ca1Z\xc3Y|\xc3%91a %%9Y\xc3%\nZY0b|%ZZa| \xc3Y0Xa1a\xa9|9b\xa9\xc3|  10YY Yb10% 1 10Y |Zb|Y10Xab|%Y%9Y9bZ\xc3 b1\xc3X0\xc3%\xa9b|1|\n9Zcbb%%a\xc39cc0|%Y\xa9
+RES RES|1|100|OK|LOGIN|11|%c 0aY199a|***||X\xc3Z\xa9 X%YY1  ca1Z\xc3Y|\xc3%91a %%9Y\xc3%\nZY0b|%ZZa| \xc3Y0Xa1a\xa9|9b\xa9\xc3|  10YY Yb10% 1 10Y |Zb|Y10Xab|%Y%9Y9bZ\xc3 b1\xc3X0\xc3%\xa9b|1|\n9Zcbb%%a\xc39cc0|%Y\xa9
+RED LOGIN|67|aZ%\xc3bbX\xc3|***|\xa9Zb0Y0%\nc|a019\xa9%Z\xc3a
+RED SEARCH|***
+RED RES|69|100
+PIPE cmd=PAY
+REQ PAY|74|  b\naX1|aY01XXa%\xc3X|\xc3cbcZaXb\xc3Y99\xc3Z\xa9|\xa9ac\xc3 \n%bXaZZ%\na0a|\nZ\xc3\xa9cY\xc3\xc30100bc|bb bYaZ1%X|09b|XaZc0b\n1 1c0\xc3 9\xa9 bY|X9XY\xc3\xa91|Z09\xa9X%b9Za\xc3YX\xc390 |ZY\xc3b Z\n01Yc99YaZ9 |ZYb%| Xc\xc3YZX1|%b19 cb|10b %\na |1Z %Z c%%9ac%|Z19\nY\nZ\xa9|9%ZZ%%\nXZ0Zc
+RES RES|1|100|OK|***|74|  b\naX1|aY01XXa%\xc3X|\xc3cbcZaXb\xc3Y99\xc3Z\xa9|\xa9ac\xc3 \n%bXaZZ%\na0a|\nZ\xc3\xa9cY\xc3\xc30100bc|bb bYaZ1%X|09b|XaZc0b\n1 1c0\xc3 9\xa9 bY|X9XY\xc3\xa91|Z09\xa9X%b9Za\xc3YX\xc390 |ZY\xc3b Z\n01Yc99YaZ9 |ZYb%| Xc\xc3YZX1|%b19 cb|10b %\na |1Z %Z c%%9ac%|Z19\nY\nZ\xa9|9%ZZ%%\nXZ0Zc
+RED RES|37|100|0% \xa9 Y\xc3|Y%9b\xc3X\xc39c%|Y9\xc3|%1X9Zb|\nX1 b\xa9Yc 0% |Xb|Z\xa9\n\xa9\xc39c|\xc31%9\xc3Za\na\xa9|Z0X% a0  0Z1a
+RED TICKET|***
+PIPE cmd=RES
+REQ RES|92|100|bc\ncab\xa9b911%|X0%b||XX\xc3%Y01\xc3caX9XZ\n |9b9c1\xc3||bZ\xc3\xc31\xa9baYc\xa91X0Y9c|9|a\xa9\xc3\xc3X\xc3 Z10ZcZca|%\xa99%9Y\xc3 9%0Z |XYY
+RES RES|1|100|OK|RES|92|100|bc\ncab\xa9b911%|X0%b||XX\xc3%Y01\xc3caX9XZ\n |9b9c1\xc3||bZ\xc3\xc31\xa9baYc\xa91X0Y9c|9|a\xa9\xc3\xc3X\xc3 Z10ZcZca|%\xa99%9Y\xc3 9%0Z |XYY
+RED PING|89|a0ZX%%9a|| \xa99
+RED RES|22|100|\xc3b\xc3%1 Z9a1%1XXaY| Z\ncc\xc3\xa9c\xc3|Y0X0XX0 X\xa9\xa9||***|aZ1\xa9cY1ca1\xa9b11b |99XXcZcc\xa90%%\nX|X1bZX9YXZ\xa90|c%b\n1\xa9\xa9X00\xc31|X\xa9c99bc
+RED REGISTER|***
+PIPE cmd=LOGIN
+REQ LOGIN|3
+RES RES|1|100|OK|LOGIN|3
+RED LOGIN|***
+PIPE cmd=SEARCH
+REQ SEARCH|79|1X \xc3Z\xa9Yc\nb%\xa9c cYZ|9\nZ\xa9cc|9%Y\n 1%a\xa9c\xa9%c0\xa9|0ZZ09%Z|%\xa9Za0X0ac%c|ZaZZ\xa9bY0\nXa|9\n %cY\xc3\xa9%b10%9Y| 1\xa910a0bc0X|Z||Y\nab9bY|\xc3\xc3b\xa9c9\xa9Y\xc31|\xa90\xa910Y\n01 Y 9YX|\xc3a9 Z\xc3%Yc0|b\xa9Y\xa9|YZ1c90 c| \n00b\xc3acX\n\xa9%%|\n\n9acba0Y|ca %\xa91a|X%\xa9Y\xc3%\xa9 Y1%b9\n%9aZZ|\xa9 b%X Z9|cc\xc3a999 %Zc|ZYc|\nXcb1b109|Zb%Yc%0%aY1\nZa%c
+RES RES|1|100|OK|SEARCH|79|1X \xc3Z\xa9Yc\nb%\xa9c cYZ|9\nZ\xa9cc|9%Y\n 1%a\xa9c\xa9%c0\xa9|0ZZ09%Z|%\xa9Za0X0ac%c|ZaZZ\xa9bY0\nXa|9\n %cY\xc3\xa9%b10%9Y| 1\xa910a0bc0X|Z||Y\nab9bY|\xc3\xc3b\xa9c9\xa9Y\xc31|\xa90\xa910Y\n01 Y 9YX|\xc3a9 Z\xc3%Yc0|b\xa9Y\xa9|YZ1c90 c| \n00b\xc3acX\n\xa9%%|\n\n9acba0Y|ca %\xa91a|X%\xa9Y\xc3%\xa9 Y1%b9\n%9aZZ|\xa9 b%X Z9|cc\xc3a999 %Zc|ZYc|\nXcb1b109|Zb%Yc%0%aY1\nZa%c
+PIPE cmd=
+REQ |39|1|bc1%0|XcX Z\xa9\xa9X|Z\nb\xa909a\xa9c99 1|\xc3\xc3c9Y| \n9b Z101Z0c|1a 9a0%a\xa99 ZX 9|a91Zcb\xa9bYcY0ba Z|c\xa9%bc Y0ZY1|0|1Xc9c1YX\nbc a ||\naaa 1c\xa9\xa99bYbbZ1|b Ya a1b1a |%Y1|\nX\xa990\nZb|b% \xc3  9Yb\xa9 |%|Y9%0 \xc3YacbcaaY9c0|91\n9\xc3X|Zb%ccYc1XY\xa9%\xc391\xc3|0 \n\nb X|%09 \xa90\naY91b1ZYZa|\n0abab0\xc30 \xc3b
+RES RES|1|100|OK||39|1|bc1%0|XcX Z\xa9\xa9X|Z\nb\xa909a\xa9c99 1|\xc3\xc3c9Y| \n9b Z101Z0c|1a 9a0%a\xa99 ZX 9|a91Zcb\xa9bYcY0ba Z|c\xa9%bc Y0ZY1|0|1Xc9c1YX\nbc a ||\naaa 1c\xa9\xa99bYbbZ1|b Ya a1b1a |%Y1|\nX\xa990\nZb|b% \xc3  9Yb\xa9 |%|Y9%0 \xc3YacbcaaY9c0|91\n9\xc3X|Zb%ccYc1XY\xa9%\xc391\xc3|0 \n\nb X|%09 \xa90\naY91b1ZYZa|\n0abab0\xc30 \xc3b
+PIPE cmd=RESUME
+REQ RESUME|40
+RES RES|1|100|OK|RESUME|40
+RED SEARCH|20|0|0%9\xa9\xc3Y0\n%0\nZX\xa9%%| \xc3Z09\xc3ab0b|aaaaXY\xa91c|\n911bX1| 9Y\n%|\xc3\xa9c\nb\xc3\xa9aa1 a |09 \ncba1c%YX|X\xa9Y\n919YaZ1c\xc3\nY1|Z\xc30ZX9ab|aa10|c1%c ||\xa91X\xa9 \n0\n9ZZ\xa9Y|1a\xc3%XZ 1|b91\xa9ca\xc301Y\xa99 
+PIPE cmd=BOOK
+REQ BOOK|52|11YXc\xc3\xa90%1\n 9 Ya|\xa99||b |aaaba|Z%%0\xa9Z%%Z\xa9caa0 X0|Z0 9c1Z|***|\xa9a0Ybb0\n0cc\xc3Zb\xc3 |\xc3|Y\xc3Xb9cZ Y%\xa9\xa901|\xc3b0\xa91Y %X a\naaZ|***|Z9b\nY%\nca|aaZ\xc3\n\xc3\xa9aa|\xc3YX0%0b YY\nY\xc3| b1\xa990XZ1\xa91 X|***|\nZ \xc3bXY1\xc3Y|%1Y\nZa\n\xa9\xa9 9\xc3\xa9%XZ0\xc3\xc3|%91 Z0aY10\xc3\xa9Z
+RES RES|1|100|OK|BOOK|52|11YXc\xc3\xa90%1\n 9 Ya|\xa99||b |aaaba|Z%%0\xa9Z%%Z\xa9caa0 X0|Z0 9c1Z|c\nZaa\xa9bX\xa9 0%%\xc3|\xa9a0Ybb0\n0cc\xc3Zb\xc3 |\xc3|Y\xc3Xb9cZ Y%\xa9\xa901|\xc3b0\xa91Y %X a\naaZ|Z|Z9b\nY%\nca|aaZ\xc3\n\xc3\xa9aa|\xc3YX0%0b YY\nY\xc3| b1\xa990XZ1\xa91 X|c|\nZ \xc3bXY1\xc3Y|%1Y\nZa\n\xa9\xa9 9\xc3\xa9%XZ0\xc3\xc3|%91 Z0aY10\xc3\xa9Z
+RED LOGIN|***
+PIPE cmd=RES
+REQ RES|83|100|0a%|\xc3b\xc3\xc3Xc\xa9X\xa90a\nb Z% |ZZc|% \xa9 \xa9\nZY \na\xc3X| c\xa9b 0|\xa9 \xc3YaZb0\n0%\xc3|c%|\ncbba0 ac\nYYX\xc3b\nZ|aY1acc\xc3Y%\xa9
+RES RES|1|100|OK|RES|83|100|0a%|\xc3b\xc3\xc3Xc\xa9X\xa90a\nb Z% |ZZc|% \xa9 \xa9\nZY \na\xc3X| c\xa9b 0|\xa9 \xc3YaZb0\n0%\xc3|c%|\ncbba0 ac\nYYX\xc3b\nZ|aY1acc\xc3Y%\xa9
+PIPE cmd=RES
+REQ RES|46|100|ZY1Y0bZca|01\xa9|aYa \n\xa9\nZ bc|a\xc3X9\xa9\n| b0a09c|a0%YaZX\n1 %\n\xc3|X90\xa9%Za \n\n\xa9Y|\xa9\n|\n%%0\n\xa9Z\xa99\xa9c\xa9Yc|\xa9|0a1 \xc3Zc|%09a\xa9Y0Z\xc3%|%|a\nbb\xa9XXaaXZ1XZc9\nX|0X\xc3cac09Z|\ncbcbccYZ|Zb\n9\xc3\xa99c\xc3b119%\xa99|1\xc3\xc3ab\xa9\n\nY90ZZ11a|\xc399\xa99aX\xa9\n\n9\n|ZXX\xc3Xb
+RES RES|1|100|OK|RES|46|100|ZY1Y0bZca|01\xa9|aYa \n\xa9\nZ bc|a\xc3X9\xa9\n| b0a09c|a0%YaZX\n1 %\n\xc3|X90\xa9%Za \n\n\xa9Y|\xa9\n|\n%%0\n\xa9Z\xa99\xa9c\xa9Yc|\xa9|0a1 \xc3Zc|%09a\xa9Y0Z\xc3%|%|a\nbb\xa9XXaaXZ1XZc9\nX|0X\xc3cac09Z|\ncbcbccYZ|Zb\n9\xc3\xa99c\xc3b119%\xa99|1\xc3\xc3ab\xa9\n\nY90ZZ11a|\xc399\xa99aX\xa9\n\n9\n|ZXX\xc3Xb
+PIPE cmd=RES
+REQ RES|50|100|\xa99
+RES RES|1|100|OK|RES|50|100|\xa99
+PIPE cmd=RES
+REQ RES|47|100| Z1Z\xa9\n9|%\n%%\xc3Z\xc3bXZ%%0cXXY|%X%\xa9X\xc30bY  1Xb\n%Z\xc3|a%|%0ba1Y%90Y|Y19 ZX10%XcYcc\xc3|1%aX\xc3b\nbb\xa9%10\n0b1|\xa9XYZ 9\xa9a ZXa9Xb0c |XYc%1X \n|\xa9Z\xa9\n|Y|b01\xa9\xa9b0XX\xa9\nYc\xa9b1\n|Y01 0|Z\xc3\nZ\xa9\n%1ba0Xc\xc31\n|a\xc3X%\xc3%X
+RES RES|1|100|OK|RES|47|100| Z1Z\xa9\n9|%\n%%\xc3Z\xc3bXZ%%0cXXY|%X%\xa9X\xc30bY  1Xb\n%Z\xc3|a%|%0ba1Y%90Y|Y19 ZX10%XcYcc\xc3|1%aX\xc3b\nbb\xa9%10\n0b1|\xa9XYZ 9\xa9a ZXa9Xb0c |XYc%1X \n|\xa9Z\xa9\n|Y|b01\xa9\xa9b0XX\xa9\nYc\xa9b1\n|Y01 0|Z\xc3\nZ\xa9\n%1ba0Xc\xc31\n|a\xc3X%\xc3%X
+PIPE cmd=RES
+REQ RES|14|100
+RES RES|1|100|OK|RES|14|100
+PIPE cmd=PING
+REQ PING|15|\xc3\xc3\xa9XcZ0 Z\nZb\n|Z\xa9|01\xc3\n|%a%a1c\xa9\xc3 \xc3 \xc3\xa9bXa1|a b\xa9X0Z\n1Y9X\xc3| |\n|Zc9%1XbZ\xc3 b\xc39\na|X9990\xa9 XZ\n\n\xa9Xa0|\xa9|\xc39b|Z\xa9\xa9\xc3YXc\xa9\n\n\xc3\xc30\xc300%YY|Y 9\n\nY%cb1|90%b\n\n\xa9X\xa9c991 \xc3|0cb\xa9\xa90b%Y||%0\xc39X0\xa9a|bcc\xc3b\xa9Z0a aY\xa9Z|b9\n%| a\xc3%\xc3ca%00bZZ\n1|c\xc3a%YYY1\xa9Y\xa9ZX9\n91aY|19\n|Y1 \xa9c9c0 |a0X9\xa9
+RES RES|1|100|OK|PING|15|\xc3\xc3\xa9XcZ0 Z\nZb\n|Z\xa9|01\xc3\n|%a%a1c\xa9\xc3 \xc3 \xc3\xa9bXa1|a b\xa9X0Z\n1Y9X\xc3| |\n|Zc9%1XbZ\xc3 b\xc39\na|X9990\xa9 XZ\n\n\xa9Xa0|\xa9|\xc39b|Z\xa9\xa9\xc3YXc\xa9\n\n\xc3\xc30\xc300%YY|Y 9\n\nY%cb1|90%b\n\n\xa9X\xa9c991 \xc3|0cb\xa9\xa90b%Y||%0\xc39X0\xa9a|bcc\xc3b\xa9Z0a aY\xa9Z|b9\n%| a\xc3%\xc3ca%00bZZ\n1|c\xc3a%YYY1\xa9Y\xa9ZX9\n91aY|19\n|Y1 \xa9c9c0 |a0X9\xa9
+RED REGISTER|***
+PIPE cmd=
+REQ |27|\xa9\xa9 ac1|cYb0|\xa9X| aa Y%a\xa9|9a0\xc30Z|a |%\xc3\nXY\xa9 \xa9\xc3|% %9Z\xa9\nX0%910|a091Zc%\xa9X0|Z a\xc3\xa9c\nX1Y%|\xc39\n| X\xa9Z\n%Xa0\xc3XXXbc|Zcc\xc3\xc3 X9c|0cc%9c9%\xc3\xa9Zc\na%91|aaX |X9\nb\n1b|b1 99%
+RES RES|1|100|OK||27|\xa9\xa9 ac1|cYb0|\xa9X| aa Y%a\xa9|9a0\xc30Z|a |%\xc3\nXY\xa9 \xa9\xc3|% %9Z\xa9\nX0%910|a091Zc%\xa9X0|Z a\xc3\xa9c\nX1Y%|\xc39\n| X\xa9Z\n%Xa0\xc3XXXbc|Zcc\xc3\xc3 X9c|0cc%9c9%\xc3\xa9Zc\na%91|aaX |X9\nb\n1b|b1 99%
+PIPE cmd=RES
+REQ RES|84|100|00aX|1aX 9\n\n19b0|\nab%Y  Y9|\xc3 9X|0YZ 9X|a\n\xa9b \xa9c Z1b0X9|X\n99a\xa9cY\xc3 1bb1|| \nX%a9\xc3| 109%1 c990|0 bZ%|9a\n\xc3X\n10|0a%\xa900bc1|%b0 |\xa9a\xc3|01bcX9 b\n\xa9\xc3X|%
+RES RES|1|100|OK|RES|84|100|00aX|1aX 9\n\n19b0|\nab%Y  Y9|\xc3 9X|0YZ 9X|a\n\xa9b \xa9c Z1b0X9|X\n99a\xa9cY\xc3 1bb1|| \nX%a9\xc3| 109%1 c990|0 bZ%|9a\n\xc3X\n10|0a%\xa900bc1|%b0 |\xa9a\xc3|01bcX9 b\n\xa9\xc3X|%
+PIPE cmd=RES
+REQ RES|46|100|Yc \xa9\xc3cX\xa9%|\xc31%1110b9|%Yb% %00a\nbZc0|\xc3c\xa9\n0%9%9ZY09|bc\xc3\xc3c91Y0\n1ZY|c91\n01bZaZ0Z%|09a\xa9b9\n9bcX\xc3%b00b|%1\nXXZ\xa9%c|a\xc3aZ\nbX% \xc3|Z X\n ba0c%Y b|Y\xc39Y9%bZ\nX a |\xc3b9Yc90\xc3%a \xa9|1X\nc1%\xc3 %X0\xc3|Y9Ya\xa99b0Ya0Z10bc\xa9|1\xa9YY%cc\xa9\nb9
+RES RES|1|100|OK|RES|46|100|Yc \xa9\xc3cX\xa9%|\xc31%1110b9|%Yb% %00a\nbZc0|\xc3c\xa9\n0%9%9ZY09|bc\xc3\xc3c91Y0\n1ZY|c91\n01bZaZ0Z%|09a\xa9b9\n9bcX\xc3%b00b|%1\nXXZ\xa9%c|a\xc3aZ\nbX% \xc3|Z X\n ba0c%Y b|Y\xc39Y9%bZ\nX a |\xc3b9Yc90\xc3%a \xa9|1X\nc1%\xc3 %X0\xc3|Y9Ya\xa99b0Ya0Z10bc\xa9|1\xa9YY%cc\xa9\nb9
+RED TICKET|34|11XX9cY|\nbZ 9X0Xa9b\xc3XXc
+RED LOGIN|***
+PIPE cmd=RES
+REQ RES|82|100|YXc9 Zbcb1Y0X\xa9aY|\xa9c\n0cY%\xc3\xc31X| |Z1\xc3Zc\n\xc3|\xc3 c9YXX0XZ\xc3cb|Z\nb9b9\xa9\xa9%\xa9a% %|\xa9%9\n 1%Yb||\ncaXaX 0\n91%X1|\xc3ZX9Z\xa9\xa99a\n|| \xc3\nX | b1 ||90Z 1\xa9\xc310b\xa9  bb1XcbY|9a\xc3aY a\n1Z|Y99 c1bc\xa9c%0\nZ|
+RES RES|1|100|OK|RES|82|100|YXc9 Zbcb1Y0X\xa9aY|\xa9c\n0cY%\xc3\xc31X| |Z1\xc3Zc\n\xc3|\xc3 c9YXX0XZ\xc3cb|Z\nb9b9\xa9\xa9%\xa9a% %|\xa9%9\n 1%Yb||\ncaXaX 0\n91%X1|\xc3ZX9Z\xa9\xa99a\n|| \xc3\nX | b1 ||90Z 1\xa9\xc310b\xa9  bb1XcbY|9a\xc3aY a\n1Z|Y99 c1bc\xa9c%0\nZ|
+RED LOGIN|***
+RED RES|81|100|\xc3\xc3Z|***|a\xa91|0YY1\xc3c%caZ9\xa901|\xa9c\xa90X\xc3Z\xa9\xc3Y%a9\xc3c\nY|%b\n Zb%\n\n%0 ZX\xa9 Y1|\xc3| |\xa9a \xc39aa%Y%c\xc3%YX\xc3\n\nc|c1\xc3\n0\xa9XY\nY\xa9\xa9Y0 a\xc3b%||9\xa9%cZ9|%ccY11\n9Z\xc39|91101X|Zb1\xc3XZ\xa9aab|b\xa9|9X\n\n9\n19\xa9 0Y\nY%cb\xc3\xa9|0\xa9
+PIPE cmd=RES
+REQ RES|9|100|%a0Z1\xa99aaYX\xa90%0|1a%1acbca |Y9\xc3XX\xa9\n1|0\n\xa9\xa9ZY9%X|X9|%1\xc3a19\xc3cZbY\n \xa9|X\xc3a\xc3b|bc\xc3|Z\xa9\xc31 Y a\n | %\n%%Z\xc3b|ccaZ%|| \xc3\xa9%b\xa9\xc3ca\xc30\n0aa|\n X0ZXZZYXcZ0\xa91c|\nZ Y\xa9\nZ|c0c|\xa9\xa99\nY\n90 a%|a|Xb9\xa9a0a91\n9\xa911aa|\xc3 1\xc3%YY%Y\xc3cbY91Y|\xc3b9\xa90ZX\xa9X\xa9 |0c 1Y|91\xa9011X | b1\nY \xa99ac01
+RES RES|1|100|OK|RES|9|100|%a0Z1\xa99aaYX\xa90%0|1a%1acbca |Y9\xc3XX\xa9\n1|0\n\xa9\xa9ZY9%X|X9|%1\xc3a19\xc3cZbY\n \xa9|X\xc3a\xc3b|bc\xc3|Z\xa9\xc31 Y a\n | %\n%%Z\xc3b|ccaZ%|| \xc3\xa9%b\xa9\xc3ca\xc30\n0aa|\n X0ZXZZYXcZ0\xa91c|\nZ Y\xa9\nZ|c0c|\xa9\xa99\nY\n90 a%|a|Xb9\xa9a0a91\n9\xa911aa|\xc3 1\xc3%YY%Y\xc3cbY91Y|\xc3b9\xa90ZX\xa9X\xa9 |0c 1Y|91\xa9011X | b1\nY \xa99ac01
+PIPE cmd=RES
+REQ RES|66|100|YYb\xc3X91bY\xc3\xa9%\xc3X\xc31 \n|a\nZ19b\nZ\n\nY\nZZ\xa9\xa9| X|0|b %\xc3191\nb % bZ\n1Z|aX|\xa9\nbZ \nca|%Y1\n\n190Y\xc3\xa9aX9b\xa99Z|ab0Zca0%%\xc3\xa90a\n\xc3\n|aX\xc3  \xa9\xc3c1\nc|c0Y\n||\xa9\nbcY%\xc3\xc3|\xc3|\xa9%a\xc3\n 90c\xa9\xa9Z\xc31Xc\xc3\xa9ZY|\xa9b\xc3a\xa9YYbaX |
+RES RES|1|100|OK|RES|66|100|YYb\xc3X91bY\xc3\xa9%\xc3X\xc31 \n|a\nZ19b\nZ\n\nY\nZZ\xa9\xa9| X|0|b %\xc3191\nb % bZ\n1Z|aX|\xa9\nbZ \nca|%Y1\n\n190Y\xc3\xa9aX9b\xa99Z|ab0Zca0%%\xc3\xa90a\n\xc3\n|aX\xc3  \xa9\xc3c1\nc|c0Y\n||\xa9\nbcY%\xc3\xc3|\xc3|\xa9%a\xc3\n 90c\xa9\xa9Z\xc31Xc\xc3\xa9ZY|\xa9b\xc3a\xa9YYbaX |
+PIPE cmd=BOOK
+REQ BOOK|54|9ZX1\na1 X|c 1c1bX9%Z%00|\xa9\n0\nb\n\xc3\nYYX Xb|9\n%\n 0c 
+RES RES|1|100|OK|BOOK|54|9ZX1\na1 X|c 1c1bX9%Z%00|\xa9\n0\nb\n\xc3\nYYX Xb|9\n%\n 0c 
+RED PING|21|%\xc3\xa90%  ZYY\xc3cZ X\xc3|\n  \nbZbZY c|Z\nXX\xa9\xa90a9011109Z1X|1a9Xa|1\xa9Y|Y \xc3YY0\n\xa9X|Y|Xc%Z\nY|\n\n0YXX|X\xa990Xaa\xc3ZY0Z9Z9|Zb00\nZ1\n
+PIPE cmd=
+REQ |48|a\xa9%0|Xa%Y19b1\n\xa91Z\n9cX|9\n%\xc3\xc3Z90c9a|aYX\n|9Y%Za%\xc31cc bY%XacZ|\nb%c a\xc31aZ00|\xa9%0a19\xa9X\xc3|0\xc3%b 1ZZ%|1\n%\xa9c199XXZ\xa9Z1%|1 %9c |%0 Z0|ac1Yb| 9|Y\xa9Y %\xa9|\xc3%0\xa9Y\xa9\xa91\xc3\xc3\xa90| %%X91aa \n0 9 \xc3ccY
+RES RES|1|100|OK||48|a\xa9%0|Xa%Y19b1\n\xa91Z\n9cX|9\n%\xc3\xc3Z90c9a|aYX\n|9Y%Za%\xc31cc bY%XacZ|\nb%c a\xc31aZ00|\xa9%0a19\xa9X\xc3|0\xc3%b 1ZZ%|1\n%\xa9c199XXZ\xa9Z1%|1 %9c |%0 Z0|ac1Yb| 9|Y\xa9Y %\xa9|\xc3%0\xa9Y\xa9\xa91\xc3\xc3\xa90| %%X91aa \n0 9 \xc3ccY
+RED RES|87|100|\xa9YZ9cY%Xb1Z 0 \n9|ZbXY0\xa9Z%0\xa9X\xc3|c00\nX%||aZbb|X\nZ 1Z9\xa9bb9\xa9ac0 |\xa90Y09Z%%Zb1%a%9\n
+RED PING|11|\nYZ|\ncXa1c10\xa9c\xa9%a0|cXaY\n9|cX\xc3\xa9Y\xa9 1YXX\xa9\xc3Y0c1|YXa99Z\xa9cc\xa9bab|YX|bXc\xc399YaY|Y\xa9ZX|00
+PIPE cmd=X
+REQ X|44|c Y%%YX%0 a||1a\xc3c9Ya0%Y0|Xa\nY\n \nZXYXZ%\nc c\n|\xa9 1Z \n\n  ZaYZ9
+RES RES|1|100|OK|X|44|c Y%%YX%0 a||1a\xc3c9Ya0%Y0|Xa\nY\n \nZXYXZ%\nc c\n|\xa9 1Z \n\n  ZaYZ9
+RED |***
+PIPE cmd=REGISTER
+REQ REGISTER|72|Xbb\nab\xa9\xa9 %9a|9|***|0X9\n\xa9099\xa9Yb\xc3||Z0X9Y\xa9|a \nbY\nc1X\xa9a%Y%\xa9\nbbc|Z0ZZXaYZa9\xa90 \xc3|0\nab1\xc3a\n % \xc3\xa9\nY|Y\xa9a
+RES RES|1|100|OK|REGISTER|72|Xbb\nab\xa9\xa9 %9a|9|Y Y\n ZX\xa91Y\xa91cb\n\xc3a|0X9\n\xa9099\xa9Yb\xc3||Z0X9Y\xa9|a \nbY\nc1X\xa9a%Y%\xa9\nbbc|Z0ZZXaYZa9\xa90 \xc3|0\nab1\xc3a\n % \xc3\xa9\nY|Y\xa9a
+RED RES|38|100|XbX\xc30%9\xa90Z1\xa9|\n\xa9%\xc3% 9 b\xa9XX|9X\nb\n\n\n9Yb\xc39YZZ|1\n%99%10|***|\n1a1ba1\xa90\xc3b0|9%Z% XXY \xa9b%ba\n|Y Yc\xa99X%0a 9||\xc3%b|abY 1\xc30|b\nYZZ\xa9\xa9\xa9\ncY\xa99bX00\xa9Y
+PIPE cmd=PING
+REQ PING|35|bXY9|b% 9\n\xa9|00b|||%\xc30c9XXZ0099b| \xa9\xa99Y9c%aY0|Zc\xa9c1X%X10|%bX\xc30\n\n0aY| X aZb   00%X\xa9Y0%\xc3%|c91YY0%YXZbX\n\n|1\xa9\n0\xc3XaYbZ%aZ\n%X%a||1 Zb|a%bY%cXYY|b\xa9%9X\xa91 YcZ\xc3|\xc3X Za90\nbZ\xc3\nY\xc39|bZ\na%\xc3bY|0c\n0Xa|%\n9YXYYb09aac 
+RES RES|1|100|OK|PING|35|bXY9|b% 9\n\xa9|00b|||%\xc30c9XXZ0099b| \xa9\xa99Y9c%aY0|Zc\xa9c1X%X10|%bX\xc30\n\n0aY| X aZb   00%X\xa9Y0%\xc3%|c91YY0%YXZbX\n\n|1\xa9\n0\xc3XaYbZ%aZ\n%X%a||1 Zb|a%bY%cXYY|b\xa9%9X\xa91 YcZ\xc3|\xc3X Za90\nbZ\xc3\nY\xc39|bZ\na%\xc3bY|0c\n0Xa|%\n9YXYYb09aac 
+PIPE cmd=TICKET
+REQ TICKET|67|c\xc3\n||aZ10%\xa9Y0cca0 \xc3%c\xc3|\xa9c\n\xa9X111|YbZ 9cY\nb\xa9Z\xa9\nb Z\xc39%|1bcY\xa99 \n9XZb \n\xa90|\xa9\n% bZYZY1\xa9\xc3bc|0XaX\xa9 cX\xa9\xc3\xc30\n|aXb\n\xa9\xa9c \n9|\xc30\xa9%X0a\n9Yb90a\xc3
+RES RES|1|100|OK|TICKET|67|c\xc3\n||aZ10%\xa9Y0cca0 \xc3%c\xc3|\xa9c\n\xa9X111|YbZ 9cY\nb\xa9Z\xa9\nb Z\xc39%|1bcY\xa99 \n9XZb \n\xa90|\xa9\n% bZYZY1\xa9\xc3bc|0XaX\xa9 cX\xa9\xc3\xc30\n|aXb\n\xa9\xa9c \n9|\xc30\xa9%X0a\n9Yb90a\xc3
+PIPE cmd=RES
+REQ RES|80|100|X\n X9X9||Y|b\n\nc  011\nccX0cc1%\xa9\xc3|\n9\xc3\xc3cXXaYc|XZ\xa9\xa9ba1X\nX11Y1||\n\xa9  9b00\xa9ZaXb|aZ|19901\n9\xc3X||XX\n\xc3%\xa9 % 1|a90c0 YbcY%a\xc3ca|YXZ\n9%Xb|0ab|0\xc3Z%1%Ya\xa9a\n\xc3%bc|YXc1|\n\n\n%\xa9\xc3Xa%||\xc3% a%cYXbX |Y%\xa9\xa9\xa9\nZ\xc39 %\xa9
+RES RES|1|100|OK|RES|80|100|X\n X9X9||Y|b\n\nc  011\nccX0cc1%\xa9\xc3|\n9\xc3\xc3cXXaYc|XZ\xa9\xa9ba1X\nX11Y1||\n\xa9  9b00\xa9ZaXb|aZ|19901\n9\xc3X||XX\n\xc3%\xa9 % 1|a90c0 YbcY%a\xc3ca|YXZ\n9%Xb|0ab|0\xc3Z%1%Ya\xa9a\n\xc3%bc|YXc1|\n\n\n%\xa9\xc3Xa%||\xc3% a%cYXbX |Y%\xa9\xa9\xa9\nZ\xc39 %\xa9
+RED SEARCH|10| 1\xc3%c0|b Y Y1  ac\xc3b|0b|1\xc39X\nXbY0\xc3a X\nY\xc3 X|\nYaY%%XXbX9|\xa9YYa9a |1\n aZ99\n0aaZ\n|0ZYZ \nZ1|Y %\xa99\xc3Y 0a
+RED RES|76|100| caZa| a0%XYXc\xc3%|a\n|\xc3b
+PIPE cmd=REGISTER
+REQ REGISTER|76|\xc3\xc3X Yc\xa9%\xa9%c|ZZa \xa90b%Y19|***|\xc3 \xa9109aY1ZX|Z9\xc3\xa9%9\n\xa910X%\n|\xa9ccb\xa9Y\xa9Y0 b\xc3b9| bc99|a a0\n\n11c |c0%b1a\xc3\xc3\n9X|9Xb \nac9|\xa9%\xa9% ZaaYZ\n\xa9ab9 |c% \xc3b9 Y\xc3ba0\xa991Xa%b\xc3|\xc3aY 99|ZX00\ncb9 b\n|Y%YaY9\xc3Xb\xa9YX\nab%\n1|0ca0|\xa99\xa91X1b\xc3c% \xa9Z9c|1c\nb X\xa9ac|
+RES RES|1|100|OK|REGISTER|76|\xc3\xc3X Yc\xa9%\xa9%c|ZZa \xa90b%Y19|\n ZX1\xa9Z|\xc3 \xa9109aY1ZX|Z9\xc3\xa9%9\n\xa910X%\n|\xa9ccb\xa9Y\xa9Y0 b\xc3b9| bc99|a a0\n\n11c |c0%b1a\xc3\xc3\n9X|9Xb \nac9|\xa9%\xa9% ZaaYZ\n\xa9ab9 |c% \xc3b9 Y\xc3ba0\xa991Xa%b\xc3|\xc3aY 99|ZX00\ncb9 b\n|Y%YaY9\xc3Xb\xa9YX\nab%\n1|0ca0|\xa99\xa91X1b\xc3c% \xa9Z9c|1c\nb X\xa9ac|
+RED TICKET|***
+RED TICKET|89
+PIPE cmd=RES
+REQ RES|23|100|99%\xc3110bXbX|%a\n\xa9Y%a0cY|\xc3ZXb9%\xc3c|X 90|bXZZcb0%|Yc0\xc3Y10acbYZa99Y|\xc3\n91\na\n|\xa9\nc 9\n%X\xc3aX|9baXa00 Y\nZZ\xa9a|9%c11\n 0X b0Xac||Z\xa9XbYZ\xc3|0cZ\xa90\xa9c9\naY11a
+RES RES|1|100|OK|RES|23|100|99%\xc3110bXbX|%a\n\xa9Y%a0cY|\xc3ZXb9%\xc3c|X 90|bXZZcb0%|Yc0\xc3Y10acbYZa99Y|\xc3\n91\na\n|\xa9\nc 9\n%X\xc3aX|9baXa00 Y\nZZ\xa9a|9%c11\n 0X b0Xac||Z\xa9XbYZ\xc3|0cZ\xa90\xa9c9\naY11a
+RED TICKET|***
+RED REGISTER|***
+RED RES|7|100|\xc3%\nX\nXY\n\xa9c 0c|\xa90bYcX\xa9X%c
+PIPE cmd=PING
+REQ PING|87|\xc3bXZbX|ZXc 0\n90%\xa9%|Y 0Xc\n\xc3%ZcX\xc3%1\xc39|% a0Zb\n|aa% \xc31X0 cZYba\xc31|\n\xc3abX\xa9c\xa9 |a c%cY\xa9 b\xa91\nbX0\xc3|X\xc3c9\xa9\xa90Y1c0\xa9%Z\xc31a \xa9%|00\n9\xc3Y| \xc311 Xc\nZX \xc30Yc9ZZ|1Y\n00\n%Y%0 c||\xa9\xa9Z%|%c| 11Y9Yb0\xc3\n|X\n\xa9\n\xa91\na\xa9bY\xc3c| 09a\xa9|||9XY0ac% a1XX1\xa9aZ|\na\xa9ZZ \xc3\xa9\na
+RES RES|1|100|OK|PING|87|\xc3bXZbX|ZXc 0\n90%\xa9%|Y 0Xc\n\xc3%ZcX\xc3%1\xc39|% a0Zb\n|aa% \xc31X0 cZYba\xc31|\n\xc3abX\xa9c\xa9 |a c%cY\xa9 b\xa91\nbX0\xc3|X\xc3c9\xa9\xa90Y1c0\xa9%Z\xc31a \xa9%|00\n9\xc3Y| \xc311 Xc\nZX \xc30Yc9ZZ|1Y\n00\n%Y%0 c||\xa9\xa9Z%|%c| 11Y9Yb0\xc3\n|X\n\xa9\n\xa91\na\xa9bY\xc3c| 09a\xa9|||9XY0ac% a1XX1\xa9aZ|\na\xa9ZZ \xc3\xa9\na
+RED PING|***
+PIPE cmd=RES
+REQ RES|43|100|0Y\nb 9b\nb\n c 
+RES RES|1|100|OK|RES|43|100|0Y\nb 9b\nb\n c 
+PIPE cmd=SEARCH
+REQ SEARCH|32|YcY\xa90Zcb%Y| bZbb9|% b% 1Z\xc3X|10b9\xa9%%\n0|9\xa9\xc3c X\xa90c\xc3a\xa9\xc3Y\n|\xc3%0 %c||ab0
+RES RES|1|100|OK|SEARCH|32|YcY\xa90Zcb%Y| bZbb9|% b% 1Z\xc3X|10b9\xa9%%\n0|9\xa9\xc3c X\xa90c\xc3a\xa9\xc3Y\n|\xc3%0 %c||ab0
+RED X|***
+RED LOGIN|***
+PIPE cmd=RES
+REQ RES|5|100||X%\xa9ZZ\n\xc3\n\xc3\xa9|Y99Z\xa9 \xc31 X\xc3\nb\n|Y\n0Z|cZa\nZ0c01a1|Y\xc3\nbZ\xa9\xc30cZ%ZY0 c\xa91\xa9|\xc3b99%Y9| cb|\xa9Zc\xc3aXX%XZc|\xa9\nX\nb \xc3b\xc3Z00\xc3YZc b0|cbY|\xc39X\xa9ZXX 
+RES RES|1|100|OK|RES|5|100||X%\xa9ZZ\n\xc3\n\xc3\xa9|Y99Z\xa9 \xc31 X\xc3\nb\n|Y\n0Z|cZa\nZ0c01a1|Y\xc3\nbZ\xa9\xc30cZ%ZY0 c\xa91\xa9|\xc3b99%Y9| cb|\xa9Zc\xc3aXX%XZc|\xa9\nX\nb \xc3b\xc3Z00\xc3YZc b0|cbY|\xc39X\xa9ZXX 
+PIPE cmd=RES
+REQ RES|31|100|1\xc3%cXa01\n1X\xc3Y\nYYa\n\xc3|b\n|ZZ\xa9|a\xc31c% 1|ZX\xc3\xa9\n11%Xba9Y0|ZZ9YY XZ\xc3Xaa\xc311c0%1\xc3|1Z 9\xa9cX%|c YXc9Y9\n \xa9|1\xc3\xa9\xa9c|\xa9|ZZXa\xc3\xc3 9b a \n0a0c\xa90|Y c|X1|\xa90 %a\xc3aZ||9% \xc3c\n|c1YZY \xc3\xa9\xc301|bX|1%b|Y0\n0ba1% \xa91|\n0cY\xa91Zbb\xa9\n
+RES RES|1|100|OK|RES|31|100|1\xc3%cXa01\n1X\xc3Y\nYYa\n\xc3|b\n|ZZ\xa9|a\xc31c% 1|ZX\xc3\xa9\n11%Xba9Y0|ZZ9YY XZ\xc3Xaa\xc311c0%1\xc3|1Z 9\xa9cX%|c YXc9Y9\n \xa9|1\xc3\xa9\xa9c|\xa9|ZZXa\xc3\xc3 9b a \n0a0c\xa90|Y c|X1|\xa90 %a\xc3aZ||9% \xc3c\n|c1YZY \xc3\xa9\xc301|bX|1%b|Y0\n0ba1% \xa91|\n0cY\xa91Zbb\xa9\n
+PIPE cmd=TICKET
+REQ TICKET|77|\xc3|Y\xa909%0bac 9|aY9 \xa9\n\xa9 \n|%b9Y9% \xc3   \xc3Z|\n|\n1ab\n|0|\xa9\n\n\xa9\xa9Z 9bb| 0a\xa9\xc39cc\n\xa9b\xa9\xc3\xc31Y
+RES RES|1|100|OK|TICKET|77|\xc3|***|aY9 \xa9\n\xa9 \n|%b9Y9% \xc3   \xc3Z|\n|\n1ab\n|0|\xa9\n\n\xa9\xa9Z 9bb| 0a\xa9\xc39cc\n\xa9b\xa9\xc3\xc31Y
+PIPE cmd=
+REQ |48|X%abc\n Z0X|0Z\xa9ZYaZX|\xa9c XcbYb1Z|X\xc3%bcY9Zc\xa90c|bYb\xa91%Zc91ba 9\xc3|Z\n\xc39||Z\xc3 \ncZbb\xa9b|0\xc3Z9\xc3%c\xa99%aXYbcX\nX|ZY1ab0b\xc3X91XZ\n\xc39b\xa9Z|\xa91990b\xc30
+RES RES|1|100|OK||48|X%abc\n Z0X|0Z\xa9ZYaZX|\xa9c XcbYb1Z|X\xc3%bcY9Zc\xa90c|bYb\xa91%Zc91ba 9\xc3|Z\n\xc39||Z\xc3 \ncZbb\xa9b|0\xc3Z9\xc3%c\xa99%aXYbcX\nX|ZY1ab0b\xc3X91XZ\n\xc39b\xa9Z|\xa91990b\xc30
+RED LOGIN|***
+PIPE cmd=RES
+REQ RES|98|100||Z1a11X9\nY|0|\nY\xc3Y|a%cY\n \n\xc3\xa9a|cb90%9Y%9 \nbZ11| aa%aYY1%|\n\nZ0\xa9\xa9Y\xc3 \xc3\nZ|c b|\xa9YY09\xa9%a1c\xa9Z|\n1b\xa9
+RES RES|1|100|OK|RES|98|100||Z1a11X9\nY|0|\nY\xc3Y|a%cY\n \n\xc3\xa9a|cb90%9Y%9 \nbZ11| aa%aYY1%|\n\nZ0\xa9\xa9Y\xc3 \xc3\nZ|c b|\xa9YY09\xa9%a1c\xa9Z|\n1b\xa9
+RED RES|18|100|\xa99b\nZY\xc3%  |1c\naZ\xc3X%1 b\xc39Zb |YXa|Z\xa9\n\n\xc3 9\nXY1XZ\xc3\xa9XY|\xa9\xa9\xa9ba\xc31bZYXZ
+RED RES|25|100|bXX9\xa9
+RED RES|50|100|\n9%XZ\n%\xa99X1\xa99\n |9\n|\xc3a19bX|\xa9\xc3\n %\nX\xc3Y\xc30\n\n\xc3ZaXc|a9b\xa9|cbb9 \n%1\ncYaX|\xc3|\xc3c\xa9Y|\nY\xa9011\xc3|\xc301\n\xc3 Z0|\xa9\xc3%ZY0\xc31\xc3|b1\n0\nZX9b% Z\xa9X \xa9 c|c\xc3\n\nYa|Yb09\xc39|YX| XZX Xb1\nc90 1 Y19|\xc30 b\xc3  \n\xa9 \xc3a|0c\xc30ca |0\xc391\n9aa00Zac01cZ|\xa91\xa9010|%a c0YcYY%0|Z\nc9\xc3\na1|\nZ%cZ\xc3b|%\xc3\n\xc3bXY
+PIPE cmd=RES
+REQ RES|36|100|ab9abY%9Y
+RES RES|1|100|OK|RES|36|100|ab9abY%9Y
+PIPE cmd=X
+REQ X|90|\xa9b0aX\xc3b09\n \xa9 |%Y%YXbX1X1c  0X|\nc|\xa9|Y11 a%09bb9%\n0\xc31\xa9c|\xa90 Y Y\xc31ZXX0|0\xa9\xa9bX9 %00\xc3Z|\xc31Z\xa9|Z  X10aYbZ\n9\n\xa91X9| a\n\xc39caba \n00Yb|0 \xc3911Y0\xc3%%c|Z\xc3%a|%\xa9Yc\xc3\xa9bbc|Z%|Z%XY\n\n\xc31 cc\xa9|c%X\xc3cY %\xc31\xa919%c%0|9a%Z0|a\xa9Y01X1\xa9a%%\xc3%X\xa9c\n|b\xc3X9bb|X%
+RES RES|1|100|OK|X|90|\xa9b0aX\xc3b09\n \xa9 |%Y%YXbX1X1c  0X|\nc|\xa9|Y11 a%09bb9%\n0\xc31\xa9c|\xa90 Y Y\xc31ZXX0|0\xa9\xa9bX9 %00\xc3Z|\xc31Z\xa9|Z  X10aYbZ\n9\n\xa91X9| a\n\xc39caba \n00Yb|0 \xc3911Y0\xc3%%c|Z\xc3%a|%\xa9Yc\xc3\xa9bbc|Z%|Z%XY\n\n\xc31 cc\xa9|c%X\xc3cY %\xc31\xa919%c%0|9a%Z0|a\xa9Y01X1\xa9a%%\xc3%X\xa9c\n|b\xc3X9bb|X%
+RED PAY|***
+RED TICKET|***
+RED BOOK|82|\xc3Y0 9%01c%Y Z\xa9X|0%9|Xb9c9Y0aaX 
+RED REGISTER|***
+PIPE cmd=PING
+REQ PING|18||9| \xa9|ZZZ1|b\xa9bc
+RES RES|1|100|OK|PING|18||9| \xa9|ZZZ1|b\xa9bc
+RED RESUME|***
+PIPE cmd=LOGIN
+REQ LOGIN|42|\n0\xc3XY  b0 Xa|***|%|\nY\n\na00cac
+RES RES|1|100|OK|LOGIN|42|\n0\xc3XY  b0 Xa|***|%|\nY\n\na00cac
+PIPE cmd=TICKET
+REQ TICKET|69|\n1\xc3   1Z\xc3a\xc3|\xa91b%0a|Z0Y\xa9 c\n|0aY0\n%ZY|ZX 0\xa9X\xc30Y9|1
+RES RES|1|100|OK|TICKET|69|\n1\xc3   1Z\xc3a\xc3|***|Z0Y\xa9 c\n|0aY0\n%ZY|ZX 0\xa9X\xc30Y9|1
+PIPE cmd=LOGIN
+REQ LOGIN|66||***|\xc3%%|Y\xa99|0\xa9\xc300ZX\xc3cX% 0%c9c|
+RES RES|1|100|OK|LOGIN|66||***|\xc3%%|Y\xa99|0\xa9\xc300ZX\xc3cX% 0%c9c|
+RED RES|91|100|Z\n||ZcacYcc%|0\xc3\xc3\xc39 Z1a19cc
+PIPE cmd=BOOK
+REQ BOOK|95|0bZYa\xc3Y|%0bY1a9a0%|% |0ZYYc\n1%a|1Y\xa9\xc3\xc3c1XXX|09|c%b\xc39X|***|XX\xa9aaYZ|\xa9%\n\n\xa99%\xa9\xc3X%9\xa9\n|\xc3 \xa9c\xa9cccZ\xa9Z\xc39b%|Y\xa9c|***|c01b%a1%\xc3|0%\n\xa9a|c9\xa9aX0 \n0|YY\xc3\xa9%0\n\xc3 %1%b1 1Y|***||b%c1 XXb\xc3b 0|b\n1|%c919b%Z\n%Zb0%\ncb|***
+RES RES|1|100|OK|BOOK|95|0bZYa\xc3Y|%0bY1a9a0%|% |0ZYYc\n1%a|1Y\xa9\xc3\xc3c1XXX|09|c%b\xc39X|\xc3\xa9ZcbZabYZ|XX\xa9aaYZ|\xa9%\n\n\xa99%\xa9\xc3X%9\xa9\n|\xc3 \xa9c\xa9cccZ\xa9Z\xc39b%|Y\xa9c|ab%YY%a1 1bc\xc3 9ZYa|c01b%a1%\xc3|0%\n\xa9a|c9\xa9aX0 \n0|YY\xc3\xa9%0\n\xc3 %1%b1 1Y|9901X||b%c1 XXb\xc3b 0|b\n1|%c919b%Z\n%Zb0%\ncb|ZcX%\n\xc3c\xa9\n\n\xc3abYX%
+RED RES|62|100|\xa9 c\xa9|***|1ZX1a%\n%b0|\xc3cY|0\xa91Y99Y
+RED LOGIN|***
+RED RES|41|100|\xa9aZ\n%1 \xa9ZY||X \nb0Y\xc3\n|0aXX0\nXX9Xc%0\n1
+RED X|36|XXbZ10Y|1\nXZX |a\xc30%\xa9ba10\xc31|1\xc3b9X11XbZ\n9Z\xc3ZX|aY1\n ZX\xc31Z01\xc3||b\xa9aZY09bZ\n\xc31Y9aZ|X%\n1aYZ\xa9|\nb%| c|b|b c\xc3\xc3cb\xa9 |9 \xa9Yaa% \xa9c\nb9ZZ9|cb9Z\nc9%Z|%| cc19YX\xa9Z%0a Zca||%01Y\xa9X%0%|9Z %|9\xa9b \xa91\xa90a1|0\xa9\xa99\xa9Z%|\xc309a\xc3%0X\xa9c\xc3 %\xc31Y1c%|\xa9 0 Z9Y b1|Y1Y\nY\xa900cX9
+PIPE cmd=RES
+REQ RES|3|100
+RES RES|1|100|OK|RES|3|100
+PIPE cmd=RES
+REQ RES|26|100|\n b%ZZZ \n0 |Y0%|cX cY11\xc39Z \nZ1c|0bZXXYb\na%c||Z\xc39\xc31Y1 b9bX \n\xa901\n |Xbc0\nY\xc3|0X%XY%\xc311b \xc31 10Ya|cX%Z9| 9\n9 91cX|Y1\xc3|\n\xa9a\xc3Zc\n\nac9|a\xa9\xa9\xc3b0YZ9|\xa99  \xc3%Z|\xc30bY0\nYba%Xc9|900aX % X%c1\xc3\xc30a1\n|Yac9cb\nXZX|\xa90\nXZ Y9cYa\xa9 Y%cb| baXa% Y09\xa9|\n1ZY9X\xc3 %c 9ccX|\n
+RES RES|1|100|OK|RES|26|100|\n b%ZZZ \n0 |Y0%|cX cY11\xc39Z \nZ1c|0bZXXYb\na%c||Z\xc39\xc31Y1 b9bX \n\xa901\n |Xbc0\nY\xc3|0X%XY%\xc311b \xc31 10Ya|cX%Z9| 9\n9 91cX|Y1\xc3|\n\xa9a\xc3Zc\n\nac9|a\xa9\xa9\xc3b0YZ9|\xa99  \xc3%Z|\xc30bY0\nYba%Xc9|900aX % X%c1\xc3\xc30a1\n|Yac9cb\nXZX|\xa90\nXZ Y9cYa\xa9 Y%cb| baXa% Y09\xa9|\n1ZY9X\xc3 %c 9ccX|\n
+RED RES|43|100|Z bYY 0\xc30X99b0|%bZYc\xa9%99a%1bY  |\ncX\xc3b1Yc |0\xa9Z1%\xc3XX0c\xa9c 0b|Z0ccc\xa9\xa99\xc3\n%b0ac0b\xc31|\xa90\xa9a|9%\xc3Z\xc30b09\xc3 |aY||\n\xc3\xa9bc\xc3c
+PIPE cmd=RES
+REQ RES|74|100|bcZ9\nZX1Z\n0X% %|\xc3a1a\xc3c9\n9\xc39ZYX0|0Xb|%\xa9c%Z9\n%%|a91\xc3a\nXbZ\xc31ZZ|\nX a|c\xc3%9199\xc3\n|Z1%9\xc3 90\xa9XaYX\xc3\xc3 abb|\xc31\xa9Y \nX1a101a\xa9XcZZ
+RES RES|1|100|OK|RES|74|100|bcZ9\nZX1Z\n0X% %|\xc3a1a\xc3c9\n9\xc39ZYX0|0Xb|%\xa9c%Z9\n%%|a91\xc3a\nXbZ\xc31ZZ|\nX a|c\xc3%9199\xc3\n|Z1%9\xc3 90\xa9XaYX\xc3\xc3 abb|\xc31\xa9Y \nX1a101a\xa9XcZZ
+RED LOGIN|***
+RED LOGIN|60|Y09Z|***|bY 0\xa9b90XX\n9|aa|a||b109%%99%X|a0\xa91|\xa9b|\xa90b\xa9ac%bc9c9%09|% \xa90a\xc3 1 0bb b1Y|0\xa9YaYX0a|\xa9a\xc3 %bc9\xc31Ya|99Y 10\xa90\xa9ZXa9|0%ZbXa9cZZ%Y\xc3|\xc3\xa99\xc3 \xc310\xc3%91 0| ca100|\n0\nZ1a\xa9\nXbc\n\xc3X|Z\xc3X\xa99%\xa9 a||0%a\naZ\n%|1cbb\xc3\xa9aY  a0b9\xc3cY9
+PIPE cmd=RES
+REQ RES|46|100|9|0Y%\nc\xc3X| \xc3Zb\nXY\n|11|91ba0ZXZY%\xc3|9\xa90b0a%\xa9X9c\xa9|9
+RES RES|1|100|OK|RES|46|100|9|0Y%\nc\xc3X| \xc3Zb\nXY\n|11|91ba0ZXZY%\xc3|9\xa90b0a%\xa9X9c\xa9|9
+PIPE cmd=RES
+REQ RES|26|100|Y0b9aZZa0\xa9 a|%\n Za%a\nZ ac1Ya \xa9|%ba\xa9a% 00\na||a\xc3\nZ0% Yaa1 |0Y\xa9\xc3\n9cba9\xa9 %|%X|\n9\naZ9a|| 
+RES RES|1|100|OK|RES|26|100|Y0b9aZZa0\xa9 a|%\n Za%a\nZ ac1Ya \xa9|%ba\xa9a% 00\na||a\xc3\nZ0% Yaa1 |0Y\xa9\xc3\n9cba9\xa9 %|%X|\n9\naZ9a|| 
+RED REGISTER|***
+RED SEARCH|***
+RED SEARCH|19|\xc3b\xc3ZXb \xa9%11XZb\xc3\xa9|90%|caY \xc30Zca\xa9XX0|cXZaZY\xa9\xa9\n1\xc3\n\xa9|a % \n\xa9b%|Z%\xc31\xa9
+RED RES|90|100
+PIPE cmd=BOOK
+REQ BOOK|92
+RES RES|1|100|OK|BOOK|92
+RED BOOK|***
+PIPE cmd=PING
+REQ PING|73|1\xa9%\n|c9|%Y9XXY|9%b\xa9\nbccZZZ9\xa9X1\xc3%|\nZZc\xc3aa0bZcY\nY|%\xc3Z9b a\n|X%Z% \xc3Y%|9ac9\xc3b\n X|\n\xc3|YZZ\n\xa9c\xc3\xa9|9c91Z|9caY|bc9%c%Y0c \xc3aZcX\xa9\xc3| bY%Zc\xc3X91 |1%||\xc3b\xa9\n%b|01a\xc3\xa9Zc\nb|0\xa9X
+RES RES|1|100|OK|PING|73|1\xa9%\n|c9|%Y9XXY|9%b\xa9\nbccZZZ9\xa9X1\xc3%|\nZZc\xc3aa0bZcY\nY|%\xc3Z9b a\n|X%Z% \xc3Y%|9ac9\xc3b\n X|\n\xc3|YZZ\n\xa9c\xc3\xa9|9c91Z|9caY|bc9%c%Y0c \xc3aZcX\xa9\xc3| bY%Zc\xc3X91 |1%||\xc3b\xa9\n%b|01a\xc3\xa9Zc\nb|0\xa9X
+RED RES|20|100|0ZaXc9 b909c b\xc3a|bb|ac| |***|%c0\xc3 %a%ZZ%\nZa\n0c\xc3|0a%\xa9XX|119|Y%0cc\n091%b |9  X%9 %b0|\xc3| ca01\xc30| b0|0c \xc3Y0\n\xc3 Xcb99a|\n0|Z\xc3c9\xa9bY\xa910  a%Y\n1|aZbZcY|c\xc30\xc3\xc3% X9ac Y|ZZaZ\xc3ZZ |\xa99ca0Y\xa99 1 \xa9
+RED |11|a|X%Z0ZX\n9\xa9|Xb0\xc3|\xc39\xc3|XY\xa9Z1Y|bc\xc3ZXYZX0\nYb\nc Xb|0|901Yb0\xa9abZb\xc3cb\n\n\xc3|\n\xa9bY|%0Y 0
+PIPE cmd=REGISTER
+REQ REGISTER|21|\n\xa90\xa9Za\nZX0 b|  0  09|***|1\xa9XX% 0\xc30|9\xc3Z|Z YX%YZ%c9b|9Ya1b\nZZ\xa99\n\xa9c%\xc3\n\xa9\xa9|\xa9\xa9a\xa9a\xa9\xc3\xa9 \xa99c\xa9|\xa9Xb 0\nX
+RES RES|1|100|OK|REGISTER|21|\n\xa90\xa9Za\nZX0 b|  0  09|Z0Za\n\n\xc3Z\xc31\nZ\xc3\xc3\n\n|1\xa9XX% 0\xc30|9\xc3Z|Z YX%YZ%c9b|9Ya1b\nZZ\xa99\n\xa9c%\xc3\n\xa9\xa9|\xa9\xa9a\xa9a\xa9\xc3\xa9 \xa99c\xa9|\xa9Xb 0\nX
+PIPE cmd=RES
+REQ RES|58|100|%aaaXa1%b\xa9YY9\nb%|ca10| 0a X| ZY1a0\xa999Z\xc3|b|XZ\xa9 b%911YX|Xba%caX\xa9|XYZa a9X%Y\n\n\xa9b\n0a|c%bXYcY1|0%%c\nbYY\n b\n|Xbb9X9\xc3Y|0X\xa9cZ\xa9\n0Y%9\n0%99X9|9Y|b99c%90Z\n9\n  \n0\n9|c1\xa9cab0|\xc3a1Z0X\xa9c\xc3Z\nc|0c\n% X \xc3aa 9XaZY|1\xc3Z%1 ab \xa9Y|\nXb aY 9|%\nc\xc3c X Xb%%Z0Z1
+RES RES|1|100|OK|RES|58|100|%aaaXa1%b\xa9YY9\nb%|ca10| 0a X| ZY1a0\xa999Z\xc3|b|XZ\xa9 b%911YX|Xba%caX\xa9|XYZa a9X%Y\n\n\xa9b\n0a|c%bXYcY1|0%%c\nbYY\n b\n|Xbb9X9\xc3Y|0X\xa9cZ\xa9\n0Y%9\n0%99X9|9Y|b99c%90Z\n9\n  \n0\n9|c1\xa9cab0|\xc3a1Z0X\xa9c\xc3Z\nc|0c\n% X \xc3aa 9XaZY|1\xc3Z%1 ab \xa9Y|\nXb aY 9|%\nc\xc3c X Xb%%Z0Z1
+RED TICKET|***
+RED SEARCH|***
+PIPE cmd=RES
+REQ RES|24|100|Y9 \nY0%9\xc3Z% \n\n|0bb |c19\n%bZ |X\xc3Z|c09\xa9c\n\xc3XZXaY0 Y|\xa9baX \n0bb|\xc3Zbb\xa9Y|\xa9XX\xc399XY1ZaZXb\xa9c\xa9 a
+RES RES|1|100|OK|RES|24|100|Y9 \nY0%9\xc3Z% \n\n|0bb |c19\n%bZ |X\xc3Z|c09\xa9c\n\xc3XZXaY0 Y|\xa9baX \n0bb|\xc3Zbb\xa9Y|\xa9XX\xc399XY1ZaZXb\xa9c\xa9 a
+RED X|***
+RED RES|88|100|Z\xc31aXYZX\nXac%cY1|Z\xc3\xc39\n\xa9 |\xa90b\xc3|%bba\xc3bXcba0Xac|***|b\xa9 \n1\xa90bZaXca|1Z9\n19%\xc309Xac1|Y%\n1Y1\xc3Z\xa9\xc3\xc3a\nXXZ|ZXX  %1ZYa1a\xc3Z |1\xc3X\xc3 |X9XaZ1ab11Xa|\xa9\n\xa9\xa9\xa9%\nZ\xc39XX%9
+PIPE cmd=RES
+REQ RES|58|100
+RES RES|1|100|OK|RES|58|100
+RED TICKET|***
+PIPE cmd=RES
+REQ RES|66|100|YZ% 1%9YXYY Zc|c\xa91\xa9Xb|bbY\xa9a\xc3c0Y|ZZ1Yb |Z0\xa9%XX\xa9XcY\xa9Y|\nYY%\xc31\xc39\xa9ab0||\n0YZ\n1Y9Y0|Z|X09%a\xc3bb\xc3|%a\n%X|0b%Y|%aa0\xa9a\xc3a 1%a 0%\xc3|\xc3Z\xa9bcZ\xc3ZaX9ZbZ%bc\xa9a|9 X|1aX\nX%XZ%%\nbX9c\xc3Z|XY\xa9Z0Z |Z%0c% Z|X0c YZ|\xa9ZZZYXc1%9YZ0|%b0|\xc3X\xc3cZ
+RES RES|1|100|OK|RES|66|100|YZ% 1%9YXYY Zc|c\xa91\xa9Xb|bbY\xa9a\xc3c0Y|ZZ1Yb |Z0\xa9%XX\xa9XcY\xa9Y|\nYY%\xc31\xc39\xa9ab0||\n0YZ\n1Y9Y0|Z|X09%a\xc3bb\xc3|%a\n%X|0b%Y|%aa0\xa9a\xc3a 1%a 0%\xc3|\xc3Z\xa9bcZ\xc3ZaX9ZbZ%bc\xa9a|9 X|1aX\nX%XZ%%\nbX9c\xc3Z|XY\xa9Z0Z |Z%0c% Z|X0c YZ|\xa9ZZZYXc1%9YZ0|%b0|\xc3X\xc3cZ
+PIPE cmd=REGISTER
+REQ REGISTER|30|Xc |cZ%ca9aa0Z\xc31|***|X9Ya%%\n01Z|ZZ9|c9XX%\xa9Z|\xa9abb1Z91c\xa9Z\xc3\xa9Ya%|\n%%Y\xa9Z\n99\n1Y10\nc\n11|YZ%c\nX|c%0b \nZ\xc3Y00a\xa9a\xc3Y%%X| 1Z1\xc3b|\nc9caZ9\xc3|ZbZZ|a0c1bc|\nc\xa99aZ0|\xa9Z\nZcc\xa9b1\n%X\xc3\n|% \n9Z9  YX|\xa99Za  \xa9|b\xc3Ya\nZX%%\xc3c\xa99%9|Y|Xa\xa9ZXZbaXZY1\xc30\n|bX X0b\xc3\n1\xa990\n\xc30|%Y99%\xc3c90%bZa\xa9|Z Ya\nbc
+RES RES|1|100|OK|REGISTER|30|Xc |cZ%ca9aa0Z\xc31|X\xc31Z|X9Ya%%\n01Z|ZZ9|c9XX%\xa9Z|\xa9abb1Z91c\xa9Z\xc3\xa9Ya%|\n%%Y\xa9Z\n99\n1Y10\nc\n11|YZ%c\nX|c%0b \nZ\xc3Y00a\xa9a\xc3Y%%X| 1Z1\xc3b|\nc9caZ9\xc3|ZbZZ|a0c1bc|\nc\xa99aZ0|\xa9Z\nZcc\xa9b1\n%X\xc3\n|% \n9Z9  YX|\xa99Za  \xa9|b\xc3Ya\nZX%%\xc3c\xa99%9|Y|Xa\xa9ZXZbaXZY1\xc30\n|bX X0b\xc3\n1\xa990\n\xc30|%Y99%\xc3c90%bZa\xa9|Z Ya\nbc
+PIPE cmd=RES
+REQ RES|1|100|Yb|b 09\n0|a\nZ0\xa9 %09cY|ZXYa\n\xa9 \xa9Y \n \xa909\xa9 \xc3
+RES RES|1|100|OK|RES|1|100|Yb|b 09\n0|a\nZ0\xa9 %09cY|ZXYa\n\xa9 \xa9Y \n \xa909\xa9 \xc3
+PIPE cmd=PING
+REQ PING|56|b %%cc0Ycaa00Z\n1
+RES RES|1|100|OK|PING|56|b %%cc0Ycaa00Z\n1
+RED SEARCH|98|\xc3Z\xa9|ccc999 bbca\xa90%9
+RED RES|80|100|\n\xc3a1 |0Xa1%9a\xc3\ncc\xc3|\xa9\n1 Z \xa9X\xa9bX%\xc30|bX9 1X\xa9\n%
+PIPE cmd=PING
+REQ PING|48|ZbYc 9  9a9Y%1\n%%a b|YX|ca\nc0|a|Y\n1Y|\n\naYa|\xa9\n \xa9\nYZ||\xc399Z99a9bb||1%\xa9Y09a9YZ\xa9X|1Z\xc3|\nc\xa90c0\xc39\xa9|b\n9%|c\xa9Y9%\nY\n|\xc3cXZ|0a9Z \xc3\xa9XYbYX099Y 
+RES RES|1|100|OK|PING|48|ZbYc 9  9a9Y%1\n%%a b|YX|ca\nc0|a|Y\n1Y|\n\naYa|\xa9\n \xa9\nYZ||\xc399Z99a9bb||1%\xa9Y09a9YZ\xa9X|1Z\xc3|\nc\xa90c0\xc39\xa9|b\n9%|c\xa9Y9%\nY\n|\xc3cXZ|0a9Z \xc3\xa9XYbYX099Y 
+RED LOGIN|57|\xc3Yb\xc3\n1XX\xc3%1\n9||1c|c \n0\xc3caa| X0a\xa9\n\xc39 ZaZ|19a 1\n| Z |0| 90Zb\nYa\xc3|ab\xc3Z01|0 cXc0\xc31b\xa91|Y%\xa9%1Zc%1Y|%Z0Z|1aaX9b91Y\xc3%XYa%\xc3|0 9|b\n\n\xc3|\xc3Zc1Y|X1 YcbX 9XZ\xc3baX||%
+PIPE cmd=
+REQ |4|a|0YZ%b\nbb\xc3\xc30c0Xb9a|b1\xa9\xc3%%\xc3 a \xa9\xc39 YZ
+RES RES|1|100|OK||4|a|0YZ%b\nbb\xc3\xc30c0Xb9a|b1\xa9\xc3%%\xc3 a \xa9\xc39 YZ
+RED RES|40|100|1\xc390Y|XbY0\xc3Y0|\xa99\n\xa9 1  0c|01Y\xa99%b0c\xc309|Ya% YY00cX\xc39 X| YYZb\xc3% Xa\n\xc3
+RED TICKET|***
+PIPE cmd=RES
+REQ RES|9|100|aZ\xa9%ZX\xc30Z\xa9XaZ0Zab\n|Ya %YY\xa99\xa9Y\xa99cc|ZXY1\xc3 1 Z\xa999\xc3b0\n0c|Y00|  c\xc3\xa9Zbc\xc3Y\xc3Z a%bZb|\xa9X0Y\xa9 |\xa9ZcbYaY\xc3\n\xc3 \n%ZX|090|0bY\n |\xa9|Z%%90ZXa\xc39%\n00YX|aZX c%\xa91\xc3b0bc0b |9c\xa9c99X9aZ 9% \xc3%|b Y10X1 bX\xa9Z\xa9c|%|X11 %b \xa9X%  0%X11 \xc3| Y Z \n Z 1\na\nZ1X ||\xc3%Ya1X\nb \xc3XZ\xc3|b9 |Z\xc39a1\n0 Yb1\xa9|Y\xa90\nY\nZ1\n0b\xa9Z1aa
+RES RES|1|100|OK|RES|9|100|aZ\xa9%ZX\xc30Z\xa9XaZ0Zab\n|Ya %YY\xa99\xa9Y\xa99cc|ZXY1\xc3 1 Z\xa999\xc3b0\n0c|Y00|  c\xc3\xa9Zbc\xc3Y\xc3Z a%bZb|\xa9X0Y\xa9 |\xa9ZcbYaY\xc3\n\xc3 \n%ZX|090|0bY\n |\xa9|Z%%90ZXa\xc39%\n00YX|aZX c%\xa91\xc3b0bc0b |9c\xa9c99X9aZ 9% \xc3%|b Y10X1 bX\xa9Z\xa9c|%|X11 %b \xa9X%  0%X11 \xc3| Y Z \n Z 1\na\nZ1X ||\xc3%Ya1X\nb \xc3XZ\xc3|b9 |Z\xc39a1\n0 Yb1\xa9|Y\xa90\nY\nZ1\n0b\xa9Z1aa
+PIPE cmd=PING
+REQ PING|91|ac0c \xc3c1%Z|09c1\xc3YZaZZ0b\n|cY9|9Z% b1\nabY%|9 \xa9\xa9\n%ac%\xa9c9Z \xa99|a|\xa9\na\nc9\xa9\n\xc3 XXXZ\xa990|ab09\xc31c%Y%|X% b\xc30%|0Y1b9%X|cac101Y1\xc3%0\n|Y9bXac%\xa9aXZ X\nb\nYY|9bc9b1aY9|\xa9a%|bX\xc30Y %YZY Yc\xc3\xa9|\n9119Y1%910 \xa9\n%aaa
+RES RES|1|100|OK|PING|91|ac0c \xc3c1%Z|09c1\xc3YZaZZ0b\n|cY9|9Z% b1\nabY%|9 \xa9\xa9\n%ac%\xa9c9Z \xa99|a|\xa9\na\nc9\xa9\n\xc3 XXXZ\xa990|ab09\xc31c%Y%|X% b\xc30%|0Y1b9%X|cac101Y1\xc3%0\n|Y9bXac%\xa9aXZ X\nb\nYY|9bc9b1aY9|\xa9a%|bX\xc30Y %YZY Yc\xc3\xa9|\n9119Y1%910 \xa9\n%aaa
+PIPE cmd=SEARCH
+REQ SEARCH|63|c\nbcYa\xa9bZ\xc3Y0Z1a|\xa9bcZ\nb0%\n
+RES RES|1|100|OK|SEARCH|63|c\nbcYa\xa9bZ\xc3Y0Z1a|\xa9bcZ\nb0%\n
+RED |***
+RED LOGIN|***
+PIPE cmd=RES
+REQ RES|73|100|191  |0Yb\xc3b
+RES RES|1|100|OK|RES|73|100|191  |0Yb\xc3b
+PIPE cmd=RES
+REQ RES|1|100|\xa9\nY1c Y1b X c|%0\xa91\xa9c|0%%c Z1|\xa9\n1Xac9Xba|\n|b\nXY%\xc3a\xa9|9\xa9\xc3|b\xc31 bXa\n\xc3%|Y1ZXaYaZa\n|ZaZbZ\xa9 \xa91c 91\xa9 9YbZ|b\xa9\xc30c\xa9b\xa9XZ
+RES RES|1|100|OK|RES|1|100|\xa9\nY1c Y1b X c|%0\xa91\xa9c|0%%c Z1|\xa9\n1Xac9Xba|\n|b\nXY%\xc3a\xa9|9\xa9\xc3|b\xc31 bXa\n\xc3%|Y1ZXaYaZa\n|ZaZbZ\xa9 \xa91c 91\xa9 9YbZ|b\xa9\xc30c\xa9b\xa9XZ
+PIPE cmd=RES
+REQ RES|52|100|\xa9Y1X9XXZa Z|\xc3Z9 \n\xa9b\xa9YX%bZY0Z1|1\nY|\xc3c9\xa9Z| 0Y\n99aY9\xa9b9%10 \n\xc3b|1X01\n9\n\n9c|a bb\xc3c9Z\xc3\xa9\n|\n\xc39Yb\xc3c9c0X\n\ncZbZaa|\n% X|0a0Z10|\nb\xa9\n\nccac10Z\xc3  |Z\nbXZZZY\xc3c\xa9Xab\xc3Y\n Z|0 Y%0 YX\xa9% Z9a|\nbX c aa0|acYZ YY%9X\xc3aZZ|aaaa\xa9\xc3Z1 %09\xa90 \xa9%Y|X\xa9ZbaX \xc39\n\xc3
+RES RES|1|100|OK|RES|52|100|\xa9Y1X9XXZa Z|\xc3Z9 \n\xa9b\xa9YX%bZY0Z1|1\nY|\xc3c9\xa9Z| 0Y\n99aY9\xa9b9%10 \n\xc3b|1X01\n9\n\n9c|a bb\xc3c9Z\xc3\xa9\n|\n\xc39Yb\xc3c9c0X\n\ncZbZaa|\n% X|0a0Z10|\nb\xa9\n\nccac10Z\xc3  |Z\nbXZZZY\xc3c\xa9Xab\xc3Y\n Z|0 Y%0 YX\xa9% Z9a|\nbX c aa0|acYZ YY%9X\xc3aZZ|aaaa\xa9\xc3Z1 %09\xa90 \xa9%Y|X\xa9ZbaX \xc39\n\xc3
+PIPE cmd=RES
+REQ RES|15|100|\xa9Z\n9|%|b\xc30|1ZX \xa91Y\xa90X \xa9 1 |aY0bab1Ya9X% 0Zb
+RES RES|1|100|OK|RES|15|100|\xa9Z\n9|%|b\xc30|1ZX \xa91Y\xa90X \xa9 1 |aY0bab1Ya9X% 0Zb
+PIPE cmd=RES
+REQ RES|90|100|\xc3%Y|X\xc3ac cZZ\n|cY0||9|\xc3Yb0\n 9Y9bbba\xc3Z|0XZ\xa9c%aa%c9\xc3\n1%XYX|\n\xa9\xa91Xb\n9%Y19\xa90a\xc3Z%|%Xc\xc3aYaY|%b11ca9\xa90\xa9a\n\xa9Y\xc3|0Zcb  0\n|Y\nX0YY\n|a1cX10\xc309b9\xa9bXX 10|Xb\nYa\n\xa9%a9\xc3%\xc3bYa9\n|0X|||%XYb9|0a9%Xa%1 0b%0\xc3\xa9Y|XZ0XccX9X\xc3%\n\xc39c\xa9 |a\xa9 |
+RES RES|1|100|OK|RES|90|100|\xc3%Y|X\xc3ac cZZ\n|cY0||9|\xc3Yb0\n 9Y9bbba\xc3Z|0XZ\xa9c%aa%c9\xc3\n1%XYX|\n\xa9\xa91Xb\n9%Y19\xa90a\xc3Z%|%Xc\xc3aYaY|%b11ca9\xa90\xa9a\n\xa9Y\xc3|0Zcb  0\n|Y\nX0YY\n|a1cX10\xc309b9\xa9bXX 10|Xb\nYa\n\xa9%a9\xc3%\xc3bYa9\n|0X|||%XYb9|0a9%Xa%1 0b%0\xc3\xa9Y|XZ0XccX9X\xc3%\n\xc39c\xa9 |a\xa9 |
+PIPE cmd=RES
+REQ RES|92|100|X\xc3c\xc39Xb
+RES RES|1|100|OK|RES|92|100|X\xc3c\xc39Xb
+PIPE cmd=RES
+REQ RES|28|100|\n1|bZ1%\xa9X% X%\n\xc3 1\xc3\xc3X|Y01\xc3Z1ccbc|Ya\xc3XZXXa91bac9\xa9%9|X0aX991a%\xa9Y\xc3bcZaYY|YX90Xb1\xa9Y\n\nZc\n|9cbZ%b9\n\n%%|Y1X|X \xa9\nXc0\xa9\xa9XYb\xc390Y|Y\nZ\xa90%cZcX\nY\xc3a0|\xc3|\xc3a\xc3\xa9caXZ% \n|0%c9\xa9|1Z0\xa9a|X|1a|Zb Z\xc3Zb%1%Y9Y1|c|1\xc39|\xc3\n\xc3 a1\n\n1\xc3bZ\xa99b\nYc1|YX|%\xa999Z|XZY0Y|\xc3\xa9bZ \xc3
+RES RES|1|100|OK|RES|28|100|\n1|bZ1%\xa9X% X%\n\xc3 1\xc3\xc3X|Y01\xc3Z1ccbc|Ya\xc3XZXXa91bac9\xa9%9|X0aX991a%\xa9Y\xc3bcZaYY|YX90Xb1\xa9Y\n\nZc\n|9cbZ%b9\n\n%%|Y1X|X \xa9\nXc0\xa9\xa9XYb\xc390Y|Y\nZ\xa90%cZcX\nY\xc3a0|\xc3|\xc3a\xc3\xa9caXZ% \n|0%c9\xa9|1Z0\xa9a|X|1a|Zb Z\xc3Zb%1%Y9Y1|c|1\xc39|\xc3\n\xc3 a1\n\n1\xc3bZ\xa99b\nYc1|YX|%\xa999Z|XZY0Y|\xc3\xa9bZ \xc3
+PIPE cmd=X
+REQ X|84|9%\xa9Xb\n\n0aX%aY%b109||1%9ZX0\xa9c\xa9|%%bZa Y\xa91b0b%\xc30\n|
+RES RES|1|100|OK|X|84|9%\xa9Xb\n\n0aX%aY%b109||1%9ZX0\xa9c\xa9|%%bZa Y\xa91b0b%\xc30\n|
+PIPE cmd=RES
+REQ RES|92|100|\xa9Z0c9a\xa9ZYX 9%Y1|X c\n\nba99c\xc3%|\xc3101b\xa99XZ\xa99Y9b X |%\nYbX\xa9 c1c9\xa9cZX\n|\xc309\xc3\xa9090\nb|99\xc3XY\xc3|X YYY\xc31YZ%%\xa9\xa9%\n
+RES RES|1|100|OK|RES|92|100|\xa9Z0c9a\xa9ZYX 9%Y1|X c\n\nba99c\xc3%|\xc3101b\xa99XZ\xa99Y9b X |%\nYbX\xa9 c1c9\xa9cZX\n|\xc309\xc3\xa9090\nb|99\xc3XY\xc3|X YYY\xc31YZ%%\xa9\xa9%\n
+PIPE cmd=TICKET
+REQ TICKET|28|c9\xc3\n%1YY\nbaX\n|9b b\xa9%ac%X|b9\xc3Z
+RES RES|1|100|OK|TICKET|28|c9\xc3\n%1YY\nbaX\n|***|b9\xc3Z
+PIPE cmd=
+REQ |28|\nYa \xa9\xc3Ybc9\n1\n\xc3\n1YY Y|1 Z\xc3\xc3%XZ\nc\xc31b|0a bb1c X\xa9\na19bZ|\na 9 1%c9Xc|ZY|0||c\n\xa91Zb\xc3ac\xa9Y%|c9aX|0X1 Z\xa9|1cX\n9\xc3\n\n b \nY|ZZXYYc\xa9\nY \xc3\nb9|9Y\xa9c\xc30b9bcZZ\n |Xa\n9\xc3\xc3|\xc3Zc\xa9baY9 b%\nX1b0|a1|\xc31cXY1910\n00%9X bX|\xc3%XZ%\xc39Y\xa9Y\xa91ac\n\xa9c|b9%Z Z c%|ab10Z|\xc3\xa9XZYY00YcX\xa9|19\n\n Z1Yb|ac\n0%XZca%\xa9ZZ9Y \xa9
+RES RES|1|100|OK||28|\nYa \xa9\xc3Ybc9\n1\n\xc3\n1YY Y|1 Z\xc3\xc3%XZ\nc\xc31b|0a bb1c X\xa9\na19bZ|\na 9 1%c9Xc|ZY|0||c\n\xa91Zb\xc3ac\xa9Y%|c9aX|0X1 Z\xa9|1cX\n9\xc3\n\n b \nY|ZZXYYc\xa9\nY \xc3\nb9|9Y\xa9c\xc30b9bcZZ\n |Xa\n9\xc3\xc3|\xc3Zc\xa9baY9 b%\nX1b0|a1|\xc31cXY1910\n00%9X bX|\xc3%XZ%\xc39Y\xa9Y\xa91ac\n\xa9c|b9%Z Z c%|ab10Z|\xc3\xa9XZYY00YcX\xa9|19\n\n Z1Yb|ac\n0%XZca%\xa9ZZ9Y \xa9
+RED RES|3|100|YYbY9ZX\xc3%bc9Y\xc3 X|%\xc3Xaa9\n1bX%Y|XX1%\xa9Z1Y\xa9%ZX\xc3\xc3X\xa9  | \n 10X%bYY\xc3\xc3||1X\n\xc3bY\xc3||0\xc3Z\n0\xa9Zbb\xa9\xa9\xa9%X\xc3\n1a|\xa9Z 9X\n9\xa9X\xc3%\n1XY9 Z%%|b 9ZZa9YXb1Xc\xc3a|\xa91Y | 90c\n\xc3\xa9 0|%|Z100X0ZYb1%90Z|ZX%  Zbbc\xc30\xc3100Zc |\xc3\xa9 X9Zb%\xa9 1c Z\xc31\n\xa9| \xa9\xa9 YXc ZX |cZY a9b 1b\nZ\n %9
+RED PAY|***
+PIPE cmd=SEARCH
+REQ SEARCH|67|X\na\xc3Xc\xc3YbY\xc30Y19\xc3 |a0c  9bZ0b  Xa9|Z\nb90\xc3cXb%0b0|X11\xa9\n\xc3a \nX%a0\xc3\n%b|%1cZZ%Yb1\xa9ZZ\xa9|ZZc%\xa9X%YZY\na\nZ|cbXX%0Y\na\n|0YaZb%0 %Z\xa9Y0a9Z%Z\xa9|\xc3\xc3%X1\xa9 \xc3Y00\xc3%|11009\xc3Xbcb%\xa91X0Yb9\xc3|\nXZZ1 1a%00 %1\nb|bb  9aY0Y\xa9%c9| 1%%0900a
+RES RES|1|100|OK|SEARCH|67|X\na\xc3Xc\xc3YbY\xc30Y19\xc3 |a0c  9bZ0b  Xa9|Z\nb90\xc3cXb%0b0|X11\xa9\n\xc3a \nX%a0\xc3\n%b|%1cZZ%Yb1\xa9ZZ\xa9|ZZc%\xa9X%YZY\na\nZ|cbXX%0Y\na\n|0YaZb%0 %Z\xa9Y0a9Z%Z\xa9|\xc3\xc3%X1\xa9 \xc3Y00\xc3%|11009\xc3Xbcb%\xa91X0Yb9\xc3|\nXZZ1 1a%00 %1\nb|bb  9aY0Y\xa9%c9| 1%%0900a
+RED PING|64|\xa9c1Zbaa9YY0 0ba\xa9Y\nY
+RED TICKET|***
+RED LOGIN|62|\xc3c\n9\xa9X\n1Z%\xa9
+PIPE cmd=RES
+REQ RES|61|100|XYaY\xc3Y\xa9aa Y\xa9||Y\xa9\xa9Y\n0|\xc30%a\n%%0a%\nY|\xa9\xc3 |\nZ9Xc\xa9c\xa9%Z0 1\nZ9|\n1ZZ|X9\xc3c\xa9\nY\xa9XYYc%Z|\xc39c\n\xa9%Y\nb1\xa99cZ0|\xa9\xa9\xa9c\xa9bY Z1\xa9|9Z\xa90YZ 
+RES RES|1|100|OK|RES|61|100|XYaY\xc3Y\xa9aa Y\xa9||Y\xa9\xa9Y\n0|\xc30%a\n%%0a%\nY|\xa9\xc3 |\nZ9Xc\xa9c\xa9%Z0 1\nZ9|\n1ZZ|X9\xc3c\xa9\nY\xa9XYYc%Z|\xc39c\n\xa9%Y\nb1\xa99cZ0|\xa9\xa9\xa9c\xa9bY Z1\xa9|9Z\xa90YZ 
+RED RES|72|100
+RED RES|2|100||% Z0YcX|0\xc39%a%\xa9 Y||\xa91aXbZ\xa9\n\xa9cY\xc39% 0YZ|%\xc3a1b
+PIPE cmd=RES
+REQ RES|72|100|110aYab1cc\xc3|bZ\nZ0YYa\xa9Y%ca1|\xc3 XZba|0\xc3c1a \xa91%|Y\xc39ZYbZY|\xc39c\n9aY|0 \xc3 %cZ1a0%a0ca||9\xa9%\xa9%|9Z1Y\xc30Y|Y1caca\n0a\xc3|\xc3aab\xa9c1%X9 \n%|Z%Y9X\nc\nXX|c\xc3Y\xa9Zc\n\ncb\xc399Y1cXc\n|10\n1 0XXc\xc3Z\n1%  Z|X01YZ|\xc3\xa9Z\nZb\xc30|ZY\nc\na9cYc|%\xc3%Xc\nba |Ya Z\xc3X YYX%\xc3\xc3 %\xc3a\xc3|c0 Y 9\xa9Y\xa9|Y0%Xcb9cZab\xc3\xc3\n\xc3
+RES RES|1|100|OK|RES|72|100|110aYab1cc\xc3|bZ\nZ0YYa\xa9Y%ca1|\xc3 XZba|0\xc3c1a \xa91%|Y\xc39ZYbZY|\xc39c\n9aY|0 \xc3 %cZ1a0%a0ca||9\xa9%\xa9%|9Z1Y\xc30Y|Y1caca\n0a\xc3|\xc3aab\xa9c1%X9 \n%|Z%Y9X\nc\nXX|c\xc3Y\xa9Zc\n\ncb\xc399Y1cXc\n|10\n1 0XXc\xc3Z\n1%  Z|X01YZ|\xc3\xa9Z\nZb\xc30|ZY\nc\na9cYc|%\xc3%Xc\nba |Ya Z\xc3X YYX%\xc3\xc3 %\xc3a\xc3|c0 Y 9\xa9Y\xa9|Y0%Xcb9cZab\xc3\xc3\n\xc3
+PIPE cmd=RES
+REQ RES|4|100|9||X|01\xc39b\xa9 c9|%Zbb\n %\xa910Z\xc3b0a 0 |0Y\xc31c9\xc391a|Y\xa9%X0|0\xa9b\nc\xa9\xc3\xc3%1X\xa91b9\xc30a|\n0\xc3\xa9X\xc3\xc3cXb|abY\xc3%\xc3\n 9 a||0\nc\xc3Xc \xa9Y Z\xa9|Z ZX XZ\xa99bbZ\xc3Zb1|\xc3 Z%c\xa9\xc3bca||Xc|\n|\xa9a|c%\xc3\nXc\xa91a\xc31000|9\xc3Y1\xc3\xa9 0|
+RES RES|1|100|OK|RES|4|100|9||X|01\xc39b\xa9 c9|%Zbb\n %\xa910Z\xc3b0a 0 |0Y\xc31c9\xc391a|Y\xa9%X0|0\xa9b\nc\xa9\xc3\xc3%1X\xa91b9\xc30a|\n0\xc3\xa9X\xc3\xc3cXb|abY\xc3%\xc3\n 9 a||0\nc\xc3Xc \xa9Y Z\xa9|Z ZX XZ\xa99bbZ\xc3Zb1|\xc3 Z%c\xa9\xc3bca||Xc|\n|\xa9a|c%\xc3\nXc\xa91a\xc31000|9\xc3Y1\xc3\xa9 0|
+RED RES|13|100| YY\xa9\xc39Z \n\nYY0
+RED RESUME|86|***|a\xc30\xa991c\xa9Xc|\n\nb%\xc3b0\xc3\xa9 cc|ZYXY0Y%Y9 \nXX|0 9\nZ%cZX0\xc3\xa90|Ya\n\xa9 %\xa9X0Y%|1\n1abYc9ZYZZ\nY\nX |c1Y\n\xc3Z\xa990ac\nbZ\xc3Z|b0Z9\xa9Z bYc \xc31YY|1 YYX9\xa90\xc3X\n%0\xa90Y |bb9c\xc3ZZ| b\na0Y 
+RED TICKET|***
+RED X|***
+PIPE cmd=RES
+REQ RES|98|100|\ncaXX%10cZc1a0c\n\xa9|19\nc01a\n\xc3bb 10\xa90\xc3a\xc3|X\xa9ZcX\n1 0 \n\xc3Y\xc3X  |  c\nY YXb |Y\n%|Z9 \xc39 %|a|a01|cX\xc3X9aa\n00X|Xc9XZ%Zc%%a\xa9Yb1X0\xa9%|%9b\nYZ%9cX\xc3 \n9a\n\xa90|\xa9ca  ac\xa9\xc3 ||\xc30c\xa9cYc01%|X1\xa9a|b9Y1\n\xa9%\xc3\nX\xa9\xc3YX|1bYY%\xc3c %\xa9Y9b |\n \xa9%1\nX Z\n\xa9a\n9Y\nY|%9\n9\n\xc3\xa9Y\xa9Zb\xc310|ca\xc3\xa9\xa91\nY0baa0|9Z91X1c
+RES RES|1|100|OK|RES|98|100|\ncaXX%10cZc1a0c\n\xa9|19\nc01a\n\xc3bb 10\xa90\xc3a\xc3|X\xa9ZcX\n1 0 \n\xc3Y\xc3X  |  c\nY YXb |Y\n%|Z9 \xc39 %|a|a01|cX\xc3X9aa\n00X|Xc9XZ%Zc%%a\xa9Yb1X0\xa9%|%9b\nYZ%9cX\xc3 \n9a\n\xa90|\xa9ca  ac\xa9\xc3 ||\xc30c\xa9cYc01%|X1\xa9a|b9Y1\n\xa9%\xc3\nX\xa9\xc3YX|1bYY%\xc3c %\xa9Y9b |\n \xa9%1\nX Z\n\xa9a\n9Y\nY|%9\n9\n\xc3\xa9Y\xa9Zb\xc310|ca\xc3\xa9\xa91\nY0baa0|9Z91X1c
+PIPE cmd=RES
+REQ RES|91|100|\xc3\nZY|bYZX\n0bZ||ac%bZ\n\xc31\na\xc39%%Y|\n09Z\xa9%Yb%| 0Z\xa9%|\xc3 c\n1aXb\xc3 bX0a\xa9\xa9Y\xa9|%XX|0\n9YY\xa9\xa9\xa9\xc3 0aba1|Y cY\xc30   0 \nc\xa9\xa9aa|\xa9\xa90XY%%1\n\xc3Z\xa9aY
+RES RES|1|100|OK|RES|91|100|\xc3\nZY|bYZX\n0bZ||ac%bZ\n\xc31\na\xc39%%Y|\n09Z\xa9%Yb%| 0Z\xa9%|\xc3 c\n1aXb\xc3 bX0a\xa9\xa9Y\xa9|%XX|0\n9YY\xa9\xa9\xa9\xc3 0aba1|Y cY\xc30   0 \nc\xa9\xa9aa|\xa9\xa90XY%%1\n\xc3Z\xa9aY
+PIPE cmd=LOGIN
+REQ LOGIN|71|0ba\xa9\xa9\xa9ba0%\n%\n\n\xa9c|***||9Xb 0|\na\xc3Y9 11a91cX|a\n\n1b\n\nY1b1 Y Y0\xa9|0ab%\xc39 \xc3\xa9X09%Z|Yb99\nY\xc3aaX|c\xc39\xa9\xc3a\xa9%aa%\xa90
+RES RES|1|100|OK|LOGIN|71|0ba\xa9\xa9\xa9ba0%\n%\n\n\xa9c|***||9Xb 0|\na\xc3Y9 11a91cX|a\n\n1b\n\nY1b1 Y Y0\xa9|0ab%\xc39 \xc3\xa9X09%Z|Yb99\nY\xc3aaX|c\xc39\xa9\xc3a\xa9%aa%\xa90
+PIPE cmd=RES
+REQ RES|33|100|\xa9%bc1\xa9b1bZ9%YZYXZZ||\xa9bZc1%a9 1YX\n|1\xc3XYc9Y9|\xc3Zb\nZ%\xc39Y\xa9|Z%Y|ZaY%\xa9\xa9|X\xa9|X1\xc3\xa9%XZ|\xc3b0\xa911c1\n\xc3|XYcZa\n\xa9bc9Y %ZY\xa91|\xa9Z|\n||01\xa90
+RES RES|1|100|OK|RES|33|100|\xa9%bc1\xa9b1bZ9%YZYXZZ||\xa9bZc1%a9 1YX\n|1\xc3XYc9Y9|\xc3Zb\nZ%\xc39Y\xa9|Z%Y|ZaY%\xa9\xa9|X\xa9|X1\xc3\xa9%XZ|\xc3b0\xa911c1\n\xc3|XYcZa\n\xa9bc9Y %ZY\xa91|\xa9Z|\n||01\xa90
+PIPE cmd=RES
+REQ RES|24|100|YX19\n0Xc\xc3\xc3Y\xa9\xa91cYY|\n1Zbc\xa9|\xa9  9%b\xa9b\xa9\xc39b\n09|\xa9\nXbYZ19
+RES RES|1|100|OK|RES|24|100|YX19\n0Xc\xc3\xc3Y\xa9\xa91cYY|\n1Zbc\xa9|\xa9  9%b\xa9b\xa9\xc39b\n09|\xa9\nXbYZ19
+RED X|***
+RED RES|47|100|09\xc3| Y\xa91\xc3bXbZZYY\naY|0\xa9\xa9910\n\xc3Yb\xc3 |a1ZYa0aZc%XYcXbXc|\xa9\xc3\xa9\xa9X0\n||c 0|bXbZ90 \xc3a||1cXbbZ%0\xc30\nbZZ\n0|1b|YZ1YYY1\n9 9c \xc31|\nY0YbYZXa
+PIPE cmd=RES
+REQ RES|64|100|c1c\xa9c|\nZ10X\xc3|0a|%Y\xc3X\xc31cZ1|\xa90 %9aa\xa9\n\nc\nc |YXZ|Yc\xa9|\xc3\xc3\n b\n09%caZZbbbc%Y| %Z\xc30||YYZc |\xc3X\xc3|\n\xc3cb|acbbX\xc3\xc3\xc3a9|\xa9\n1%X|bbYc\xa9c1% Y9%bX0c
+RES RES|1|100|OK|RES|64|100|c1c\xa9c|\nZ10X\xc3|0a|%Y\xc3X\xc31cZ1|\xa90 %9aa\xa9\n\nc\nc |YXZ|Yc\xa9|\xc3\xc3\n b\n09%caZZbbbc%Y| %Z\xc30||YYZc |\xc3X\xc3|\n\xc3cb|acbbX\xc3\xc3\xc3a9|\xa9\n1%X|bbYc\xa9c1% Y9%bX0c
+PIPE cmd=RES
+REQ RES|45|100|\xa9ZZZ1a1\xa9X91a\n\xc3 |ZZ\n09ZY\xa91%| %\nbbb9|Y|Z\xa9%%1Z9b\xa9X9%\xa901\xa9|a\n0Zc0\xa90Z % 9%Z\xa9
+RES RES|1|100|OK|RES|45|100|\xa9ZZZ1a1\xa9X91a\n\xc3 |ZZ\n09ZY\xa91%| %\nbbb9|Y|Z\xa9%%1Z9b\xa9X9%\xa901\xa9|a\n0Zc0\xa90Z % 9%Z\xa9
+RED RES|9|100|  X|\xa9YZ9\xc3|99\xa91\n1aa\xa911\xa9a\n|\xc3Y0X\n9%\xc3\n aX|%\xc3|||cX%XZ1YZc|\xc3ZZXY9\nX9%\n%YcX|a\xc31c1a  \xc3Z9\xa9\n%cY\xa9X
+PIPE cmd=RES
+REQ RES|71|100|aY 1b9\xc3cYX\xa91X1%b|Z0\n9XYbcaa1  Ya\xa91\xc3|%a90X\xc3|Y\xc3 \nZ0|Z\xc3ZY\n101|YX0b\xc3Y9ba\xc39\n\xa9b|  YY\nbXX0|\xa9X\xa91ca0\xa9\na9ab\nb\xc3Y|a\xc3 %901Z0%Zb| bcY%\xc31\n\xc3a Z\xc300b| |aZ0  b%Za\xa9\xa9b|Y|aac\xc3\xc3cY9YX\xa919bZ   |9\n1\xa9\xc3YcZ\xc301Ya0 aX a|10\nYaYa %01Z1\n|\n\n|b\xa9|\xc3\xa9\xc3X|\nY%%X%XXa0b90\n\xc3aX9Y|\na0X\n\xa9 |1c%X1 \xc3|1cb
+RES RES|1|100|OK|RES|71|100|aY 1b9\xc3cYX\xa91X1%b|Z0\n9XYbcaa1  Ya\xa91\xc3|%a90X\xc3|Y\xc3 \nZ0|Z\xc3ZY\n101|YX0b\xc3Y9ba\xc39\n\xa9b|  YY\nbXX0|\xa9X\xa91ca0\xa9\na9ab\nb\xc3Y|a\xc3 %901Z0%Zb| bcY%\xc31\n\xc3a Z\xc300b| |aZ0  b%Za\xa9\xa9b|Y|aac\xc3\xc3cY9YX\xa919bZ   |9\n1\xa9\xc3YcZ\xc301Ya0 aX a|10\nYaYa %01Z1\n|\n\n|b\xa9|\xc3\xa9\xc3X|\nY%%X%XXa0b90\n\xc3aX9Y|\na0X\n\xa9 |1c%X1 \xc3|1cb
+RED RESUME|***
+RED RES|65|100|0X0%XYZZ\xa91\xa9aY\xa9%\n0||\xa9aZY9\n990 |ba0a9 1ZbYXc%
+PIPE cmd=PAY
+REQ PAY|84|\xa9\xc3\xa9 \n|bcY1Z1\xc3 1cbY1 %\xc3|X199Y9a\n\n|1Y0Y 9X\n\nb%Y0c9aYa|Yc11\n%9Y1Y|\xa91%1Zc\xa9 \xa9XZbX\nXY\xa9|c0c\nc\xc319cX|1|a%%a|YXa\xa9X%\nc\xc3YYbZ%Y%X\n\xa9|Xaa |aZX9c\xa9Z\xa9Zb cc9b\xc3cZ\xa9|b9\xc3
+RES RES|1|100|OK|***|84|\xa9\xc3\xa9 \n|bcY1Z1\xc3 1cbY1 %\xc3|X199Y9a\n\n|1Y0Y 9X\n\nb%Y0c9aYa|Yc11\n%9Y1Y|\xa91%1Zc\xa9 \xa9XZbX\nXY\xa9|c0c\nc\xc319cX|1|a%%a|YXa\xa9X%\nc\xc3YYbZ%Y%X\n\xa9|Xaa |aZX9c\xa9Z\xa9Zb cc9b\xc3cZ\xa9|b9\xc3
+PIPE cmd=REGISTER
+REQ REGISTER|22|c1bX\xa9\xc3%aX
+RES RES|1|100|OK|REGISTER|22|c1bX\xa9\xc3%aX
+PIPE cmd=LOGIN
+REQ LOGIN|51|\xa9b990Z%Y\xc3%% Y9  |***||cY\n\xc3\xa90Y0XY  1|Y\xc3Y 9\xa9|%bXYcY%\xa91\xa9ca9%|a0\nZa9|091b%10Z\xc3%9 XYbZ\nc|YZ0aX\xa9cYba\nX%0\n|\xc3Y\n%9|9|0\xa9a\nX\xc30 Y%0
+RES RES|1|100|OK|LOGIN|51|\xa9b990Z%Y\xc3%% Y9  |***||cY\n\xc3\xa90Y0XY  1|Y\xc3Y 9\xa9|%bXYcY%\xa91\xa9ca9%|a0\nZa9|091b%10Z\xc3%9 XYbZ\nc|YZ0aX\xa9cYba\nX%0\n|\xc3Y\n%9|9|0\xa9a\nX\xc30 Y%0
+PIPE cmd=LOGIN
+REQ LOGIN|43|Zbcc9\xc3c\xc31aZ09\xa9|***|Y|c9|Z
+RES RES|1|100|OK|LOGIN|43|Zbcc9\xc3c\xc31aZ09\xa9|***|Y|c9|Z
+PIPE cmd=RESUME
+REQ RESUME|24|***|\xa99Y%X ca%|991ac\n01|c0\n1bbZ cX1\xc31YY1b|\n\nXaXYX0\xc399YXZXbca|0\xc31ZZ\xc3\xc3||%0\n9a
+RES RES|1|100|OK|RESUME|24|ZX%19b%bY%%Z|***|991ac\n01|c0\n1bbZ cX1\xc31YY1b|\n\nXaXYX0\xc399YXZXbca|0\xc31ZZ\xc3\xc3||%0\n9a
+PIPE cmd=
+REQ |78|ZY1ZZ%1%\xa9
+RES RES|1|100|OK||78|ZY1ZZ%1%\xa9
+PIPE cmd=PAY
+REQ PAY|30
+RES RES|1|100|OK|***|30
+RED REGISTER|***
+RED |48|Y|YY% % 0
+PIPE cmd=RES
+REQ RES|49|100|\xa9b\xc3 9Y 1Z1%|a|X\n\xa9b%\xc31X\xa9  Z0\xc39c|a0cac\xa9\n\n0\xc3|\nXbb%9| a90cb%X |%a9b |%Y\n %1\n|\n%a%a\nXbY09c\xa9\n1| |c%0%Y9cc b99ba
+RES RES|1|100|OK|RES|49|100|\xa9b\xc3 9Y 1Z1%|a|X\n\xa9b%\xc31X\xa9  Z0\xc39c|a0cac\xa9\n\n0\xc3|\nXbb%9| a90cb%X |%a9b |%Y\n %1\n|\n%a%a\nXbY09c\xa9\n1| |c%0%Y9cc b99ba
+PIPE cmd=RES
+REQ RES|10|100|%Y\xa9%10|b\n|\xa9a1|XX\xa9Xcaa9ca1|0cY%\xc3\xc3 9\xc3  b ZZb11
+RES RES|1|100|OK|RES|10|100|%Y\xa9%10|b\n|\xa9a1|XX\xa9Xcaa9ca1|0cY%\xc3\xc3 9\xc3  b ZZb11
+PIPE cmd=RESUME
+REQ RESUME|50|***|\nX%c\nZZ%a|\xc3 Y\xc3ca\n1bYc\n%Z|%1\na\n%\nX\ncc1\n\n a91b|Y9\nbbcX\xc3|c|19X90c\xa9X||b%9XX  1|ac  \n aYZ0ZY0\xc3|%%a1||cc\n \nZ \xa9YYa9Z\xc399|b9ba\xc3Y9%ba1\xc3\xc3 \xa9c9|aY Y\xc3||c\xc3cc a\xc3X c||9\n\xc3c\xa9ZZX9\xc3|\xc3%9Z%|a\xc301Z9XY0a1
+RES RES|1|100|OK|RESUME|50|\xc3\xc30a%0\xc3|***|\xc3 Y\xc3ca\n1bYc\n%Z|%1\na\n%\nX\ncc1\n\n a91b|Y9\nbbcX\xc3|c|19X90c\xa9X||b%9XX  1|ac  \n aYZ0ZY0\xc3|%%a1||cc\n \nZ \xa9YYa9Z\xc399|b9ba\xc3Y9%ba1\xc3\xc3 \xa9c9|aY Y\xc3||c\xc3cc a\xc3X c||9\n\xc3c\xa9ZZX9\xc3|\xc3%9Z%|a\xc301Z9XY0a1
+PIPE cmd=TICKET
+REQ TICKET|25|\xa9bX\xa9a\xa9X01abcc|\n\n\xa9c\xc3Z00\xc3|Y\n1X\xc39bc1\xc3
+RES RES|1|100|OK|TICKET|25|\xa9bX\xa9a\xa9X01abcc|***|Y\n1X\xc39bc1\xc3
+PIPE cmd=PING
+REQ PING|31|Y%c\n 1\xc3|Zca|Y1\xc3
+RES RES|1|100|OK|PING|31|Y%c\n 1\xc3|Zca|Y1\xc3
+PIPE cmd=RES
+REQ RES|67|100|0Zc0| a\na\xc3\xc3%b%11X
+RES RES|1|100|OK|RES|67|100|0Zc0| a\na\xc3\xc3%b%11X
+PIPE cmd=TICKET
+REQ TICKET|56|Y\xa9\nZ|%% 1 01|c\n\xa9|c1\xa9|9\nX9Z11Zc\n\xc3|1cY9 \n|Z\xc3X9XYc ZY99\nc\xa9 |\n\xc3Z9\xa99\nc9aXZ9XZY%\xc3|X10YZcc 9|0\xa9X\n YaZ9\n bZ|\xa90X00Y1 a\xa9 ZcZa|b \xa99Z\n0001XY|\n\xc3aa%|0X1
+RES RES|1|100|OK|TICKET|56|Y\xa9\nZ|***|c\n\xa9|c1\xa9|9\nX9Z11Zc\n\xc3|1cY9 \n|Z\xc3X9XYc ZY99\nc\xa9 |\n\xc3Z9\xa99\nc9aXZ9XZY%\xc3|X10YZcc 9|0\xa9X\n YaZ9\n bZ|\xa90X00Y1 a\xa9 ZcZa|b \xa99Z\n0001XY|\n\xc3aa%|0X1
+RED RES|63|100|Zb Xa%c0|9bX\xa90cc\xc3Yb|Y|bX\nY%|\xc3%%\n%c0cY YbY c|\xc3b\xa9 ZaY1c\xc311| a|\n0%\xc3Y0\xc319|%% %0cYaXZX0Z%|\n \n|1 \xc3a| 
+RED LOGIN|52|\xa9%00X|***|%||0\xc3\xc3c\xc30XYc|X|0a \nX00\xa9%0b\xc3\xa9|\xa990
+RED PAY|***
+RED RESUME|***
+PIPE cmd=RES
+REQ RES|42|100|9Z \xa9\n\xa9 \xa91bZb\xc3%Y\xa9X1| 0X\xc3\xc30\xa9ZZ9%Z9ZY90\nac|0\xa90b9\xc3ZY\n%Y Y0Y|%bZYa\xa9\xc3a|0Xc0|\xa99%c%a\xa9Z1ZXcc|Z9\xc3\n%|b\xa9 a1%1\xa9| 1Zc9b1bcX9 \xa9cbaYc|Y\xa9ZYb a %9|\xa9Y %Z1c%9
+RES RES|1|100|OK|RES|42|100|9Z \xa9\n\xa9 \xa91bZb\xc3%Y\xa9X1| 0X\xc3\xc30\xa9ZZ9%Z9ZY90\nac|0\xa90b9\xc3ZY\n%Y Y0Y|%bZYa\xa9\xc3a|0Xc0|\xa99%c%a\xa9Z1ZXcc|Z9\xc3\n%|b\xa9 a1%1\xa9| 1Zc9b1bcX9 \xa9cbaYc|Y\xa9ZYb a %9|\xa9Y %Z1c%9
+RED RES|8|100
+RED TICKET|***
+RED |***
+RED BOOK|***
+RED LOGIN|***
+RED LOGIN|***
+RED TICKET|***
+PIPE cmd=RES
+REQ RES|85|100|\xc3\xa9X\n\xc3|%\xc3\xa90Y|bcX%Y00\xc31\xc3%b|bY%|9c|9\xa9 c\xc3c \nYaX\xa9\nZYb|X aa|a\n1b\n\n 0b|\n\n\n0bb%091|bb0\xa91c%a\n\n\xc3cZ\xa9\xa9|00b\xc3c\ncb%XZcb\xa9\nacZb
+RES RES|1|100|OK|RES|85|100|\xc3\xa9X\n\xc3|%\xc3\xa90Y|bcX%Y00\xc31\xc3%b|bY%|9c|9\xa9 c\xc3c \nYaX\xa9\nZYb|X aa|a\n1b\n\n 0b|\n\n\n0bb%091|bb0\xa91c%a\n\n\xc3cZ\xa9\xa9|00b\xc3c\ncb%XZcb\xa9\nacZb
+RED LOGIN|***
+RED RES|43|100
+RED BOOK|***
+RED PING|***
+PIPE cmd=RES
+REQ RES|55|100|1a0X1b c1\xc390\xc3|\n\xc3 b|X\xa9%Z0|ZYZa01| c%1 0\xc3X\ncb\n|9b\nc1|Y\nb0 bX\xc3Y|b1b0Za9 1a\n\xa9\xa9\xa9a\xa9b\xa9Y||YXX|\nZ01Y%0ZcY|1\xa9% a\xa9X91X1|Z \xc3\xa900\n\xa9XX
+RES RES|1|100|OK|RES|55|100|1a0X1b c1\xc390\xc3|\n\xc3 b|X\xa9%Z0|ZYZa01| c%1 0\xc3X\ncb\n|9b\nc1|Y\nb0 bX\xc3Y|b1b0Za9 1a\n\xa9\xa9\xa9a\xa9b\xa9Y||YXX|\nZ01Y%0ZcY|1\xa9% a\xa9X91X1|Z \xc3\xa900\n\xa9XX
+RED REGISTER|***
+RED RES|60|100|Xba9\xa9XXZ\xc39% |a c10\xa9bX|%b0 %9\na1Y\nZ0\xc3X\xc3%|\xa9 %1\xc3\nbaZ %b a|b%1%|aXa\xc3Z\xa9cZ9Ya%\xc3% 0|Yc0Y01c\n\xa9Yac%1| 9ac0c%1Xb\n900|%Y\xc3|aa09\xc3Z\n
+PIPE cmd=SEARCH
+REQ SEARCH|12|\n0%a1Z%0\xc3a|9\xa9|b%c1Y%Y0bbY9|Y 9Xaa90Xac\xc3aZ\xa9a|X\xa9cX|0\xa9\n aXX0%1\xa9\xa9Yabb|\xa9cba%\xa9\n\xa9\xa9\xc3X\xa91|\xa99\xa91\xa9\na9\xa9a|c90\n\xc3YccX \xc30|a9\xa90bXX|Zb1aacc|%09\n\na1X\xc3c9%Y\xa9c|\n9%|\ncYc
+RES RES|1|100|OK|SEARCH|12|\n0%a1Z%0\xc3a|9\xa9|b%c1Y%Y0bbY9|Y 9Xaa90Xac\xc3aZ\xa9a|X\xa9cX|0\xa9\n aXX0%1\xa9\xa9Yabb|\xa9cba%\xa9\n\xa9\xa9\xc3X\xa91|\xa99\xa91\xa9\na9\xa9a|c90\n\xc3YccX \xc30|a9\xa90bXX|Zb1aacc|%09\n\na1X\xc3c9%Y\xa9c|\n9%|\ncYc
+RED BOOK|1|\xc30\nY\xc3| \xa9%cXXaYY1%1\n%Y|\xa99\xc3\xc3 abY1b1%%0 0a1a9|Z\xa9\xa9bcZ900|1\xc3Z\xa9c9c\xc3|Yc|\n1|***|\xa99Y90YZb%ZcXb%c|aXX0\xa9\xc39a\nX%c%| \n0bX |Y\n|***|9 b011\xc3Z1%9Y |Y 9  ac b|\xa9%\xa9 \xc3 |\n 1Yc\xa9\xc39X
+RED RES|79|100|0Z\xc3%|\xc3cc90 09XcbX1\n\nX9|
+RED REGISTER|***
+RED |***
+PIPE cmd=RESUME
+REQ RESUME|28|***|\xc3X\xc3\n%b%1X\xc3bb%c\nZb9|b \xa9\xa9Z9ZZ%YX%|cXa91%0bb\xc3a\xa9090\xc3X|Yc0Y\nX|b|Z\xa9\n9\n0\xa9\nbX%b1\xa9| %%\xa9X9%a\xa9b\xc3b1|ZX\nZXb9\xc3c|0Y%ab\n \n\na\n|0Y9\ncbY\n09aacb|cc\xa9%0
+RES RES|1|100|OK|RESUME|28|b\xc3ccZ9Z1\n1%0XX\xa9YY|***|b \xa9\xa9Z9ZZ%YX%|cXa91%0bb\xc3a\xa9090\xc3X|Yc0Y\nX|b|Z\xa9\n9\n0\xa9\nbX%b1\xa9| %%\xa9X9%a\xa9b\xc3b1|ZX\nZXb9\xc3c|0Y%ab\n \n\na\n|0Y9\ncbY\n09aacb|cc\xa9%0
+RED BOOK|87|09Y\xc3YZXa|9\xc31a\xa9XZ\xc3Y%aYbb
+PIPE cmd=RES
+REQ RES|68|100|% 0Y0ac19| Y|\xc31cZ\naY9aYY%099%b|b|1\xc3\ncZ\n%1X1Y\n9|ba| c90% c Z %YZX|9\xc3aY%a\n\xa9\xa9a|aaY0\xc3c\xa9b\nZ99\n \xc3Xa0Y|\xc31b\n|9Z\xa9XX\n\xa9Z1|\naX90\xa9Y11\xa9c|9%%\xa9b Y90XZ|b| 0bcc\xc3\xa9\n\xa9Zb1\n\xc3bb|X \xc3bcbY19X bXb\n09 |Z\xa9ZXb\xc3X%9
+RES RES|1|100|OK|RES|68|100|% 0Y0ac19| Y|\xc31cZ\naY9aYY%099%b|b|1\xc3\ncZ\n%1X1Y\n9|ba| c90% c Z %YZX|9\xc3aY%a\n\xa9\xa9a|aaY0\xc3c\xa9b\nZ99\n \xc3Xa0Y|\xc31b\n|9Z\xa9XX\n\xa9Z1|\naX90\xa9Y11\xa9c|9%%\xa9b Y90XZ|b| 0bcc\xc3\xa9\n\xa9Zb1\n\xc3bb|X \xc3bcbY19X bXb\n09 |Z\xa9ZXb\xc3X%9
+PIPE cmd=RES
+REQ RES|49|100|ZcaZZ|Z% 0\xa9X\xc3bYa| \xc3XcZ0\n1Z\n0%\xc30YcX %\n|9Z\xc3cbab\nY|ca09\xa9Y %cXb\xa99|9XY0Z|\xa9Z0\xc31b9X |aXa\xa9X%09\n\xa9 9  %aY |\xa9Z bbY\xa9|YZaa|\xa9\n11Z\n9b0 \xa9|c\xa99\xa9||\xa910\nba\xc3%9a%9Z\xc3
+RES RES|1|100|OK|RES|49|100|ZcaZZ|Z% 0\xa9X\xc3bYa| \xc3XcZ0\n1Z\n0%\xc30YcX %\n|9Z\xc3cbab\nY|ca09\xa9Y %cXb\xa99|9XY0Z|\xa9Z0\xc31b9X |aXa\xa9X%09\n\xa9 9  %aY |\xa9Z bbY\xa9|YZaa|\xa9\n11Z\n9b0 \xa9|c\xa99\xa9||\xa910\nba\xc3%9a%9Z\xc3
+RED REGISTER|***
+PIPE cmd=BOOK
+REQ BOOK|99| |a1\xc3\xc3ZZ\xc391\n%b1|a|b\xa9Y0 |ca\nZ19a%X\nc  aZ  |0c90Y\xa9% Y\xa91\n|%\xc3 \n\nX\xa9%Zc  cX%XY\xa9|***|9|c\nX\xa9Zb|XZ1aZ 1X%|Y\xc3\xc301Y|***
+RES RES|1|100|OK|BOOK|99| |a1\xc3\xc3ZZ\xc391\n%b1|a|b\xa9Y0 |ca\nZ19a%X\nc  aZ  |0c90Y\xa9% Y\xa91\n|%\xc3 \n\nX\xa9%Zc  cX%XY\xa9|b9Y9|9|c\nX\xa9Zb|XZ1aZ 1X%|Y\xc3\xc301Y|c\xa9\xa9ca\xa99
+PIPE cmd=
+REQ |10|Y|1XZ00\xc3bXa\xa9Y1 %\xc3Z|ZZ9|1b\xa9\xa9X0bc0c\xc3XZ|00%\xa9bXZ009%0\xc30c%\xa9aX||Z 9| \xa9Xa99\xc3ZY1\xa9|0c\xa9%0Zbbabc%acZX| X\n\xc3\nZY1\xc3a\xc3Y|1Z\xa909aXX09\xa9|\xa9%X  0 a9Z|Z\xc3\xc30Z|aY\n0aX\xc3Ya%b0 0YbXX|\nbZ9%Z%\xc3bYY%\n\xa9%c|Z%\nb91|Ya1%9\n\xc3| 0 Y\xa9%\xc3X%|aZ\xa99ZbY\n|%b\xc3\xa9c\xa99Z9%\n0Zb
+RES RES|1|100|OK||10|Y|1XZ00\xc3bXa\xa9Y1 %\xc3Z|ZZ9|1b\xa9\xa9X0bc0c\xc3XZ|00%\xa9bXZ009%0\xc30c%\xa9aX||Z 9| \xa9Xa99\xc3ZY1\xa9|0c\xa9%0Zbbabc%acZX| X\n\xc3\nZY1\xc3a\xc3Y|1Z\xa909aXX09\xa9|\xa9%X  0 a9Z|Z\xc3\xc30Z|aY\n0aX\xc3Ya%b0 0YbXX|\nbZ9%Z%\xc3bYY%\n\xa9%c|Z%\nb91|Ya1%9\n\xc3| 0 Y\xa9%\xc3X%|aZ\xa99ZbY\n|%b\xc3\xa9c\xa99Z9%\n0Zb
+RED RES|64|100|\xc31Z\xc3Z9 Z\nZc|\n9Y9Za\xa9\xa90\xc3b|\xc3Y\nY\na 9Ya\nc0Z bX\n|9%9\xc30\n\n9bbc\n0||1  bXY\xa90c|0XZ% c0Yc%9ca0a%0\nb|\xc31b9bb\xa991 bc\xa9X|\n000\n\xa9c\xc3Y9%XXc0\xc3Z1a9||\xc3|\nY\n|%9 0 9
+RED RES|8|100|1\xc3c%\xa9\xa9 bYcX11Y X\n| X9  a9b1  aY0Zb|cbX\xa9c\xa9% 91 |a9%ca\xc3cbX001\xa9|***|b9cZ110b\xa9Zc|%%Z% 0bY\n9Y\na|0%ZXY\nbaYcb0%Z| YaY9ba109c19|YXa\na9| \xc3%9\xc3%%09a\xa9 c1b\n|  \xa9|\n%%% 0cXa1XXcb|\xa9\ncb\xa9\xc3%00 X1XY\xa9||c
+PIPE cmd=TICKET
+REQ TICKET|22|\xa9ZcZ|019\xc3\xa9Y1\n0\n\xc39|1ZXZ%\nY1c0\n|b\xa9a 01YZXZ%10bZ0|Za 0c1|\nX1|\xa9Z%Z b\na\xc3\n9c|bc\xa9Z\xa9X\n|99aY%c|Xa00aX%\n||X\xc30cc|Z1X\xa9\xa9b\xc39c%9 0b0 ||%\xa9\xa991Y1|Zb%%\nY\n109Y\xc3aX0
+RES RES|1|100|OK|TICKET|22|\xa9ZcZ|***|1ZXZ%\nY1c0\n|b\xa9a 01YZXZ%10bZ0|Za 0c1|\nX1|\xa9Z%Z b\na\xc3\n9c|bc\xa9Z\xa9X\n|99aY%c|Xa00aX%\n||X\xc30cc|Z1X\xa9\xa9b\xc39c%9 0b0 ||%\xa9\xa991Y1|Zb%%\nY\n109Y\xc3aX0
+PIPE cmd=RES
+REQ RES|8|100| 0Y0|Y11b0Y\xa9\xa9X|Y0\xa9a9c Y \nb|9%\xa9cbYc\xa9ZX1XbX9\xa9\nc9|%0b\n\n\xc3%0 0X \xa9 \xc310\nY|\xc3XYb90Z%\xc3Y|XZ\n11\xc3aZ9\xc3Z|9\xc3\xc3|01cX9%\xa9X9\xc3b9c0| |X  c01%\xa991\xa90a0 |a%a09cb ZaZc| b1X%c9%9\xa9\xc3 ||Za%c%YXcXZ|Z1a0\xa9%c\xc3c9\n\xa9Y|\xc3Y0|c 
+RES RES|1|100|OK|RES|8|100| 0Y0|Y11b0Y\xa9\xa9X|Y0\xa9a9c Y \nb|9%\xa9cbYc\xa9ZX1XbX9\xa9\nc9|%0b\n\n\xc3%0 0X \xa9 \xc310\nY|\xc3XYb90Z%\xc3Y|XZ\n11\xc3aZ9\xc3Z|9\xc3\xc3|01cX9%\xa9X9\xc3b9c0| |X  c01%\xa991\xa90a0 |a%a09cb ZaZc| b1X%c9%9\xa9\xc3 ||Za%c%YXcXZ|Z1a0\xa9%c\xc3c9\n\xa9Y|\xc3Y0|c 
+PIPE cmd=
+REQ |53|0c1%cb\nX10|9\nZ\xa9\xa9c\n0\n% Z9 Y%XX|%\xa9%0a\nY\na\xc3911|\xc31ca\n|9Ya\nZa\nb1b Z0cZ|\nb|0 1\xc3|Xb\xc3%\n\xa9 \xc3aa \na | \xc3\xc3|a\xc39Ya\xc3\xc3Zb b|\xc3cc1Xb \n
+RES RES|1|100|OK||53|0c1%cb\nX10|9\nZ\xa9\xa9c\n0\n% Z9 Y%XX|%\xa9%0a\nY\na\xc3911|\xc31ca\n|9Ya\nZa\nb1b Z0cZ|\nb|0 1\xc3|Xb\xc3%\n\xa9 \xc3aa \na | \xc3\xc3|a\xc39Ya\xc3\xc3Zb b|\xc3cc1Xb \n
+RED SEARCH|***
+PIPE cmd=RES
+REQ RES|61|100|| Yc0 bc9%Z99a|\n\xa9c\xa9YY9%0 \nX10ZX9X|10c0aa||\xc3 Z9\xc3Zbc%\nY\n %c1 Y|XZ|\n\xa9Y9\xa90\nc1%|\xc39\nbY %0 b \xa9|Z%Z%0Z%%9Zc\xa9|c\xc3\nc9XZ\xc3|1\nZ\xc39\nab\xc3%11cZ%\xc3|1c|0|1b1a1\nY\xa9\xc39|%0a|X0aaY19\xa9\xc3\xc3%199a X||Zb%bc\na\n\xc3XXa0|%Y c\xc3abZ0X9 b\xa9\xa9\xa9\n|Y b\n0a\n%X\n\n\n c\xa99
+RES RES|1|100|OK|RES|61|100|| Yc0 bc9%Z99a|\n\xa9c\xa9YY9%0 \nX10ZX9X|10c0aa||\xc3 Z9\xc3Zbc%\nY\n %c1 Y|XZ|\n\xa9Y9\xa90\nc1%|\xc39\nbY %0 b \xa9|Z%Z%0Z%%9Zc\xa9|c\xc3\nc9XZ\xc3|1\nZ\xc39\nab\xc3%11cZ%\xc3|1c|0|1b1a1\nY\xa9\xc39|%0a|X0aaY19\xa9\xc3\xc3%199a X||Zb%bc\na\n\xc3XXa0|%Y c\xc3abZ0X9 b\xa9\xa9\xa9\n|Y b\n0a\n%X\n\n\n c\xa99
+RED X|25|a%\xc3b19|%0Y%cZab|Z9bYa\nca9XX09YY|ZZ91 cYYc\n|b9bc%YYX
+PIPE cmd=RES
+REQ RES|40|100|9X9b0b\nZ\xc3ZZb0% \xc3Y|%  %1\xc3ZYY0a\n0c|ca\xc3Zcbb\nbZba9X|\xa9c|\xa9bZ|cac9caZb|Xc\nbc91\xc3 9Z\xa90 aa\xa9Z|YX0\xc3bZb  1|b\xa9\n|\naXY\xc3\n|%\xa9X\nZ9\xc3a% 
+RES RES|1|100|OK|RES|40|100|9X9b0b\nZ\xc3ZZb0% \xc3Y|%  %1\xc3ZYY0a\n0c|ca\xc3Zcbb\nbZba9X|\xa9c|\xa9bZ|cac9caZb|Xc\nbc91\xc3 9Z\xa90 aa\xa9Z|YX0\xc3bZb  1|b\xa9\n|\naXY\xc3\n|%\xa9X\nZ9\xc3a% 
+PIPE cmd=LOGIN
+REQ LOGIN|88|Z %\n 0
+RES RES|1|100|OK|LOGIN|88|Z %\n 0
+RED RES|17|100
+RED RES|73|100|ZZ\xc3|10%1Zc\xc30\xc390
+PIPE cmd=RES
+REQ RES|61|100|10aXZXXX|\n1|%X0\n \xc3\xc309 Z9Y|b|\xa9\nZa\xa9 |1Zb\xa9\xc3a|\n\nX1c\n\xa9\xc39\xc3b\xa9Xa\xa9|\xa9%YY|b \xc3ZY\xa909Z9Y0b1Xcbc\n|bX|\xc39\xa99a0bc\xc3%\xa9\xa9Y\xc3a\n|a%1\xc31% bY19\xa9 \na1a1b|Xaa\xc3\n1aa\n X|c\xa9X\n0%91\n\xa9|%c\xa99Yc|9\n1b\n|aYZY\nYX1\xc3aYcaYc
+RES RES|1|100|OK|RES|61|100|10aXZXXX|\n1|%X0\n \xc3\xc309 Z9Y|b|\xa9\nZa\xa9 |1Zb\xa9\xc3a|\n\nX1c\n\xa9\xc39\xc3b\xa9Xa\xa9|\xa9%YY|b \xc3ZY\xa909Z9Y0b1Xcbc\n|bX|\xc39\xa99a0bc\xc3%\xa9\xa9Y\xc3a\n|a%1\xc31% bY19\xa9 \na1a1b|Xaa\xc3\n1aa\n X|c\xa9X\n0%91\n\xa9|%c\xa99Yc|9\n1b\n|aYZY\nYX1\xc3aYcaYc
+RED RES|65|100
+PIPE cmd=RES
+REQ RES|77|100|9\xa9%90X\xc3 1a a9\n9\xc3bc\xc3|c\xa9%Zb\n Zc\xc31|bc1 %
+RES RES|1|100|OK|RES|77|100|9\xa9%90X\xc3 1a a9\n9\xc3bc\xc3|c\xa9%Zb\n Zc\xc31|bc1 %
+PIPE cmd=RES
+REQ RES|91|100|\xc3a\ncYc9Z1  abZb 1|Y9Yc Z0\xc3Za|Z|\xa9\xc31\xa9%Y1\xc3\xa9c%% a |  %Xcb0%XZ1%cZ|9\xc3YZ|b \n1\n\xc3 aYX\xc3bY|bcYZ%Y\n10 \xa9\xa9|\nY\xa90Z\xa9XZc\xa9cYc|Z1Zb9Zb\xc3XYYX| \xc3Z \xa9\xa901aX  9|b1
+RES RES|1|100|OK|RES|91|100|\xc3a\ncYc9Z1  abZb 1|Y9Yc Z0\xc3Za|Z|\xa9\xc31\xa9%Y1\xc3\xa9c%% a |  %Xcb0%XZ1%cZ|9\xc3YZ|b \n1\n\xc3 aYX\xc3bY|bcYZ%Y\n10 \xa9\xa9|\nY\xa90Z\xa9XZc\xa9cYc|Z1Zb9Zb\xc3XYYX| \xc3Z \xa9\xa901aX  9|b1
+RED RES|77|100|c\na0a%Za9 \xc3aYba0 |\xa99\xa9|XcX%00X\xc30c 0%\xa9b9c\xa9|\nZa|Y\xc3%\xc3 0Y\xa9Z0|X1Za\na0%a\nb1\nb%%Y|\xa99Z\n aX9Z1X|cYY % 9\xc3
+RED RES|87|100||aZ%cb1ZX1Y1YbY\xc3\n|bZbbcYb 1 \xc30Z%0|aa\n\n%X1b\xc3\n|***| bZY\xc3XX\xa9X\nX9\nY0%9| X0%0| X\nX\xa9YY ccZ%1b9%% |0%%\xc3%b\xa9|Y1\xa9Z0YcXbY01Ya|\xc3 00|YX\n0Zc0YY
+PIPE cmd=RES
+REQ RES|5|100|X%XX01\xa9\xa9X\nYa|\xa9Y1%%X9 1%XZ1Y%|\n%c|\xa9XcY\xc3Y ac%ZaYb 9\xc3X| \nYZZ Z1Xcc\xc3\xa9 0\xc3c \n| \n\naY\xa9cab%|0ZY\xa91Z\xa9b|\xa91X|\n\xc3\xa9YYX\xc390cZZZc%9\xa90Z|\n\xc3Z\n|\xc39b\xc3Y\n\xc30Z|XYc 110X|01\n0\xa99\xc3Z9|b Z9bc0X900 %aY|Z1YXb1Z9a ZX\xa9X|\nXY\n\n\xa991Z\n91\xc3ab1||0\xc39XX\xa91ca9ZZ\n
+RES RES|1|100|OK|RES|5|100|X%XX01\xa9\xa9X\nYa|\xa9Y1%%X9 1%XZ1Y%|\n%c|\xa9XcY\xc3Y ac%ZaYb 9\xc3X| \nYZZ Z1Xcc\xc3\xa9 0\xc3c \n| \n\naY\xa9cab%|0ZY\xa91Z\xa9b|\xa91X|\n\xc3\xa9YYX\xc390cZZZc%9\xa90Z|\n\xc3Z\n|\xc39b\xc3Y\n\xc30Z|XYc 110X|01\n0\xa99\xc3Z9|b Z9bc0X900 %aY|Z1YXb1Z9a ZX\xa9X|\nXY\n\n\xa991Z\n91\xc3ab1||0\xc39XX\xa91ca9ZZ\n
+PIPE cmd=RES
+REQ RES|61|100|a\xa9bXa0a0 1110 X|\xa9Yc\xa9Y\n1|XYb\xa91Xab90\nc|% \xa9| 9\xc3Y\xc3b%ca9|\nY\xc3Z\xa9XXb9Xb Y1\xc3ca1Y|\xa91|Y\nb\xc3\n1%\n
+RES RES|1|100|OK|RES|61|100|a\xa9bXa0a0 1110 X|\xa9Yc\xa9Y\n1|XYb\xa91Xab90\nc|% \xa9| 9\xc3Y\xc3b%ca9|\nY\xc3Z\xa9XXb9Xb Y1\xc3ca1Y|\xa91|Y\nb\xc3\n1%\n
+RED TICKET|***
+PIPE cmd=RES
+REQ RES|32|100|c\n11XY\xc3bc\n X a|b%\xa9\xa91Yc\xc3\nbb\xc3|ac Z%|0b c99cY%\xa9|ZY9X 9%90\xc31 0% YX |\xc3|X c9\xc3|X9 \xc3|Y1ZbbXa|b9\n 9||Z\xa9aZ01\xa9Z% 1XbZa%X|00bX\nbX|\n9Z\xa9ZYX1Y\xc3\xc30X%|X\xc3Y\xc3%XYa\nccb|a|a 0 \n\xc3|\xc3c|\xc3 \xc3\xc3%1Y\xc3\xc3\n|0\nX%XYX|  Z0\xa9\xc3YX01aZZ\xc3
+RES RES|1|100|OK|RES|32|100|c\n11XY\xc3bc\n X a|b%\xa9\xa91Yc\xc3\nbb\xc3|ac Z%|0b c99cY%\xa9|ZY9X 9%90\xc31 0% YX |\xc3|X c9\xc3|X9 \xc3|Y1ZbbXa|b9\n 9||Z\xa9aZ01\xa9Z% 1XbZa%X|00bX\nbX|\n9Z\xa9ZYX1Y\xc3\xc30X%|X\xc3Y\xc3%XYa\nccb|a|a 0 \n\xc3|\xc3c|\xc3 \xc3\xc3%1Y\xc3\xc3\n|0\nX%XYX|  Z0\xa9\xc3YX01aZZ\xc3
+RED PAY|***
+PIPE cmd=TICKET
+REQ TICKET|72|XYX% 9\xa9Z\n%ccZ111Z|0%9||b %XaY\xc3%c0\xc3\n\xc3c
+RES RES|1|100|OK|TICKET|72|XYX% 9\xa9Z\n%ccZ111Z|***||b %XaY\xc3%c0\xc3\n\xc3c
+PIPE cmd=RESUME
+REQ RESUME|82|***|\xa9X0YZZ0\xa91 \n\xc30\n\xc3\xc3Z|99X1b 0\xc3b0\n9%bcX|X|Y\nYX Z111Z9|09aY\xa9b\nX|Y1\xa9X|9YYa%|ca\xc3
+RES RES|1|100|OK|RESUME|82|%b\xa9ca\xc39\xa9%X\n09\nc\n1 %|***|99X1b 0\xc3b0\n9%bcX|X|Y\nYX Z111Z9|09aY\xa9b\nX|Y1\xa9X|9YYa%|ca\xc3
+RED REGISTER|***
+PIPE cmd=PING
+REQ PING|79| \xa9 \xc31\xa9\xa9c c%%Xa0c|%|\xa9Y\xc3b1|0 \xa91|9X\xa9Xb0Z ZX\xc3Z00Z|b%%%aZ%X\xa9\xc3\xa9bbY\n\na1\xc3|b0 c1ZYYb Zc|a \xc31\xc3a\n|XY\n 0Z9a0\xc3caY\nbcb9|| |Z a1XX|%aZ|0ZX  \xc3
+RES RES|1|100|OK|PING|79| \xa9 \xc31\xa9\xa9c c%%Xa0c|%|\xa9Y\xc3b1|0 \xa91|9X\xa9Xb0Z ZX\xc3Z00Z|b%%%aZ%X\xa9\xc3\xa9bbY\n\na1\xc3|b0 c1ZYYb Zc|a \xc31\xc3a\n|XY\n 0Z9a0\xc3caY\nbcb9|| |Z a1XX|%aZ|0ZX  \xc3
+PIPE cmd=TICKET
+REQ TICKET|58|009ZYc Xb1c|Zb%%Yb9|c\xa90b1\xa9\xa9 cb1c%0 |a\n\xc3Z9ZYXYY\n|X\nZX 00Z|%
+RES RES|1|100|OK|TICKET|58|009ZYc Xb1c|***|c\xa90b1\xa9\xa9 cb1c%0 |a\n\xc3Z9ZYXYY\n|X\nZX 00Z|%
+RED PAY|***
+PIPE cmd=PAY
+REQ PAY|48|91%a\xa90X0c\xa9\xc3\nX1% 1ba|0Z aX\xc3%|Z\xa9\xa9Xc\xa9a\na\xc31b9 |01\xc39c9X0|\n9Y%\xc3099110\xa90\xa9c|\xa9%9%0% b  1|0\xc3 Xca9bc1a|% c  a\xc3\n% \xa9c%c\xc3|0 Z9caXYb0\xc3 Y|b\xa9YY9XZc\xc30c99\n\nc|Y \ncZb|YYXcX99||b\xa9\xc3 1c\n c\xc3c\xc3\xc3
+RES RES|1|100|OK|***|48|91%a\xa90X0c\xa9\xc3\nX1% 1ba|0Z aX\xc3%|Z\xa9\xa9Xc\xa9a\na\xc31b9 |01\xc39c9X0|\n9Y%\xc3099110\xa90\xa9c|\xa9%9%0% b  1|0\xc3 Xca9bc1a|% c  a\xc3\n% \xa9c%c\xc3|0 Z9caXYb0\xc3 Y|b\xa9YY9XZc\xc30c99\n\nc|Y \ncZb|YYXcX99||b\xa9\xc3 1c\n c\xc3c\xc3\xc3
+PIPE cmd=RES
+REQ RES|18|100|9Zc %\xc3c\xc3X090\xa9XX|\xa9   b\xc3\xa9 ZYb|Z 1X9\xa9\n1Y Xa9 b1a\xa99 |cZ 0|% 9\xc3YZ%\xa9a10%b\xc3|Z0ZX\n9b\xc391Xac0a||1%\xc3 Z90\xc3 Y90|0ZZ%%c|b\xa9bc991Z|0||0X09\xc3\xc30c0 aX9Yb9Y|9c\xc31\xa9%X\xa9Y \xc3c\xc3\xc3a\na|9\xc39bY\xa991XX%Y%cY|\xa9|%\naX %Xa|\nZ1%b%1\xc3% 09\xc3%b|90\n9\nY\xc3cYb0|c\xc30bY9%Z\xa9Ya9 1
+RES RES|1|100|OK|RES|18|100|9Zc %\xc3c\xc3X090\xa9XX|\xa9   b\xc3\xa9 ZYb|Z 1X9\xa9\n1Y Xa9 b1a\xa99 |cZ 0|% 9\xc3YZ%\xa9a10%b\xc3|Z0ZX\n9b\xc391Xac0a||1%\xc3 Z90\xc3 Y90|0ZZ%%c|b\xa9bc991Z|0||0X09\xc3\xc30c0 aX9Yb9Y|9c\xc31\xa9%X\xa9Y \xc3c\xc3\xc3a\na|9\xc39bY\xa991XX%Y%cY|\xa9|%\naX %Xa|\nZ1%b%1\xc3% 09\xc3%b|90\n9\nY\xc3cYb0|c\xc30bY9%Z\xa9Ya9 1
+RED PING|***
+RED SEARCH|47|0acaca9YYXY\xc3\xa9|XZ1a1X9\n0\xa9|Z\xc3YbX\xa9%\nZXc\nX\xa9b%
+PIPE cmd=REGISTER
+REQ REGISTER|60
+RES RES|1|100|OK|REGISTER|60
+RED PING|***

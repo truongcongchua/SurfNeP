@@ -1,0 +1,8 @@
+RED RES|1|100|OK|a|b|c|***
+RED RES|1|1000|OK|a|b|c|tok
+RED RES|1|10|OK|a|b|c|tok
+RED RES|1|101|OK|a|b|c|tok
+RED RES|1||OK|a|b|c|tok
+RED RES|1|0100|OK|a|b|c|tok
+RED RES|1|100 |OK|a|b|c|tok
+RED RES|1|200|OK|a|b|c|tok

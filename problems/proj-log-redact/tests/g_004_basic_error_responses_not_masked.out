@@ -1,0 +1,6 @@
+PIPE cmd=LOGIN
+REQ LOGIN|2|u|***
+RES RES|2|203|Sai tai khoan|a|b|c|d|e
+PIPE cmd=PAY
+REQ PAY|2|O
+RES RES|2|223|Khong co don|x|y

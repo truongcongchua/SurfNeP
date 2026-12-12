@@ -1,0 +1,6 @@
+RED RES|1|100|a|b|c|d|***
+RED RES|1|100|a|b|c|d|***
+RED RES|1|100|a|***|c|d|e
+RED RES|1|100|a|***|c|d|tok
+RED RES|1|100|a|b|c|d|tok
+RED RES|1|100|a|b|c|d|tok

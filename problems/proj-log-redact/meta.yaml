@@ -1,0 +1,10 @@
+id: proj-log-redact
+title: "Dự án: che mật khẩu, token, giấy tờ trong log (log_redact)"
+difficulty: medium
+chapter: 4
+topics: [Logging, Security, String Processing, Project]
+prerequisites: [proj-codec]
+ref: "Project đặt vé máy bay, commit #8: server/core/log.c — log_redact, log_extract_command theo docs/protocol.md mục 11 (bảng che, BOOK 9+5k, chỉ che phản hồi 100, LOG%49N vẫn bị che)"
+type: function
+test_timeout: 6
+concepts: [protocol-design]

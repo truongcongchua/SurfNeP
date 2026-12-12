@@ -1,0 +1,15 @@
+PIPE cmd=LOGIN
+REQ LOG%49N|3|hien|***
+RES RES|3|100|OK|1|2|3|***
+PIPE cmd=Login
+REQ %4cogin|3|hien|***
+PIPE cmd=REGISTER
+REQ REG%49STER|1|u|e|***
+PIPE cmd=BOOK
+REQ %42OOK|1|x|y|z|-|1|n|d|***|g|p
+PIPE cmd=LOGIN
+REQ LOGIN%00XX|3|hien|***
+PIPE cmd=
+REQ %00LOGIN|3|hien|pw
+PIPE cmd=LOG|IN
+REQ LOG%7CIN|3|hien|pw
