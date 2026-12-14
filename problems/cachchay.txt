@@ -1,0 +1,163 @@
+gcc client.c -o client
+./client 127.0.0.1 9000
+
+gcc -pthread server1.c -o server
+./server 9000
+
+
+=====================================================================
+                TỔNG HỢP ÔN THI: ĐỖ XE VÀ ĐẶT VÉ (TCP + pthread)
+=====================================================================
+
+0. FILE NÀO LÀ FILE NÀO
+---------------------------------------------------------------------
+server.c    server bãi đỗ xe
+server1.c   server đặt vé
+client.c    client KHÔNG chờ lời chào (dùng chung cho cả 2 bài)
+client1.c   client có sẵn đoạn đọc lời chào (đang comment)
+
+Chạy trong WSL/Linux, mở 2 tab: tab 1 chạy server, tab 2 chạy client.
+Sửa code xong phải gcc lại. Tắt server bằng Ctrl+C.
+Không commit file chạy (client, server): rm client server
+
+
+1. ĐỌC ĐỀ: 8 CÂU PHẢI TRẢ LỜI TRƯỚC KHI CODE
+---------------------------------------------------------------------
+1) Ai nói trước? Server có gửi lời chào không?
+2) Mỗi phản hồi một dòng hay nhiều dòng (kết thúc bằng END)?
+3) Mã lỗi viết đúng từng chữ thế nào, có đuôi không?
+4) Thứ tự kiểm tra lỗi (thường 400 -> 401 -> 409)?
+5) Một tài khoản có được đăng nhập nhiều nơi không?
+6) Khi thoát/mất kết nối thì trả lại cái gì, giữ cái gì?
+7) Mật khẩu dài bao nhiêu (mk[2] chỉ chứa được 1 ký tự)?
+8) Quá N client thì trả lời gì?
+Đề không nói thì hỏi thầy, hoặc chọn một quy ước và ghi vào comment.
+
+
+2. KHUNG SERVER (bài nào cũng dùng lại)
+---------------------------------------------------------------------
+main:   socket -> SO_REUSEADDR -> bind -> listen
+        -> accept -> đếm client trong mutex -> pthread_create + detach
+phuc_vu: while(doc_dong) { xu_ly_chuoi -> gui; QUIT thì break }
+         sau vòng while: dọn dẹp MỘT lần (cả QUIT lẫn mất kết nối)
+
+- signal(SIGPIPE, SIG_IGN): client đóng mà server vẫn send thì không chết.
+- addr = {0}.
+- Truyền fd cho thread bằng malloc, thread free.
+- pthread_create lỗi: free, so_client--, close.
+- recv(..., MSG_DONTWAIT) hút dữ liệu thừa trước close, tránh mất phản hồi cuối.
+- Biên dịch phải có -pthread. Đọc hết cảnh báo gcc.
+
+
+3. ĐỌC / GỬI TRÊN TCP
+---------------------------------------------------------------------
+TCP là luồng byte: một lần send không ứng với một lần recv.
+- Phản hồi có thể bị cắt ("200 O" đến trước, "K\n" đến sau).
+- Nhiều dòng có thể đến cùng lúc.
+doc_dong đọc từng byte đến '\n' nên xử lý được cả hai. '\n' không nằm
+trong chuỗi trả về, '\r' cuối dòng cũng bị bỏ.
+gui lặp send đến khi gửi hết.
+Mọi chuỗi gửi đi phải có '\n', thiếu là bên kia chờ mãi.
+
+
+4. TÁCH LỆNH (xu_ly_chuoi)
+---------------------------------------------------------------------
+- Gán sẵn out = "400 BAD_REQUEST\n" ở đầu, lỗi cú pháp chỉ cần return 0.
+- Dùng n (số từ) để kiểm tra tham số và để lặp: for(i = 1; i < n; i++).
+  KHÔNG tìm tok == "\n" (không có).
+- while (t != NULL && n < 30): tránh tràn mảng tok làm sập server.
+- Mỗi lệnh một khối, mỗi khối kết thúc bằng return.
+- Các trường hợp loại trừ nhau: if / else if / else (nhiều if rời thì câu
+  sau ghi đè câu trước).
+- Số ghế/chỗ: kiểm tra toàn chữ số rồi mới atoi; người dùng gõ 1-20,
+  mảng 0-19 (trừ 1 lúc đọc, cộng 1 lúc in).
+
+
+5. MUTEX
+---------------------------------------------------------------------
+- Biến riêng một kết nối (da_dang_nhap): cục bộ trong phuc_vu.
+- Biến chung (so_client, dang_online, mảng ghế/chỗ): toàn cục + khóa.
+- Kiểm tra và sửa trong CÙNG một lần khóa. Tách ra là 2 client cùng đặt được.
+- Đang khóa thì không return, không send.
+- unlock đúng &mtx.
+
+
+6. LOGIN / QUIT
+---------------------------------------------------------------------
+- da_dang_nhap = "kết nối này là ai"; dang_online = "tài khoản đang có người dùng".
+- Kết nối đã đăng nhập mà LOGIN tiếp: lỗi.
+- Đề cho đăng nhập nhiều nơi: bỏ dang_online (xem comment trong server1.c).
+  Nếu tài nguyên gắn theo tài khoản và phải trả khi thoát thì phải đếm số
+  kết nối, về 0 mới trả.
+- Chỉ đúng "QUIT" (n == 1) mới thoát.
+- Đổi mật khẩu dài hơn: sửa cả mk[] và mau2[].
+
+
+7. BÀI ĐỖ XE
+---------------------------------------------------------------------
+Mảng lưu CHỦ: 0 = trống, tk+1 = tài khoản tk đang giữ.
+- PARK: đã có chỗ -> lỗi; chỗ bận -> lỗi; ngược lại ghi tk+1.
+- LEAVE: chỉ trả được chỗ của mình.
+- MY_SLOT: tìm ô có tk+1.
+- LIST: "200 OK 1:FREE,...,20:FREE" một dòng, không dấu phẩy cuối.
+- Thoát/mất kết nối: trả tài khoản VÀ chỗ.
+Lỗi đã từng mắc:
+- Truyền chuỗi vào hàm nhận int.
+- Mã lỗi (2) trùng chỉ số hợp lệ -> dùng số âm.
+- Chép dán quên đổi "PARK" thành "LEAVE".
+- MY_SLOT in số tài khoản thay vì số chỗ.
+- char status thay vì const char *status; in chuỗi bằng %d.
+Bộ test web mock-parking-tcp khắt khe hơn đề gốc:
+  không lời chào; mật khẩu 123456; lỗi có đuôi (BAD_CREDENTIALS,
+  NOT_LOGGED_IN, ALREADY_LOGGED_IN, ACCOUNT_IN_USE, ALREADY_PARKED,
+  SLOT_OCCUPIED, SLOT_FREE, NOT_YOUR_SLOT); MY_SLOT chưa đỗ: 200 OK NONE;
+  client thứ 33: 500 SERVER_ERROR SERVER_BUSY; slot nhận 1-3 chữ số.
+
+
+8. BÀI ĐẶT VÉ
+---------------------------------------------------------------------
+Mảng chỉ lưu 0 = FREE, 1 = BOOKED.
+- BOOK nhiều ghế: TẤT CẢ HOẶC KHÔNG GÌ.
+  Khóa -> vòng 1 tìm ghế trùng -> không trùng thì vòng 2 mới đặt -> mở khóa.
+- Ghế trùng: "409 CONFLICT 3 5" (chỉ in ghế bị trùng).
+- "BOOK 3 3", ghế ngoài 1-20, không phải số, "BOOK" trống: 400.
+- Thoát/mất kết nối: CHỈ trả đăng nhập, GHẾ VẪN BOOKED.
+Lỗi đã từng mắc:
+- Vòng for sai điều kiện nên không chạy, BOOK luôn 200 OK.
+- Đặt từng ghế ngay khi kiểm tra -> đặt dở dang.
+- pthread_mutex_unlock(tok[i]).
+- Chép vòng trả chỗ của bài đỗ xe sang -> user01 thoát là mất hết ghế.
+- Hàm nằm dưới chỗ gọi (doc_so_cho); chép trùng hàm phuc_vu.
+Còn lệch đề trong server1.c (sửa sau):
+- "OCCUPIED" -> "BOOKED"
+- LOGIN lặp: "409 CONFLICT ALREADY_LOGGED_IN"
+- Tài khoản đang dùng: "409 CONFLICT ACCOUNT_IN_USE"
+- Đầy client: "503 SERVER_BUSY" -> "500 SERVER_ERROR"
+
+
+9. CLIENT
+---------------------------------------------------------------------
+Vòng lặp: fgets -> bỏ '\n' -> gửi + "\n" -> doc_dong một dòng -> in + fflush.
+- Đọc xong phản hồi mới gửi lệnh tiếp.
+- Thoát khi: vừa nhận phản hồi của đúng "QUIT", hết stdin, hoặc server đóng.
+- "QUIT x", "quit" là lệnh thường.
+- Không kết nối được: in lỗi, thoát mã khác 0.
+- Tham số đúng thứ tự: ./client <ip> <port>.
+- In phản hồi nào cũng phải có printf rồi mới fflush.
+
+Đề CÓ lời chào: mở comment ở CẢ server1.c (dòng gui trước vòng while)
+VÀ client1.c (đoạn đọc trước vòng while), sửa đúng chuỗi của đề.
+  Server chào mà client không đọc: mọi phản hồi lệch một dòng.
+  Client chờ chào mà server không gửi: cả hai treo.
+
+Đề có LIST nhiều dòng: thêm vòng đọc đến "END" (chỉ khi phản hồi là 200),
+xem problems/mock-order-client/jibun_solution.c.
+
+
+10. THỬ NHANH TRƯỚC KHI NỘP
+---------------------------------------------------------------------
+- Chưa LOGIN mà gõ lệnh.
+- Sai mật khẩu; LOGIN 2 lần; 2 client cùng 1 tài khoản.
+- Số 0, 21, chữ, thiếu/thừa tham số, dòng trống.
+- 2 client tranh cùng một ghế/chỗ.
+- QUIT rồi đăng nhập lại; tắt client bằng Ctrl+C rồi đăng nhập lại.
